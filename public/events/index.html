@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101019">
+<meta name="description" content="Create a music event and share a direct link with your audience. Nexauren Artist does not publish a public event feed.">
+<meta name="robots" content="noindex,follow"><link rel="canonical" href="https://artist.nexaurenstory.com/events/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Nexauren Artist"><meta property="og:title" content="Create and Share Music Events | Nexauren Artist"><meta property="og:description" content="Create an event and share its direct link. No public event directory."><meta property="og:image" content="https://artist-test.nexaurenstory.com/social-preview.svg"><meta property="og:url" content="https://artist.nexaurenstory.com/events/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://artist-test.nexaurenstory.com/social-preview.svg">
+<title>Create and Share Music Events | Nexauren Artist</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css">
+<script src="/translations.js" defer></script><script src="/creator-translations.js" defer></script><script src="/app.js" defer></script><script src="/creator-tools.js" defer></script>
+</head><body class="page-events" data-page="events">
+<div class="site-grain" aria-hidden="true"></div>
+<header class="site-header"><a class="brand" href="/" aria-label="Nexauren Artist home"><span class="brand-symbol"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 34V14h5l20 17V14h5v20h-5L14 17v17z" fill="currentColor"/></svg></span><span class="brand-name"><b>NEXAUREN</b><small>ARTIST</small></span></a>
+<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation"><span></span><span></span></button>
+<nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="/" data-i18n="navHome"></a><a href="/tools/audio-converter/" data-i18n="navTools"></a><a href="/community/" data-i18n="navCommunity"></a><a href="/events/" class="is-active" data-i18n="navEvents"></a></nav>
+<div class="header-actions"><label class="language-control"><span class="language-globe">◎</span><select id="language-switcher" aria-label="Choose language"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="ar">العربية</option><option value="fr">Français</option><option value="bn">বাংলা</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option></select></label><a class="header-cta" href="/tools/audio-converter/"><span data-i18n="cta"></span><b>↗</b></a></div></header>
+<div class="test-ribbon"><i></i><span data-i18n="ribbon"></span><i></i></div>
+<main class="detail-main shell">
+<div class="breadcrumbs"><a href="/" data-i18n="homeCrumb"></a><span>/</span><b data-i18n="eventsPageTitle"></b></div>
+<section class="detail-hero"><div class="detail-copy reveal"><span class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="eventCreatorEyebrow"></span></span><span class="detail-number">CREATE / SHARE / CONNECT</span><h1 data-i18n="eventsPageTitle"></h1><p data-i18n="eventsPageDesc"></p><div class="detail-actions"><span class="development-tag"><i></i> D1 TEST CONNECTED</span><a class="button button-ghost" href="/"><span data-i18n="back"></span></a></div></div>
+<div class="detail-visual tone-events"><div class="detail-glyph"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="11" width="32" height="29" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 7v8M32 7v8M8 20h32M16 27h6M27 27h5M16 33h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><span class="visual-orbit-text">YOUR EVENT / YOUR LINK</span><div class="visual-disc"><span>SHARE</span></div></div></section>
+<section class="workspace-card reveal"><div class="workspace-card-head"><div><span class="eyebrow"><span class="eyebrow-line"></span>01 / EVENT CREATOR</span><h2 data-i18n="eventFormHeading"></h2><p data-i18n="eventFormNote"></p></div><span class="workspace-state"><i></i> PRIVATE MANAGEMENT</span></div>
+<form id="event-form" class="creator-form">
+<div class="form-grid">
+<div class="form-field"><label for="event-creator" data-i18n="eventCreatorName"></label><input id="event-creator" name="creatorName" maxlength="80" required placeholder="Trust Auren"></div>
+<div class="form-field"><label for="event-title" data-i18n="eventTitleLabel"></label><input id="event-title" name="title" maxlength="100" required placeholder="Live session"></div>
+<div class="form-field full"><label for="event-description" data-i18n="eventDescriptionLabel"></label><textarea id="event-description" name="description" maxlength="1800" placeholder="Tell people what to expect…"></textarea></div>
+<div class="form-field"><label for="event-starts" data-i18n="eventStartsLabel"></label><input id="event-starts" name="startsAt" type="datetime-local" required></div>
+<div class="form-field"><label for="event-ends" data-i18n="eventEndsLabel"></label><input id="event-ends" name="endsAt" type="datetime-local"></div>
+<div class="form-field"><label for="event-venue" data-i18n="eventVenueLabel"></label><input id="event-venue" name="venue" maxlength="120"></div>
+<div class="form-field"><label for="event-city" data-i18n="eventCityLabel"></label><input id="event-city" name="city" maxlength="80"></div>
+<div class="form-field"><label for="event-country" data-i18n="eventCountryLabel"></label><input id="event-country" name="country" maxlength="80"></div>
+<div class="form-field"><label for="event-cover" data-i18n="eventCoverLabel"></label><input id="event-cover" name="coverUrl" type="url" placeholder="https://"></div>
+<div class="form-field full"><label for="event-ticket" data-i18n="eventTicketLabel"></label><input id="event-ticket" name="ticketUrl" type="url" placeholder="https://"></div>
+</div>
+<div class="creator-note" data-i18n="eventOwnerLost"></div>
+<div class="cover-toolbar"><button class="button button-primary" id="event-submit" type="submit" data-i18n="eventCreateButton"></button><button class="button button-ghost" id="event-reset" type="button" data-i18n="newDraft"></button></div>
+<p class="tool-feedback" id="event-feedback" role="status"></p>
+</form>
+<div class="creator-result" id="event-result" hidden><h3 data-i18n="eventCreated"></h3><p data-i18n="eventCreatedDesc"></p><label class="form-field"><span data-i18n="eventShareLink"></span><span class="share-link-row"><input id="event-share-url" readonly><button class="button button-primary" id="event-copy-share" type="button" data-i18n="copyLink"></button></span></label></div>
+<div class="managed-events"><div class="workspace-card-head"><div><span class="eyebrow"><span class="eyebrow-line"></span>02 / PRIVATE TO THIS DEVICE</span><h2 data-i18n="myEvents"></h2></div></div><div id="managed-events-list"><p class="tool-feedback" data-i18n="noMyEvents"></p></div></div>
+</section>
+</main>
+<footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-symbol">N</span><span class="brand-name"><b>NEXAUREN</b><small>ARTIST</small></span></a><p data-i18n="footer"></p><span class="footer-note">NEXAUREN ARTIST · TEST</span></footer>
+</body></html>
