@@ -45,7 +45,7 @@
   });
   const seo = t.seo && t.seo[page];
   const localizedTitles = {
-    home: "Nexauren Artist",
+    home: t.sectionTitle || "Music tools for independent artists",
     audio: t.audioTitle,
     lyrics: t.lyricsTitle,
     midi: t.midiTitle,
@@ -71,6 +71,8 @@
   if (canonicalLink) canonicalLink.href = canonicalUrl;
   const ogUrl = document.querySelector('meta[property="og:url"]');
   if (ogUrl) ogUrl.content = canonicalUrl;
+  const backLink = document.querySelector('a[data-i18n="back"]');
+  if (backLink) backLink.href = "/#creative-tools";
   if (lang !== "en") {
     document.querySelectorAll('a[href^="/"]').forEach((link) => {
       const target = new URL(link.getAttribute("href"), location.origin);
