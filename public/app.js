@@ -43,9 +43,28 @@
     if (typeof t[key] === "string") el.setAttribute("title", t[key]);
   });
   const seo = t.seo && t.seo[page];
-  const titleKey = page === "home" ? "heroDesc" : page + "Desc";
-  const seoTitle = seo && seo[0] ? seo[0] + " | Nexauren Artist" : document.title;
-  const seoDesc = seo && seo[1] ? seo[1] : t[titleKey];
+  const localizedTitles = {
+    home: "Nexauren Artist",
+    audio: t.audioTitle,
+    lyrics: t.lyricsTitle,
+    midi: t.midiTitle,
+    cover: t.coverTitle,
+    qr: t.qrTitle,
+    community: t.communityTitle,
+    events: t.eventsPageTitle
+  };
+  const localizedDescriptions = {
+    home: t.heroDesc,
+    audio: t.audioDesc,
+    lyrics: t.lyricsDesc,
+    midi: t.midiDesc,
+    cover: t.coverDesc,
+    qr: t.qrDesc,
+    community: t.communityDesc,
+    events: t.eventsPageDesc
+  };
+  const seoTitle = ((seo && seo[0]) || localizedTitles[page] || "Independent Music Tools") + " | Nexauren Artist";
+  const seoDesc = (lang === "en" && seo && seo[1]) || localizedDescriptions[page] || t.heroDesc;
   document.title = seoTitle;
   const description = document.querySelector('meta[name="description"]');
   if (description && seoDesc) description.content = seoDesc;
@@ -82,7 +101,7 @@
   } else revealItems.forEach((el) => el.classList.add("is-visible"));
 
   // Lyrics drafts are stored locally in this browser only.
-  const STORE = "nexauren-artist-lyrics-v2";
+  const STORE = "nexauren-artist-lyrics-v1";
   const titleInput = document.getElementById("lyrics-title");
   const contentInput = document.getElementById("lyrics-content");
   const languageInput = document.getElementById("lyrics-language");
@@ -133,7 +152,7 @@
   }
   function saveDraft() {
     const all = getDrafts();
-    const id = currentId || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+    const id = currentId || (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
     const entry = {id,title:titleInput.value.trim()||"Untitled draft",content:contentInput.value,language:languageInput.value,updatedAt:new Date().toISOString()};
     const at = all.findIndex((item)=>item.id===id);
     if (at >= 0) all[at] = entry; else all.push(entry);
