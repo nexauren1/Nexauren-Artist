@@ -16,6 +16,7 @@
     lang = supported.includes(browser) ? browser : "en";
   }
   const t = translations[lang] || translations.en || {};
+  t.planned = t.planned || t.building || "IN DEVELOPMENT";
   document.documentElement.lang = lang;
   document.documentElement.dir = t.dir || "ltr";
   const languageSelect = document.getElementById("language-switcher");
@@ -63,8 +64,20 @@
     community: t.communityDesc,
     events: t.eventsPageDesc
   };
-  const seoTitle = ((seo && seo[0]) || localizedTitles[page] || "Independent Music Tools") + " | Nexauren Artist";
-  const seoDesc = (lang === "en" && seo && seo[1]) || localizedDescriptions[page] || t.heroDesc;
+  const seoTitle = (((lang === "en" && seo && seo[0]) || localizedTitles[page]) || "Independent Music Tools") + " | Nexauren Artist";
+  const seoDesc = ((lang === "en" && seo && seo[1]) || localizedDescriptions[page] || t.heroDesc);
+  const canonicalUrl = "https://artist.nexaurenstory.com" + location.pathname + (lang === "en" ? "" : "?lang=" + encodeURIComponent(lang));
+  const canonicalLink = document.querySelector('link[rel="canonical"]');
+  if (canonicalLink) canonicalLink.href = canonicalUrl;
+  const ogUrl = document.querySelector('meta[property="og:url"]');
+  if (ogUrl) ogUrl.content = canonicalUrl;
+  if (lang !== "en") {
+    document.querySelectorAll('a[href^="/"]').forEach((link) => {
+      const target = new URL(link.getAttribute("href"), location.origin);
+      target.searchParams.set("lang", lang);
+      link.href = target.pathname + target.search + target.hash;
+    });
+  }
   document.title = seoTitle;
   const description = document.querySelector('meta[name="description"]');
   if (description && seoDesc) description.content = seoDesc;
