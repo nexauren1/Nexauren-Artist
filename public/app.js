@@ -71,6 +71,17 @@
   if (canonicalLink) canonicalLink.href = canonicalUrl;
   const ogUrl = document.querySelector('meta[property="og:url"]');
   if (ogUrl) ogUrl.content = canonicalUrl;
+  const structuredData = document.querySelector('script[type="application/ld+json"]');
+  if (structuredData) {
+    try {
+      const schema = JSON.parse(structuredData.textContent);
+      schema.name = seoTitle;
+      schema.description = seoDesc;
+      schema.url = canonicalUrl;
+      schema.inLanguage = lang;
+      structuredData.textContent = JSON.stringify(schema);
+    } catch {}
+  }
   const backLink = document.querySelector('a[data-i18n="back"]');
   if (backLink) backLink.href = "/#creative-tools";
   if (lang !== "en") {
