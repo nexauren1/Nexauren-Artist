@@ -88,7 +88,7 @@ function renderEventPage(event,origin) {
   const shareImage=origin+"/social-preview.svg";
   const ticket=event.ticket_url?'<a class="event-button" href="'+escapeHtml(event.ticket_url)+'" target="_blank" rel="noopener noreferrer">Tickets / more information ↗</a>':"";
   const cover=event.cover_url
-    ? '<div class="event-cover" style="background-image:linear-gradient(0deg,rgba(16,16,25,.25),rgba(16,16,25,.05)),url(\\''+escapeHtml(event.cover_url)+'\\')"></div>'
+    ? '<div class="event-cover" style="background-image:linear-gradient(0deg,rgba(16,16,25,.25),rgba(16,16,25,.05)),url("' + escapeHtml(event.cover_url) + '")"></div>'
     : '<div class="event-cover event-cover-art"><span>NA</span><b>NEXAUREN<br>ARTIST</b></div>';
   const jsonLd=JSON.stringify({
     "@context":"https://schema.org","@type":"Event","name":event.title,
