@@ -1,9 +1,7 @@
 name: Test D1 migrations
-
 on:
   push:
-    branches:
-      - develop
+    branches: [develop]
     paths:
       - "migrations/**"
       - "wrangler.jsonc"
@@ -14,9 +12,7 @@ on:
         description: "Confirm the test database"
         required: true
         type: choice
-        options:
-          - artist-test-db
-
+        options: [artist-test-db]
 jobs:
   migrate-test:
     if: github.ref == 'refs/heads/develop' && (github.event_name != 'workflow_dispatch' || github.event.inputs.target_database == 'artist-test-db')
@@ -28,10 +24,9 @@ jobs:
         uses: actions/checkout@v6
         with:
           ref: develop
-
       - name: Apply migrations to artist-test-db only
         uses: cloudflare/wrangler-action@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: d1 migrations apply artist-test-db --remote --config wrangler.jsonc
