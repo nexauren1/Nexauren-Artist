@@ -1,18 +1,22 @@
 name: Test D1 migrations
+
 on:
   push:
-    branches: [develop]
-    paths:
-      - "migrations/**"
-      - "wrangler.jsonc"
-      - ".github/workflows/d1-test-migrations.yml"
+    branches:
+      - develop
   workflow_dispatch:
     inputs:
       target_database:
         description: "Confirm the test database"
         required: true
         type: choice
-        options: [artist-test-db]
+        options:
+          - artist-test-db
+
+concurrency:
+  group: nexauren-artist-test-d1
+  cancel-in-progress: false
+
 jobs:
   migrate-test:
     if: github.ref == 'refs/heads/develop' && (github.event_name != 'workflow_dispatch' || github.event.inputs.target_database == 'artist-test-db')
@@ -21,12 +25,13 @@ jobs:
       contents: read
     steps:
       - name: Check out develop
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
         with:
           ref: develop
-      - name: Apply migrations to artist-test-db only
-        uses: cloudflare/wrangler-action@v4
+
+      - name: Apply pending migrations to the test database only
+        uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: d1 migrations apply artist-test-db --remote --config wrangler.jsonc
