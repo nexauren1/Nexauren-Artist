@@ -20,7 +20,7 @@
       invalidRange:"The highest note must be above the lowest note.", error:"The audio could not be analysed. Try another file.",
       done:"MIDI file created. Review the detected notes, then export.", privacy:"Private by design", privacyText:"Audio is analysed on this device and is never uploaded. The AI model and runtime download on first use.",
       limits:"Polyphonic transcription", limitsText:"Spotify Basic Pitch can detect several notes at once. It works best with one instrument at a time; full mixes with vocals, drums and many instruments can still produce extra or missed notes.",
-      steps:"How to use it", step1:"Choose a clear recording (up to 2 minutes).", step2:"Set the pitch range, thresholds and tempo.", step3:"Analyse the notes, review the piano roll and export MIDI.",
+      steps:"How to use it", step1:"For a full song, separate the instruments first.", step2:"Upload up to four pitched stems or one clean recording.", step3:"Analyse each part, review the piano roll and export a multi-track MIDI.",
       emptyTable:"No notes to show yet.", tuning:"A4 reference pitch", noteCount:"notes"
     },
     pt: {
@@ -39,7 +39,7 @@
       invalidRange:"A nota mais aguda tem de ser superior à nota mais grave.", error:"Não foi possível analisar o áudio. Experimenta outro ficheiro.",
       done:"Ficheiro MIDI criado. Revê as notas detetadas e exporta.", privacy:"Privacidade desde o início", privacyText:"O áudio é analisado neste dispositivo e nunca é enviado para a Nexauren. O modelo e o motor de IA são descarregados na primeira utilização.",
       limits:"Transcrição polifónica", limitsText:"O Spotify Basic Pitch consegue detetar várias notas ao mesmo tempo. Funciona melhor com um instrumento de cada vez; músicas completas com voz, bateria e muitos instrumentos ainda podem gerar notas a mais ou falhar algumas.",
-      steps:"Como utilizar", step1:"Escolhe uma gravação clara (até 2 minutos).", step2:"Define o intervalo de notas, os limiares e o tempo.", step3:"Analisa as notas, revê o piano roll e exporta o MIDI.",
+      steps:"Como utilizar", step1:"Para uma música completa, separa primeiro os instrumentos.", step2:"Carrega até quatro pistas melódicas ou uma gravação limpa.", step3:"Analisa cada pista, revê o piano roll e exporta um MIDI multifaixa.",
       emptyTable:"Ainda não existem notas para mostrar.", tuning:"Afinação de referência A4", noteCount:"notas"
     },
     es: {
@@ -109,6 +109,7 @@
   const fileInput = $("midi-file");
   const stemFileInput = $("midi-stems-files");
   const stemStatus = $("midi-stems-status");
+  const stemClearButton = $("midi-stems-clear");
   const dropzone = $("midi-dropzone");
   const selectedPanel = $("midi-selected");
   const preview = $("midi-preview");
@@ -196,6 +197,7 @@
     }
     selectedStemFiles = selected;
     stemStatus.textContent = selected.length + " separated track(s): " + selected.map((file) => file.name).join(", ");
+    stemClearButton.disabled = false;
     updateConvertAvailability();
     results.hidden = true;
     detectedNotes = [];
@@ -207,6 +209,17 @@
 
   fileInput.addEventListener("change", () => chooseFile(fileInput.files && fileInput.files[0]));
   stemFileInput.addEventListener("change", () => chooseStemFiles(stemFileInput.files));
+  stemClearButton.addEventListener("click", () => {
+    selectedStemFiles = [];
+    stemStatus.textContent = message("stemHint");
+    stemClearButton.disabled = true;
+    updateConvertAvailability();
+    results.hidden = true;
+    detectedNotes = [];
+    $("midi-download").disabled = true;
+    $("midi-csv").disabled = true;
+    setStatus(selectedFile ? message("ready") : "Separated tracks cleared.", "info");
+  });
   dropzone.addEventListener("dragover", (event) => {
     event.preventDefault();
     dropzone.classList.add("is-dragging");
@@ -852,6 +865,13 @@
             });
             if (index === 0) drawWaveform(result.samples, MODEL_SAMPLE_RATE);
             trackNotes = result.notes;
+            if (!trackNotes.length && !usingSeparatedStems && engineMode === "auto") {
+              sourceLabel = "YIN melody backup";
+              const prepared = await decodeAndPrepareAudio(buffer);
+              if (index === 0) drawWaveform(prepared.samples, prepared.sampleRate);
+              setStatus(message("fallbackProcessing"), "busy");
+              trackNotes = await runYinFallback(prepared.samples, prepared.sampleRate, minimumFrequency, maximumFrequency, tuning, minimumDuration);
+            }
           } catch (error) {
             if (!usingSeparatedStems && engineMode === "auto") {
               sourceLabel = "YIN melody backup";
