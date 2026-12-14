@@ -408,7 +408,8 @@
           for (let index = 0; index < onsetBatch.length; index++) onsets.push(onsetBatch[index]);
         },
         (percent) => {
-          const progress = ((chunkIndex + percent / 100) / chunks.length) * 100;
+          const chunkProgress = Math.max(0, Math.min(1, Number(percent) || 0));
+          const progress = ((chunkIndex + chunkProgress) / chunks.length) * 100;
           onProgress(Math.round(Math.max(0, Math.min(100, progress))));
         }
       );
