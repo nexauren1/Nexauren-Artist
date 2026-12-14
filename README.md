@@ -1,53 +1,70 @@
 # Nexauren Artist
 
-A browser-based creative toolkit for independent musicians, with local-first tools and a simple event-sharing service.
+A browser-based creative toolkit for independent musicians, with account-owned lyrics, setlists and events.
 
-## Current development and release environments
+## Storage and privacy rules
+
+| Data | Where it is stored |
+|---|---|
+| Lyrics and drafts | Cloudflare D1, linked to the signed-in Firebase account |
+| Events and event ownership | Cloudflare D1, linked to the signed-in Firebase account |
+| Setlists and song order | Cloudflare D1, linked to the signed-in Firebase account |
+| Uploaded artwork and event covers | ImageKit Media Library; D1 stores only the ImageKit file ID, URL and image metadata |
+| Audio selected for conversion | Processed in the browser only; never uploaded to Nexauren |
+| Audio selected for MIDI transcription | Processed in the browser only; never uploaded to Nexauren |
+| MIDI output | Generated and downloaded in the browser only; never uploaded to Nexauren |
+| QR codes and temporary cover previews | Generated locally in the browser |
+
+Legacy lyrics, events and setlists created by earlier versions can be imported from this device into the signed-in account. Legacy local data is removed after a successful import. New lyrics, events and setlists are not saved to local storage.
+
+Event pages are unlisted: anyone with the direct event URL can view the shared event. Event editing and cancellation are only available to the authenticated owner. A public event directory remains disabled.
+
+The MIDI page links to third-party stem-separation services. Those services receive audio uploaded directly by the user to their own platforms; Nexauren does not receive or store those audio files.
+
+## Development and production environments
 
 - Test site: https://artist-test.nexaurenstory.com
+- Test Worker: `artist-test`
 - Test branch: `develop`
 - Test D1 database: `artist-test-db`
-- Production domain: https://artist.nexaurenstory.com
-- Production branch: `main` (kept untouched during this development cycle)
+- Production site: https://artist.nexaurenstory.com
+- Production Worker: `artist`
+- Production branch: `main`
+- Production D1 database name: `artist-db` (create this database separately and supply its database ID)
 
-The test site is deliberately marked `noindex`. The Worker has production-only rules for `robots.txt`, `sitemap.xml`, canonical pages, social preview URLs and removal of test-environment labels. Do not merge or deploy the production Worker until its separate D1 database binding and deployment settings are configured.
+The test site is deliberately marked `noindex` and uses the test D1 binding. Production has a separate Wrangler config template and a manual deployment workflow. Production cannot be published until the Firebase, ImageKit, Cloudflare and production D1 settings are supplied.
 
 ## Tools
 
-| Tool | What it does | Where data is processed |
+| Tool | Capability | Processing |
 |---|---|---|
-| Audio Converter | Trims supported audio, adds optional fades, adjusts channel mode and exports PCM WAV. | In the browser |
-| Audio to MIDI | Transcribes a clean instrument recording or up to four separated audio tracks and exports a multi-track MIDI file. | In the browser; the Spotify model downloads on first use |
-| Lyrics Studio | Writes, saves, copies, prints and exports lyrics. | Drafts stay in this browser's local storage |
-| Cover Maker | Creates 1080 × 1080 release artwork and exports PNG. | In the browser |
-| QR Code Generator | Creates QR codes and exports PNG/SVG. | In the browser |
-| Setlist Builder | Arranges songs, checks `minutes:seconds` durations and exports a running order. | This browser's local storage |
-| Event sharing | Publishes an unlisted event page with a direct link and device-local management key. | Event details are stored in D1 |
+| Audio Converter | Trim, fade, normalise and export PCM WAV | Local browser processing |
+| Audio to MIDI | Transcribe a clean instrument recording or separate stems; export multi-track MIDI | Local browser processing; AI model downloads on first use |
+| Lyrics Studio | Write, save, edit, delete, copy and export lyric drafts | D1 |
+| Cover Maker | Create 1080 × 1080 release artwork, export PNG, optionally save to ImageKit | Browser canvas; explicit ImageKit upload |
+| QR Code Generator | Create and export PNG/SVG QR codes | Local browser processing |
+| Setlist Builder | Arrange songs, validate durations and export a running order | D1 |
+| Event sharing | Create, edit, cancel and share unlisted event pages | D1; optional cover upload to ImageKit |
 
-The Artist Space / community profile area is still under development and is excluded from the production sitemap until it is ready.
+The Artist Space / community profile area is still under development and remains excluded from the production sitemap.
 
-## Audio to MIDI workflow
+## Firebase setup
 
-Spotify Basic Pitch works best with one instrument at a time. For complete songs, users can first split their music using an external browser service:
+1. Create/register the Nexauren Artist Web App in the Firebase project.
+2. Enable Google and Email/Password in Firebase Authentication.
+3. Add `artist-test.nexaurenstory.com` and `artist.nexaurenstory.com` to the Firebase Authentication authorised domains.
+4. Replace the four placeholders in `public/firebase-config.js`: `apiKey`, `authDomain`, `projectId` and `appId`.
+5. Store the same Firebase Web API key as the Cloudflare Worker secret `FIREBASE_WEB_API_KEY`.
 
-- Moises Web: https://studio.moises.ai/
-- StemConsole: https://stemconsole.ai/stem-splitter/
+The Firebase Web API key is a public client identifier used by Firebase. The private ImageKit API key is not public and must never be placed in `public/firebase-config.js`, HTML, JavaScript or Git.
 
-These are third-party services. The audio is uploaded to their servers for separation; only submit music the user owns or has permission to process. The resulting vocal, bass, guitar, piano or other pitched tracks can then be selected together in Audio to MIDI. Drum tracks are skipped when their filenames clearly identify them as percussion.
+## ImageKit setup
 
-The current browser model is not a guarantee of perfect transcription for a full mixed song. Real-world quality still requires testing with separate stems and representative recordings.
-
-## Event sharing and privacy
-
-Events are unlisted, not password-private: anyone who has the direct link can view the event. The event-management token is stored locally in the creator's browser. Clearing site data or changing devices can remove edit/cancel access. Public event directory listing remains disabled.
-
-## Technology
-
-- Cloudflare Workers and static assets
-- Cloudflare D1
-- HTML, CSS and JavaScript
-- Spotify Basic Pitch in the browser
-- Wrangler for local development and D1 migrations
+1. Create or select an ImageKit account and note the private API key and delivery hostname.
+2. Set `IMAGEKIT_PRIVATE_KEY` as a Cloudflare Worker secret. It is used only by the Worker to proxy authenticated uploads.
+3. The default delivery hostname check is `ik.imagekit.io`. Change `IMAGEKIT_CDN_HOST` in the appropriate Wrangler config if the account uses a custom delivery domain.
+4. The Worker accepts JPEG, PNG and WebP images up to 10 MB. It validates the file signature before forwarding it to ImageKit.
+5. D1 records image references and dimensions only; the image bytes live in ImageKit.
 
 ## Local development
 
@@ -55,8 +72,11 @@ Install dependencies and run:
 
 ```sh
 npm install
+cp .dev.vars.example .dev.vars
 npm run dev
 ```
+
+Replace the two values in your local `.dev.vars` file. It is ignored by Git. The browser app settings still need to be filled in `public/firebase-config.js`.
 
 ## Test database migrations
 
@@ -76,9 +96,23 @@ npm run db:migrate:test
 
 Never point the test workflow at the production database.
 
+## Production database and deployment
+
+1. Create a separate Cloudflare D1 database named exactly `artist-db` and copy its database ID.
+2. In GitHub, create/use the `production` Actions environment and add these environment secrets:
+   - `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit and D1 Edit permissions)
+   - `CLOUDFLARE_ACCOUNT_ID`
+   - `PRODUCTION_D1_DATABASE_ID`
+   - `FIREBASE_WEB_API_KEY`
+   - `IMAGEKIT_PRIVATE_KEY`
+3. Complete `public/firebase-config.js` with the Firebase Web App's `apiKey`, `authDomain`, `projectId` and `appId`.
+4. Merge the tested code to `main`.
+5. In GitHub Actions, run **Publish Artist production** manually from `main`. The workflow checks all prerequisites, applies production D1 migrations, sets the Worker secrets and deploys `wrangler.production.jsonc`.
+
+The workflow is intentionally manual. It will stop before migration or deployment if any credential or the production D1 database ID is missing. It does not reuse the test database.
+
 ## Automated checks
 
-- Audio-to-MIDI checks cover JavaScript syntax, model delivery, stem workflow controls and multi-track MIDI file structure.
-- Site release checks cover all nine pages, unique IDs, local scripts/assets, canonical and test robots metadata, accessible skip links, tool instructions, external stem-service disclosures, and Worker routing.
-
-A passing CI run verifies code structure and integration checks. It does not replace browser testing on real mobile devices, real audio transcription checks, or confirming the separate production D1/Worker configuration.
+- Audio-to-MIDI tests validate the browser processing engine and multi-track MIDI file structure.
+- Site release checks validate page assets, SEO rules, navigation, account content routes, no-local-storage rules for new account data, ImageKit restrictions and separate test/production Worker configurations.
+- D1 migration CI targets only the test database.
