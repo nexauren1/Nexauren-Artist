@@ -45,6 +45,10 @@
     const key = el.dataset.i18nTitle;
     if (typeof t[key] === "string") el.setAttribute("title", t[key]);
   });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+    const key = el.dataset.i18nAriaLabel;
+    if (typeof t[key] === "string") el.setAttribute("aria-label", t[key]);
+  });
   const seo = t.seo && t.seo[page];
   const localizedTitles = {
     home: t.sectionTitle || "Music tools for independent artists",
