@@ -49,6 +49,11 @@
     const key = el.dataset.i18nAriaLabel;
     if (typeof t[key] === "string") el.setAttribute("aria-label", t[key]);
   });
+  document.querySelectorAll('a[href="/community/"]').forEach((link) => {
+    link.href = "/tools/producer-toolkit/";
+    link.textContent = lang === "pt" ? "Ferramentas de produção" : "Producer tools";
+    link.removeAttribute("data-i18n");
+  });
   const seo = t.seo && t.seo[page];
   const localizedTitles = {
     home: t.sectionTitle || "Music tools for independent artists",
@@ -58,6 +63,7 @@
     midi: t.midiTitle,
     cover: t.coverTitle,
     qr: t.qrTitle,
+    producer: "Music Producer Toolkit — BPM, Keys, Chords and Audio Calculators",
     community: t.communityTitle,
     events: t.eventsPageTitle
   };
@@ -69,6 +75,7 @@
     midi: t.midiDesc,
     cover: t.coverDesc,
     qr: t.qrDesc,
+    producer: "Free online music production tools for tempo, scales, chord progressions, pitch, gain, audio analysis and song structure.",
     community: t.communityDesc,
     events: t.eventsPageDesc
   };
