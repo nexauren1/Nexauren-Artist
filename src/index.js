@@ -515,9 +515,9 @@ async function handleApi(request,env) {
   if(path==="/api/health"&&(method==="GET"||method==="HEAD")) {
     if(!env.DB) return json({ok:true,service:url.hostname===PRODUCTION_HOST?"nexauren-artist":"nexauren-artist-test",accountStorage:"not_configured",tools:"ready"});
     try {
-      const result=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('artists','artist_links','events','lyrics','event_creation_limits','setlists')").all();
+      const result=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('artists','events','lyrics','event_creation_limits','setlists')").all();
       const found=new Set((result.results||[]).map(row=>row.name));
-      const missing=["artists","artist_links","events","lyrics","event_creation_limits","setlists"].filter(name=>!found.has(name));
+      const missing=["artists","events","lyrics","event_creation_limits","setlists"].filter(name=>!found.has(name));
       const service = new URL(request.url).hostname === PRODUCTION_HOST ? "nexauren-artist" : "nexauren-artist-test";
       return missing.length?json({ok:false,database:"connected",schema:"pending_migrations",missing_tables:missing},503)
         :json({ok:true,service,database:"connected",schema:"ready",eventMode:"creator-share-only"});
