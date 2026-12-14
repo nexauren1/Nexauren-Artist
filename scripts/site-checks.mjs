@@ -127,7 +127,7 @@ assert.doesNotMatch(eventPageSource, /background-image:.*event\.cover_url/, "Unt
 const setlistCode = read("public/creator-tools.js");
 assert.match(setlistCode, /text\.match\(\/\^\(\\d\{1,3\}\):\(\[0-5\]\\d\)\$\//, "Setlist must validate mm:ss durations");
 assert.match(setlistCode, /duration\.type="text"/, "Setlist duration should use a controlled text field");
-assert.match(setlistCode, /setlist-export.*durationInvalid/s, "Setlist export should reject invalid durations");
+assert.match(setlistCode, /setlist-export.*setlistDurationInvalid/s, "Setlist export should reject invalid durations");
 assert.match(setlistCode, /aria-invalid/, "Setlist duration errors must be exposed to assistive technology");
 assert.match(setlistCode, /Move song up/);
 assert.match(setlistCode, /Move song down/);
