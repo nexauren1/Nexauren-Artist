@@ -102,8 +102,8 @@
             <label class="midi-field"><span data-midi-copy="minLength">Minimum note length</span><select id="midi-min-duration"><option value="0.07">0.07 s</option><option value="0.10" selected>0.10 s</option><option value="0.15">0.15 s</option><option value="0.20">0.20 s</option><option value="0.30">0.30 s</option></select></label>
           </div>
           <div class="midi-range-grid">
-            <label class="midi-range-field"><span><span data-midi-copy="sensitivity">Onset threshold</span><b id="midi-sensitivity-value">0.25</b></span><input id="midi-sensitivity" type="range" min="0.05" max="0.90" step="0.01" value="0.25"></label>
-            <label class="midi-range-field"><span><span data-midi-copy="gate">Note activation threshold</span><b id="midi-gate-value">0.25</b></span><input id="midi-gate" type="range" min="0.05" max="0.90" step="0.01" value="0.25"></label>
+            <label class="midi-range-field"><span><span data-midi-copy="sensitivity">Onset threshold</span><b id="midi-sensitivity-value">0.25</b></span><input id="midi-sensitivity" type="range" min="0.15" max="0.90" step="0.01" value="0.25"></label>
+            <label class="midi-range-field"><span><span data-midi-copy="gate">Note activation threshold</span><b id="midi-gate-value">0.25</b></span><input id="midi-gate" type="range" min="0.18" max="0.90" step="0.01" value="0.25"></label>
           </div>
           <button class="midi-primary-button" type="button" id="midi-convert" disabled><span data-midi-copy="convert">Detect notes and create MIDI</span><b>↗</b></button>
           <p class="midi-status" id="midi-status" role="status" aria-live="polite">Ready. Choose an audio recording to begin.</p><div class="midi-progress" id="midi-progress" role="progressbar" aria-label="Transcription progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="midi-progress-bar"></span></div>
