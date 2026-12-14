@@ -40,6 +40,8 @@ for (const [file, route] of pages) {
   assert.match(html, /<meta name="robots" content="noindex,follow"/i, `${file}: test build must remain noindex`);
   assert.match(html, /<link rel="canonical" href="https:\/\/artist\.nexaurenstory\.com\//i, `${file}: production canonical missing`);
   assert.match(html, /href="\/styles\.css\?v=20261214-7"/, `${file}: updated stylesheet cache key missing`);
+  assert.match(html, /src="\/translations\.js\?v=20261214-3"/, `${file}: translation cache key missing`);
+  if (html.includes("creator-tools.js")) assert.match(html, /creator-tools\.js\?v=20261214-3/, `${file}: tool script cache key missing`);
   assert.match(html, /href="\/#creative-tools"[^>]*data-i18n="navTools"/, `${file}: Tools navigation should return to the tool collection`);
   assert.doesNotMatch(html, /href="\/tools\/audio-converter\/"[^>]*data-i18n="navTools"/, `${file}: Tools navigation must not point to one specific tool`);
 
@@ -108,6 +110,8 @@ assert.match(translations, /skipToContent:/);
 assert.match(creatorTranslations, /guideAudioTitle:/);
 assert.match(creatorTranslations, /guideMidiTitle:/);
 assert.match(creatorTranslations, /setlistDurationInvalid:/);
+assert.match(translations, /audioTooLong:/);
+assert.match(translations, /audioTooLarge:/);
 
 for (const file of ["public/manifest.webmanifest", "package.json"]) {
   JSON.parse(read(file));
@@ -124,7 +128,11 @@ const eventPageSource = read("src/index.js");
 assert.match(eventPageSource, /event-cover-image/);
 assert.doesNotMatch(eventPageSource, /background-image:.*event\.cover_url/, "Untrusted cover URLs must not be inserted into inline CSS");
 
-const setlistCode = read("public/creator-tools.js");
+const creatorTools = read("public/creator-tools.js");
+assert.match(creatorTools, /preview\.addEventListener\("loadedmetadata"/, "Audio Converter must check duration before conversion");
+assert.match(creatorTools, /file\.size>25\*1024\*1024/, "Audio Converter file size guard missing");
+assert.match(creatorTools, /buffer\.duration>300/, "Audio Converter five-minute duration guard missing");
+const setlistCode = creatorTools;
 assert.match(setlistCode, /text\.match\(\/\^\(\\d\{1,3\}\):\(\[0-5\]\\d\)\$\//, "Setlist must validate mm:ss durations");
 assert.match(setlistCode, /duration\.type="text"/, "Setlist duration should use a controlled text field");
 assert.match(setlistCode, /setlist-export.*setlistDurationInvalid/s, "Setlist export should reject invalid durations");
