@@ -5,7 +5,7 @@
   const language = document.documentElement.lang || "en";
   const translations = {
     en: {
-      uploadTitle:"Drop an audio file here", uploadHint:"MP3, WAV, M4A, OGG or FLAC · up to 25 MB", browse:"Choose audio",
+      uploadTitle:"Drop an audio file here", uploadHint:"MP3, WAV, M4A, OGG or FLAC · up to 25 MB", browse:"Choose audio", stemTitle:"Better results with separated tracks", stemText:"For a full song, separate it first. Basic Pitch works best on one instrument at a time. Convert vocals, bass, guitar, keys or other pitched stems separately; leave drums out.", stemAction:"Open BandLab Splitter", stemUpload:"Choose separated tracks (up to 4)", stemHint:"Select the exported vocals, bass, guitar, piano or other stems. WAV is recommended.", stemSource:"Track",
       localFile:"Your file stays on this device.", selected:"Selected audio", remove:"Remove file",
       settings:"Transcription settings", a4:"Frequency display reference", low:"Lowest note", high:"Highest note",
       tempo:"MIDI tempo (BPM)", quantize:"Timing grid", quantizeOff:"Free timing", sixteenth:"1/16 note", eighth:"1/8 note", quarter:"1/4 note",
@@ -24,7 +24,7 @@
       emptyTable:"No notes to show yet.", tuning:"A4 reference pitch", noteCount:"notes"
     },
     pt: {
-      uploadTitle:"Arrasta um áudio para aqui", uploadHint:"MP3, WAV, M4A, OGG ou FLAC · até 25 MB", browse:"Escolher áudio",
+      uploadTitle:"Arrasta um áudio para aqui", uploadHint:"MP3, WAV, M4A, OGG ou FLAC · até 25 MB", browse:"Escolher áudio", stemTitle:"Melhores resultados com pistas separadas", stemText:"Para uma música completa, separa primeiro as pistas. O Basic Pitch funciona melhor com um instrumento de cada vez. Converte voz, baixo, guitarra, teclas ou outras pistas melódicas separadamente; não incluas a bateria.", stemAction:"Abrir BandLab Splitter", stemUpload:"Escolher pistas separadas (até 4)", stemHint:"Seleciona as pistas exportadas de voz, baixo, guitarra, piano ou outros instrumentos. Recomendamos WAV.", stemSource:"Pista",
       localFile:"O ficheiro permanece neste dispositivo.", selected:"Áudio selecionado", remove:"Remover ficheiro",
       settings:"Definições da transcrição", a4:"Referência de frequência", low:"Nota mais grave", high:"Nota mais aguda",
       tempo:"Tempo MIDI (BPM)", quantize:"Grelha rítmica", quantizeOff:"Tempo livre", sixteenth:"Semicolcheia (1/16)", eighth:"Colcheia (1/8)", quarter:"Semínima (1/4)",
@@ -107,6 +107,8 @@
   });
 
   const fileInput = $("midi-file");
+  const stemFileInput = $("midi-stems-files");
+  const stemStatus = $("midi-stems-status");
   const dropzone = $("midi-dropzone");
   const selectedPanel = $("midi-selected");
   const preview = $("midi-preview");
@@ -117,6 +119,7 @@
   const roll = $("midi-roll");
   const tableBody = $("midi-note-rows");
   let selectedFile = null;
+  let selectedStemFiles = [];
   let previewUrl = null;
   let detectedNotes = [];
   let audioDuration = 0;
@@ -140,6 +143,9 @@
     status.dataset.state = kind || "info";
     if (kind === "success") setProgress(100);
     else if (kind === "error" || kind === "info") setProgress(0);
+  }
+  function updateConvertAvailability() {
+    convertButton.disabled = !selectedFile && selectedStemFiles.length === 0;
   }
   function revoke(url) { if (url) URL.revokeObjectURL(url); }
 
@@ -167,12 +173,40 @@
     $("midi-file-meta").textContent = (file.size / 1048576).toFixed(2) + " MB · " + (file.type || "audio file");
     selectedPanel.hidden = false;
     results.hidden = true;
-    convertButton.disabled = false;
-    setStatus(message("ready"), "info");
+    updateConvertAvailability();
+    setStatus(selectedStemFiles.length ? (selectedStemFiles.length + " separated tracks ready. They will be used instead of the full mix.") : message("ready"), "info");
     fileInput.value = "";
   }
 
+  function chooseStemFiles(files) {
+    const selected = Array.from(files || []);
+    if (!selected.length) return;
+    const allowed = /\.(mp3|wav|m4a|aac|ogg|oga|flac|webm)$/i;
+    if (selected.length > 4) {
+      setStatus("Choose no more than four separated tracks at a time.", "error");
+      return;
+    }
+    if (selected.some((file) => !(file.type && file.type.startsWith("audio/")) && !allowed.test(file.name || ""))) {
+      setStatus(message("badFile"), "error");
+      return;
+    }
+    if (selected.some((file) => file.size > 25 * 1024 * 1024) || selected.reduce((sum, file) => sum + file.size, 0) > 60 * 1024 * 1024) {
+      setStatus("Each stem must be 25 MB or less and the combined selection must be 60 MB or less.", "error");
+      return;
+    }
+    selectedStemFiles = selected;
+    stemStatus.textContent = selected.length + " separated track(s): " + selected.map((file) => file.name).join(", ");
+    updateConvertAvailability();
+    results.hidden = true;
+    detectedNotes = [];
+    $("midi-download").disabled = true;
+    $("midi-csv").disabled = true;
+    setStatus("Separated tracks selected. The full-mix file will be ignored during conversion.", "info");
+    stemFileInput.value = "";
+  }
+
   fileInput.addEventListener("change", () => chooseFile(fileInput.files && fileInput.files[0]));
+  stemFileInput.addEventListener("change", () => chooseStemFiles(stemFileInput.files));
   dropzone.addEventListener("dragover", (event) => {
     event.preventDefault();
     dropzone.classList.add("is-dragging");
@@ -192,9 +226,9 @@
     previewUrl = null;
     selectedPanel.hidden = true;
     results.hidden = true;
-    convertButton.disabled = true;
+    updateConvertAvailability();
     detectedNotes = [];
-    setStatus(message("ready"), "info");
+    setStatus(selectedStemFiles.length ? (selectedStemFiles.length + " separated tracks ready.") : message("ready"), "info");
   });
 
   function drawWaveform(samples, sampleRate) {
@@ -328,6 +362,79 @@
       throw error;
     }
     return { module, engine: basicPitchInstance };
+  }
+
+  async function transcribeBasicPitchBuffer(buffer, settings, onProgress) {
+    const prepared = await decodeAndPrepareAudio(buffer);
+    const { module, engine } = await getBasicPitchEngine();
+    const frames = [];
+    const onsets = [];
+    await engine.evaluateModel(
+      prepared.samples,
+      (frameBatch, onsetBatch) => {
+        for (let index = 0; index < frameBatch.length; index++) frames.push(frameBatch[index]);
+        for (let index = 0; index < onsetBatch.length; index++) onsets.push(onsetBatch[index]);
+      },
+      (percent) => onProgress(Math.max(0, Math.min(100, Math.round(percent * 100))))
+    );
+
+    const minimumNoteFrames = Math.max(5, Math.round(settings.minimumDuration * (MODEL_SAMPLE_RATE / 256)));
+    const noteFrames = module.outputToNotesPoly(
+      frames,
+      onsets,
+      settings.onsetThreshold,
+      settings.frameThreshold,
+      minimumNoteFrames,
+      false,
+      settings.maximumFrequency,
+      settings.minimumFrequency
+    );
+    const timedNotes = module.noteFramesToTime(noteFrames);
+    const maximumNoteDuration = Math.min(8, Math.max(3, buffer.duration * 0.25));
+    const notes = timedNotes.map((note) => {
+      const pitch = Number(note.pitchMidi);
+      const rawStart = Number(note.startTimeSeconds);
+      const rawDuration = Number(note.durationSeconds);
+      const start = Number.isFinite(rawStart) ? Math.max(0, rawStart) : NaN;
+      const duration = Number.isFinite(rawDuration) ? Math.max(0, rawDuration) : NaN;
+      const frequency = Number.isInteger(pitch) ? settings.tuning * Math.pow(2, (pitch - 69) / 12) : NaN;
+      const rawAmplitude = Number(note.amplitude);
+      return {
+        pitch,
+        name: Number.isInteger(pitch) ? getNoteName(pitch) : "",
+        start,
+        end: start + duration,
+        duration,
+        frequency,
+        amplitude: Number.isFinite(rawAmplitude) ? Math.max(0, Math.min(1, rawAmplitude)) : 0
+      };
+    }).filter((note) =>
+      Number.isInteger(note.pitch) &&
+      note.pitch >= 0 && note.pitch <= 127 &&
+      Number.isFinite(note.start) && note.start < buffer.duration &&
+      Number.isFinite(note.duration) && note.duration >= settings.minimumDuration * 0.65 &&
+      note.duration <= maximumNoteDuration &&
+      note.start + note.duration <= buffer.duration + 0.15 &&
+      Number.isFinite(note.frequency) &&
+      note.frequency >= settings.minimumFrequency * 0.98 &&
+      note.frequency <= settings.maximumFrequency * 1.02
+    ).map((note) => {
+      note.duration = Math.min(note.duration, buffer.duration - note.start);
+      note.end = note.start + note.duration;
+      return note;
+    }).filter((note) => note.duration > 0)
+      .sort((a, b) => a.start - b.start || a.pitch - b.pitch);
+
+    return { samples: prepared.samples, notes };
+  }
+
+  function getStemDisplayName(file) {
+    return (file.name || "Audio track")
+      .replace(/\.[^.]+$/, "")
+      .replace(/^\d+[ ._-]*/, "")
+      .replace(/[_-]+/g, " ")
+      .trim()
+      .slice(0, 32) || "Audio track";
   }
 
   function getNoteName(number) {
@@ -487,39 +594,67 @@
     const ppq = 480;
     const ticksPerSecond = bpm * ppq / 60;
     const grid = quantize ? Number(quantize) : 0;
-    const events = [];
+    const groups = new Map();
     notes.forEach((note) => {
-      let startTick = Math.max(0, Math.round(note.start * ticksPerSecond));
-      let endTick = Math.max(startTick + 1, Math.round(note.end * ticksPerSecond));
-      if (grid) {
-        startTick = Math.round(startTick / grid) * grid;
-        endTick = Math.max(startTick + grid, Math.round(endTick / grid) * grid);
-      }
-      const velocity = Math.max(1, Math.min(127, Math.round((Number(note.amplitude) || 0.75) * 127)));
-      events.push({ tick: startTick, order: 1, data: [0x90, note.pitch, velocity] });
-      events.push({ tick: endTick, order: 0, data: [0x80, note.pitch, 0] });
+      const name = String(note.trackName || "Nexauren Audio").slice(0, 48);
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push(note);
     });
-    events.sort((a, b) => a.tick - b.tick || a.order - b.order);
 
-    const track = [];
-    const trackName = Array.from("Nexauren Artist Basic Pitch").map((c) => c.charCodeAt(0));
-    track.push(0x00, 0xff, 0x03, trackName.length, ...trackName);
+    const parts = [];
+    const trackCount = groups.size + 1;
+    parts.push(new Uint8Array([
+      0x4d, 0x54, 0x68, 0x64, 0x00, 0x00, 0x00, 0x06,
+      0x00, 0x01, (trackCount >> 8) & 255, trackCount & 255, 0x01, 0xe0
+    ]));
+
+    function appendTrack(bytes) {
+      const length = bytes.length;
+      parts.push(new Uint8Array([
+        0x4d, 0x54, 0x72, 0x6b,
+        (length >>> 24) & 255, (length >>> 16) & 255,
+        (length >>> 8) & 255, length & 255
+      ]));
+      parts.push(new Uint8Array(bytes));
+    }
+
+    const conductor = [];
+    const conductorName = Array.from("Nexauren Artist").map((character) => character.charCodeAt(0));
+    conductor.push(0x00, 0xff, 0x03, ...encodeVariableLength(conductorName.length), ...conductorName);
     const microseconds = Math.round(60000000 / bpm);
-    track.push(0x00, 0xff, 0x51, 0x03, (microseconds >> 16) & 255, (microseconds >> 8) & 255, microseconds & 255);
-    track.push(0x00, 0xff, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08);
+    conductor.push(0x00, 0xff, 0x51, 0x03, (microseconds >> 16) & 255, (microseconds >> 8) & 255, microseconds & 255);
+    conductor.push(0x00, 0xff, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08, 0x00, 0xff, 0x2f, 0x00);
+    appendTrack(conductor);
 
-    let previousTick = 0;
-    events.forEach((event) => {
-      const delta = Math.max(0, event.tick - previousTick);
-      track.push(...encodeVariableLength(delta), ...event.data);
-      previousTick = event.tick;
-    });
-    track.push(0x00, 0xff, 0x2f, 0x00);
-
-    const header = [0x4d, 0x54, 0x68, 0x64, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x01, 0x01, 0xe0];
-    const trackHeader = [0x4d, 0x54, 0x72, 0x6b,
-      (track.length >>> 24) & 255, (track.length >>> 16) & 255, (track.length >>> 8) & 255, track.length & 255];
-    return new Blob([new Uint8Array([...header, ...trackHeader, ...track])], { type: "audio/midi" });
+    let channel = 0;
+    for (const [name, trackNotes] of groups) {
+      const safeName = Array.from(name.replace(/[^\x20-\x7e]/g, "").slice(0, 80)).map((character) => character.charCodeAt(0));
+      const track = [];
+      track.push(0x00, 0xff, 0x03, ...encodeVariableLength(safeName.length), ...safeName);
+      const events = [];
+      trackNotes.forEach((note) => {
+        let startTick = Math.max(0, Math.round(note.start * ticksPerSecond));
+        let endTick = Math.max(startTick + 1, Math.round(note.end * ticksPerSecond));
+        if (grid) {
+          startTick = Math.round(startTick / grid) * grid;
+          endTick = Math.max(startTick + grid, Math.round(endTick / grid) * grid);
+        }
+        const velocity = Math.max(1, Math.min(127, Math.round((Number(note.amplitude) || 0.75) * 127)));
+        events.push({ tick: startTick, order: 1, data: [0x90 | channel, note.pitch, velocity] });
+        events.push({ tick: endTick, order: 0, data: [0x80 | channel, note.pitch, 0] });
+      });
+      events.sort((a, b) => a.tick - b.tick || a.order - b.order);
+      let previousTick = 0;
+      events.forEach((event) => {
+        const delta = Math.max(0, event.tick - previousTick);
+        track.push(...encodeVariableLength(delta), ...event.data);
+        previousTick = event.tick;
+      });
+      track.push(0x00, 0xff, 0x2f, 0x00);
+      appendTrack(track);
+      channel = (channel + 1) % 16;
+    }
+    return new Blob(parts, { type: "audio/midi" });
   }
 
   function downloadBlob(blob, filename) {
@@ -546,8 +681,13 @@
     ctx.fillStyle = "#11111b";
     ctx.fillRect(0, 0, cssWidth, cssHeight);
 
-    const minPitch = Math.max(0, Math.min(...notes.map((n) => n.pitch)) - 2);
-    const maxPitch = Math.min(127, Math.max(...notes.map((n) => n.pitch)) + 2);
+    let lowestPitch = 127, highestPitch = 0;
+    for (const note of notes) {
+      if (note.pitch < lowestPitch) lowestPitch = note.pitch;
+      if (note.pitch > highestPitch) highestPitch = note.pitch;
+    }
+    const minPitch = Math.max(0, lowestPitch - 2);
+    const maxPitch = Math.min(127, highestPitch + 2);
     const rows = Math.max(1, maxPitch - minPitch + 1);
     const left = 44, right = 12, top = 12, bottom = 22;
     const plotWidth = cssWidth - left - right;
@@ -611,13 +751,17 @@
     results.hidden = false;
     $("midi-note-count").textContent = String(notes.length);
     $("midi-audio-duration").textContent = duration.toFixed(1) + " s";
-    const pitches = notes.map((note) => note.pitch);
-    $("midi-pitch-range").textContent = getNoteName(Math.min(...pitches)) + " – " + getNoteName(Math.max(...pitches));
+    let lowestPitch = 127, highestPitch = 0;
+    for (const note of notes) {
+      if (note.pitch < lowestPitch) lowestPitch = note.pitch;
+      if (note.pitch > highestPitch) highestPitch = note.pitch;
+    }
+    $("midi-pitch-range").textContent = getNoteName(lowestPitch) + " – " + getNoteName(highestPitch);
     drawPianoRoll(notes, duration, bpm);
     tableBody.replaceChildren();
     notes.slice(0, 80).forEach((note) => {
       const row = document.createElement("tr");
-      [note.name, note.start.toFixed(2), note.duration.toFixed(2), note.frequency.toFixed(1) + " Hz", Math.round(note.amplitude * 100) + "%"].forEach((value) => {
+      [note.trackName || "Audio", note.name, note.start.toFixed(2), note.duration.toFixed(2), note.frequency.toFixed(1) + " Hz", Math.round(note.amplitude * 100) + "%"].forEach((value) => {
         const cell = document.createElement("td");
         cell.textContent = value;
         row.appendChild(cell);
@@ -627,7 +771,7 @@
     if (notes.length > 80) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
-      cell.colSpan = 5;
+      cell.colSpan = 6;
       cell.textContent = "+" + (notes.length - 80) + " more notes";
       row.appendChild(cell);
       tableBody.appendChild(row);
@@ -637,13 +781,21 @@
   }
 
   convertButton.addEventListener("click", async () => {
-    if (!selectedFile) return;
+    const usingSeparatedStems = selectedStemFiles.length > 0;
+    const candidateFiles = usingSeparatedStems ? selectedStemFiles : (selectedFile ? [selectedFile] : []);
+    const percussionPattern = /drum|percussion|kick|snare|hi[ _-]?hat|cymbal/i;
+    const skippedPercussion = candidateFiles.filter((file) => percussionPattern.test(file.name || ""));
+    const filesToProcess = candidateFiles.filter((file) => !percussionPattern.test(file.name || ""));
+    if (!filesToProcess.length) {
+      setStatus("No pitched tracks selected. Choose vocals, bass, guitar, piano or other melodic stems; drums are not converted to pitched notes.", "error");
+      return;
+    }
+
     const minimumFrequency = Number($("midi-low").value);
     const maximumFrequency = Number($("midi-high").value);
     const tuning = Number($("midi-a4").value) || 440;
     const bpm = Math.max(40, Math.min(240, Number($("midi-bpm").value) || 120));
     const onsetThreshold = Math.max(0.05, Math.min(0.9, Number($("midi-sensitivity").value) || 0.25));
-    // Prevent extremely low sustain thresholds from turning background energy into whole-song notes.
     const frameThreshold = Math.max(0.18, Math.min(0.9, Number($("midi-gate").value) || 0.25));
     const minimumDuration = Number($("midi-min-duration").value) || 0.1;
     const engineMode = $("midi-engine")?.value || "auto";
@@ -658,6 +810,7 @@
     $("midi-csv").disabled = true;
     $("midi-remove").disabled = true;
     fileInput.disabled = true;
+    stemFileInput.disabled = true;
     dropzone.classList.add("is-processing");
     results.hidden = true;
     setProgress(3);
@@ -669,121 +822,66 @@
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) throw new Error("unsupported");
-
-      setProgress(8);
-      setStatus(message("preparing"), "busy");
       context = new AudioContextClass();
-      const buffer = await context.decodeAudioData(await selectedFile.arrayBuffer());
-      if (buffer.duration > 120) throw new Error("too_long");
+      const allNotes = [];
+      let duration = 0;
+      let sourceLabel = engineMode === "yin" ? "YIN melody" : "Spotify Basic Pitch";
+      const settings = { minimumFrequency, maximumFrequency, tuning, onsetThreshold, frameThreshold, minimumDuration };
 
-      const prepared = await decodeAndPrepareAudio(buffer);
-      drawWaveform(prepared.samples, prepared.sampleRate);
-      let notes = [];
-      let source = "Spotify Basic Pitch";
-      let spotifyError = null;
-      const useYin = engineMode === "yin";
-      let shouldFallback = useYin;
+      for (let index = 0; index < filesToProcess.length; index++) {
+        const file = filesToProcess[index];
+        const trackName = getStemDisplayName(file);
+        const trackPrefix = usingSeparatedStems ? (trackName + " · " + (index + 1) + "/" + filesToProcess.length) : trackName;
+        setStatus((usingSeparatedStems ? "Analysing separated track " + trackPrefix : message("preparing")), "busy");
+        const buffer = await context.decodeAudioData(await file.arrayBuffer());
+        if (buffer.duration > 120) throw new Error("too_long");
+        duration = Math.max(duration, buffer.duration);
 
-      if (!useYin) {
-        try {
-          setProgress(20);
-          const { module, engine } = await getBasicPitchEngine();
-          const frames = [];
-          const onsets = [];
-          setStatus(message("analysing") + " · 0%", "busy");
-          await engine.evaluateModel(
-            prepared.samples,
-            (frameBatch, onsetBatch) => {
-              frames.push(...frameBatch);
-              onsets.push(...onsetBatch);
-            },
-            (percent) => {
-              const complete = Math.max(0, Math.min(100, Math.round(percent * 100)));
-              setProgress(20 + complete * 0.72);
-              setStatus(message("analysing") + " · " + complete + "%", "busy");
+        let trackNotes = [];
+        if (engineMode === "yin") {
+          const prepared = await decodeAndPrepareAudio(buffer);
+          if (index === 0) drawWaveform(prepared.samples, prepared.sampleRate);
+          trackNotes = await runYinFallback(prepared.samples, prepared.sampleRate, minimumFrequency, maximumFrequency, tuning, minimumDuration);
+          sourceLabel = "YIN melody";
+        } else {
+          try {
+            const result = await transcribeBasicPitchBuffer(buffer, settings, (percent) => {
+              const overall = 8 + ((index + percent / 100) / filesToProcess.length) * 87;
+              setProgress(overall);
+              setStatus(message("analysing") + " · " + (index + 1) + "/" + filesToProcess.length + " · " + percent + "%", "busy");
+            });
+            if (index === 0) drawWaveform(result.samples, MODEL_SAMPLE_RATE);
+            trackNotes = result.notes;
+          } catch (error) {
+            if (!usingSeparatedStems && engineMode === "auto") {
+              sourceLabel = "YIN melody backup";
+              const prepared = await decodeAndPrepareAudio(buffer);
+              if (index === 0) drawWaveform(prepared.samples, prepared.sampleRate);
+              setStatus(message("fallbackProcessing"), "busy");
+              trackNotes = await runYinFallback(prepared.samples, prepared.sampleRate, minimumFrequency, maximumFrequency, tuning, minimumDuration);
+            } else {
+              throw error;
             }
-          );
+          }
+        }
 
-          setStatus(message("analysing") + " · 95%", "busy");
-          setProgress(95);
-          const minimumNoteFrames = Math.max(5, Math.round(minimumDuration * (MODEL_SAMPLE_RATE / 256)));
-          const noteFrames = module.outputToNotesPoly(
-            frames,
-            onsets,
-            onsetThreshold,
-            frameThreshold,
-            minimumNoteFrames,
-            false,
-            maximumFrequency,
-            minimumFrequency
-          );
-          const timedNotes = module.noteFramesToTime(noteFrames);
-          const maximumNoteDuration = Math.min(8, Math.max(3, buffer.duration * 0.25));
-          notes = timedNotes.map((note) => {
-            const pitch = Number(note.pitchMidi);
-            const rawStart = Number(note.startTimeSeconds);
-            const rawDuration = Number(note.durationSeconds);
-            const start = Number.isFinite(rawStart) ? Math.max(0, rawStart) : NaN;
-            const duration = Number.isFinite(rawDuration) ? Math.max(0, rawDuration) : NaN;
-            const frequency = Number.isInteger(pitch) ? tuning * Math.pow(2, (pitch - 69) / 12) : NaN;
-            const rawAmplitude = Number(note.amplitude);
-            return {
-              pitch,
-              name: Number.isInteger(pitch) ? getNoteName(pitch) : "",
-              start,
-              end: start + duration,
-              duration,
-              frequency,
-              amplitude: Number.isFinite(rawAmplitude) ? Math.max(0, Math.min(1, rawAmplitude)) : 0
-            };
-          }).filter((note) =>
-            Number.isInteger(note.pitch) &&
-            note.pitch >= 0 && note.pitch <= 127 &&
-            Number.isFinite(note.start) && note.start < buffer.duration &&
-            Number.isFinite(note.duration) && note.duration >= minimumDuration * 0.65 &&
-            note.duration <= maximumNoteDuration &&
-            note.start + note.duration <= buffer.duration + 0.15 &&
-            Number.isFinite(note.frequency) &&
-            note.frequency >= minimumFrequency * 0.98 &&
-            note.frequency <= maximumFrequency * 1.02
-          ).map((note) => {
-            note.duration = Math.min(note.duration, buffer.duration - note.start);
-            note.end = note.start + note.duration;
-            return note;
-          }).filter((note) => note.duration > 0)
-            .sort((a, b) => a.start - b.start || a.pitch - b.pitch);
-
-          shouldFallback = notes.length === 0;
-        } catch (error) {
-          spotifyError = error;
-          shouldFallback = engineMode === "auto";
-          if (!shouldFallback) throw error;
+        trackNotes.forEach((note) => { note.trackName = trackName; });
+        allNotes.push(...trackNotes);
+        if (!trackNotes.length) {
+          setStatus("No stable notes found in " + trackName + ". It will be omitted from the MIDI.", "busy");
         }
       }
 
-      if (shouldFallback) {
-        source = "YIN melody backup";
-        setProgress(8);
-        setStatus(spotifyError ? message("modelError") + " · " + message("fallbackProcessing") : message("fallbackProcessing"), "busy");
-        notes = await runYinFallback(
-          prepared.samples,
-          prepared.sampleRate,
-          minimumFrequency,
-          maximumFrequency,
-          tuning,
-          minimumDuration
-        );
-        if (notes.length && !spotifyError) setStatus(message("fallbackUsed"), "busy");
-      }
-
-      if (!notes.length) {
+      if (!allNotes.length) {
         setStatus(message("noNotes"), "error");
         return;
       }
 
-      fillResults(notes, buffer.duration, bpm);
-      const suffix = source === "Spotify Basic Pitch" ? "Spotify Basic Pitch" : "YIN melody backup";
-      setStatus(message("done") + " · " + suffix, "success");
+      fillResults(allNotes, duration, bpm);
+      const trackCount = new Set(allNotes.map((note) => note.trackName)).size;
+      const summary = allNotes.length + " notes across " + trackCount + " MIDI track(s)";
+      const percussionNote = skippedPercussion.length ? " · percussion skipped" : "";
+      setStatus(message("done") + " · " + summary + percussionNote + " · " + sourceLabel, "success");
     } catch (error) {
       if (error && error.message === "too_long") setStatus(message("tooLong"), "error");
       else if (error && error.message === "unsupported") setStatus(message("noSupport"), "error");
@@ -793,15 +891,16 @@
         setStatus(message("modelError"), "error");
       } else {
         console.error("Audio-to-MIDI transcription failed", error);
-        setStatus(message("error"), "error");
+        setStatus(message("error") + " · " + (error && error.message ? error.message : "unknown"), "error");
       }
     } finally {
       if (context && context.state !== "closed") {
         try { await context.close(); } catch {}
       }
-      convertButton.disabled = !selectedFile;
+      convertButton.disabled = !selectedFile && selectedStemFiles.length === 0;
       $("midi-remove").disabled = !selectedFile;
       fileInput.disabled = false;
+      stemFileInput.disabled = false;
       dropzone.classList.remove("is-processing");
       convertButton.textContent = originalButtonText;
     }
@@ -816,8 +915,8 @@
 
   $("midi-csv").addEventListener("click", () => {
     if (!detectedNotes.length) return;
-    const rows = [["Note", "MIDI number", "Start (seconds)", "Duration (seconds)", "Frequency (Hz)", "Activation"]];
-    detectedNotes.forEach((note) => rows.push([note.name, note.pitch, note.start.toFixed(3), note.duration.toFixed(3), note.frequency.toFixed(2), note.amplitude.toFixed(3)]));
+    const rows = [["Track", "Note", "MIDI number", "Start (seconds)", "Duration (seconds)", "Frequency (Hz)", "Activation"]];
+    detectedNotes.forEach((note) => rows.push([note.trackName || "Audio", note.name, note.pitch, note.start.toFixed(3), note.duration.toFixed(3), note.frequency.toFixed(2), note.amplitude.toFixed(3)]));
     const csv = rows.map((row) => row.map((value) => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\r\n");
     downloadBlob(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), outputBaseName + "-notes.csv");
   });
