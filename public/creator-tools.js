@@ -512,6 +512,38 @@ if(coverCanvas){
     }catch{setStatus(feedback,"This image could not be opened.");}
   });
 
+  const savedCoverWrap=byId("cover-saved-assets"),savedCoverList=byId("cover-saved-list");
+  async function loadSavedCovers(){
+    if(!savedCoverWrap||!savedCoverList)return;
+    if(!window.NEXAUREN_AUTH?.currentUser){savedCoverWrap.hidden=true;savedCoverList.replaceChildren();return;}
+    try{
+      const data=await accountRequest("/api/media?purpose=release-cover",{method:"GET"});
+      const assets=Array.isArray(data.assets)?data.assets:[];
+      savedCoverList.replaceChildren();
+      if(!assets.length){
+        const empty=document.createElement("p");empty.className="tool-feedback";empty.textContent=t.coverSavedEmpty||"No saved covers yet.";savedCoverList.append(empty);
+      }else{
+        assets.forEach((asset)=>{
+          const card=document.createElement("article");card.className="saved-cover-card";
+          const image=document.createElement("img");image.src=asset.url;image.alt=asset.file_name||"Saved artwork";image.loading="lazy";
+          const info=document.createElement("div");info.className="saved-cover-info";
+          const name=document.createElement("strong");name.textContent=asset.file_name||"Release artwork";
+          const meta=document.createElement("small");meta.textContent=[asset.width&&asset.height?(asset.width+" × "+asset.height):"",asset.size_bytes?Math.round(asset.size_bytes/1024)+" KB":""].filter(Boolean).join(" · ");
+          const open=document.createElement("a");open.href=asset.url;open.target="_blank";open.rel="noopener noreferrer";open.textContent=t.coverOpenSaved||"Open image";
+          info.append(name,meta,open);card.append(image,info);savedCoverList.append(card);
+        });
+      }
+      savedCoverWrap.hidden=false;
+    }catch(error){
+      if(error.message==="sign_in_required"||error.message==="firebase_not_configured"){savedCoverWrap.hidden=true;return;}
+      setStatus(feedback,accountErrorMessage(error));
+    }
+  }
+  window.addEventListener("nexauren:auth-state",(event)=>{
+    if(event.detail?.user)loadSavedCovers();
+    else{if(savedCoverWrap)savedCoverWrap.hidden=true;if(savedCoverList)savedCoverList.replaceChildren();}
+  });
+  if(window.NEXAUREN_AUTH?.currentUser)loadSavedCovers();
   byId("cover-upload")?.addEventListener("click",async()=>{
     const button=byId("cover-upload"),link=byId("cover-upload-link");
     if(!button)return;
@@ -524,6 +556,7 @@ if(coverCanvas){
       const asset=await uploadImageFile(file,"release-cover");
       if(link){link.href=asset.url;link.hidden=false;link.textContent=t.coverImageUploaded||"Open saved cover";link.dataset.imageUrl=asset.url;}
       setStatus(feedback,(t.coverImageSaved||"Cover uploaded to ImageKit.")+" · 1080 × 1080");
+      await loadSavedCovers();
     }catch(error){setStatus(feedback,accountErrorMessage(error));}
     finally{button.disabled=false;}
   });
