@@ -136,11 +136,11 @@ const workerModule = await import("data:text/javascript;base64," + Buffer.from(w
 const handler = workerModule.default;
 const testRobotsResponse = await handler.fetch(new Request("https://artist-test.nexaurenstory.com/robots.txt"), {});
 const testRobots = await testRobotsResponse.text();
-assert.ok(testRobots.startsWith("User-agent: *\\nDisallow: /"), "Test robots file must block indexing");
-assert.ok(!testRobots.includes("Allow: /\\n"), "Test robots file must not allow crawling");
+assert.ok(testRobots.startsWith("User-agent: *\nDisallow: /"), "Test robots file must block indexing");
+assert.ok(!testRobots.includes("Allow: /\n"), "Test robots file must not allow crawling");
 const productionRobotsResponse = await handler.fetch(new Request("https://artist.nexaurenstory.com/robots.txt"), {});
 const productionRobots = await productionRobotsResponse.text();
-assert.ok(productionRobots.includes("Allow: /\\n"), "Production robots file must allow public pages");
+assert.ok(productionRobots.includes("Allow: /\n"), "Production robots file must allow public pages");
 assert.ok(productionRobots.includes("Sitemap: https://artist.nexaurenstory.com/sitemap.xml"), "Production sitemap location missing");
 const testSitemapResponse = await handler.fetch(new Request("https://artist-test.nexaurenstory.com/sitemap.xml"), {});
 assert.equal(testSitemapResponse.status, 404, "Test environment must not publish a sitemap");
