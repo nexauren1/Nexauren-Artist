@@ -15,7 +15,7 @@
       notesDetected:"Notes detected", duration:"Audio duration", pitchRange:"Pitch range", noteTable:"Detected notes",
       note:"Note", start:"Start (s)", length:"Length (s)", frequency:"Frequency", activation:"Activation", noNotes:"No notes passed the current thresholds. Try lowering the thresholds or adjusting the note range.",
       ready:"Ready. Choose an audio recording to begin.", tooLarge:"The file is larger than 25 MB. Choose a smaller file.",
-      badFile:"Choose an audio file in a supported format.", tooLong:"This first version supports recordings up to 2 minutes.",
+      badFile:"Choose an audio file in a supported format.", tooLong:"This version supports recordings up to 5 minutes.",
       decodeError:"The browser could not decode this audio. Try WAV or MP3.", noSupport:"Audio processing is not supported by this browser.",
       invalidRange:"The highest note must be above the lowest note.", error:"The audio could not be analysed. Try another file.",
       done:"MIDI file created. Review the detected notes, then export.", privacy:"Private by design", privacyText:"Audio is analysed on this device and is never uploaded. The AI model and runtime download on first use.",
@@ -34,7 +34,7 @@
       notesDetected:"Notas detetadas", duration:"Duração do áudio", pitchRange:"Extensão das notas", noteTable:"Notas detetadas",
       note:"Nota", start:"Início (s)", length:"Duração (s)", frequency:"Frequência", activation:"Ativação", noNotes:"Não foram detetadas notas com estes limiares. Experimenta reduzi-los ou ajustar o intervalo de notas.",
       ready:"Pronto. Escolhe um ficheiro de áudio para começar.", tooLarge:"O ficheiro ultrapassa 25 MB. Escolhe um ficheiro mais pequeno.",
-      badFile:"Escolhe um ficheiro de áudio num formato compatível.", tooLong:"Esta primeira versão aceita gravações até 2 minutos.",
+      badFile:"Escolhe um ficheiro de áudio num formato compatível.", tooLong:"Esta versão aceita gravações até 5 minutos.",
       decodeError:"O navegador não conseguiu descodificar este áudio. Experimenta WAV ou MP3.", noSupport:"Este navegador não suporta o processamento de áudio.",
       invalidRange:"A nota mais aguda tem de ser superior à nota mais grave.", error:"Não foi possível analisar o áudio. Experimenta outro ficheiro.",
       done:"Ficheiro MIDI criado. Revê as notas detetadas e exporta.", privacy:"Privacidade desde o início", privacyText:"O áudio é analisado neste dispositivo e nunca é enviado para a Nexauren. O modelo e o motor de IA são descarregados na primeira utilização.",
@@ -53,7 +53,7 @@
       notesDetected:"Notas detectadas", duration:"Duración del audio", pitchRange:"Rango de notas", noteTable:"Notas detectadas",
       note:"Nota", start:"Inicio (s)", length:"Duración (s)", frequency:"Frecuencia", activation:"Activación", noNotes:"No se detectaron notas estables. Prueba una grabación más limpia o ajusta el rango de notas.",
       ready:"Listo. Elige una grabación de melodía para comenzar.", tooLarge:"El archivo supera 25 MB.", badFile:"Elige un archivo de audio compatible.",
-      tooLong:"Esta versión admite grabaciones de hasta 2 minutos.", decodeError:"El navegador no pudo decodificar el audio. Prueba WAV o MP3.",
+      tooLong:"Esta versión admite grabaciones de hasta 5 minutos.", decodeError:"El navegador no pudo decodificar el audio. Prueba WAV o MP3.",
       noSupport:"Este navegador no admite el procesamiento de audio.", invalidRange:"La nota más aguda debe ser superior a la más grave.",
       error:"No se pudo analizar el audio.", engine:"Motor de transcripción", engineAuto:"Automático · Spotify + alternativa", engineSpotify:"Solo Spotify Basic Pitch", engineYin:"Alternativa de melodía · YIN", fallbackProcessing:"Usando el detector alternativo", fallbackUsed:"Spotify no detectó notas. El detector alternativo encontró resultados.", done:"Archivo MIDI creado. Revisa las notas y expórtalo.",
       privacy:"Privacidad desde el diseño", privacyText:"El audio se analiza en el navegador. No se sube ningún archivo a Nexauren.",
@@ -71,7 +71,7 @@
       downloadMidi:"Télécharger le MIDI", downloadCsv:"Exporter la liste des notes (CSV)", preview:"Aperçu audio", waveform:"Forme d’onde",
       notesDetected:"Notes détectées", duration:"Durée audio", pitchRange:"Étendue des notes", noteTable:"Notes détectées",
       note:"Note", start:"Début (s)", length:"Durée (s)", frequency:"Fréquence", activation:"Activation", ready:"Prêt. Choisis un enregistrement mélodique.",
-      tooLarge:"Le fichier dépasse 25 Mo.", badFile:"Choisis un fichier audio compatible.", tooLong:"Cette version accepte les enregistrements de 2 minutes maximum.",
+      tooLarge:"Le fichier dépasse 25 Mo.", badFile:"Choisis un fichier audio compatible.", tooLong:"Cette version accepte les enregistrements de 5 minutes maximum.",
       decodeError:"Le navigateur ne peut pas décoder cet audio. Essaie WAV ou MP3.", noSupport:"Ce navigateur ne prend pas en charge le traitement audio.",
       invalidRange:"La note la plus haute doit dépasser la plus basse.", error:"Impossible d’analyser l’audio.", engine:"Moteur de transcription", engineAuto:"Automatique · Spotify + solution de secours", engineSpotify:"Spotify Basic Pitch uniquement", engineYin:"Solution mélodie · YIN", fallbackProcessing:"Utilisation du détecteur de secours", fallbackUsed:"Spotify n’a détecté aucune note. Le détecteur de secours a trouvé des résultats.", done:"Fichier MIDI créé. Vérifie les notes avant l’export.",
       noNotes:"Aucune note stable détectée. Essaie un enregistrement plus propre ou ajuste la plage.", privacy:"Conçu pour la confidentialité",
@@ -90,7 +90,7 @@
       downloadMidi:"Unduh MIDI", downloadCsv:"Ekspor daftar nada (CSV)", preview:"Pratinjau audio", waveform:"Gelombang audio",
       notesDetected:"Nada terdeteksi", duration:"Durasi audio", pitchRange:"Rentang nada", noteTable:"Nada terdeteksi",
       note:"Nada", start:"Mulai (d)", length:"Durasi (d)", frequency:"Frekuensi", activation:"Aktivasi", ready:"Siap. Pilih rekaman melodi untuk memulai.",
-      tooLarge:"File melebihi 25 MB.", badFile:"Pilih file audio yang didukung.", tooLong:"Versi ini mendukung rekaman hingga 2 menit.",
+      tooLarge:"File melebihi 25 MB.", badFile:"Pilih file audio yang didukung.", tooLong:"Versi ini mendukung rekaman hingga 5 menit.",
       decodeError:"Browser tidak dapat membaca audio ini. Coba WAV atau MP3.", noSupport:"Browser ini tidak mendukung pemrosesan audio.",
       invalidRange:"Nada tertinggi harus lebih tinggi dari nada terendah.", error:"Audio tidak dapat dianalisis.", engine:"Mesin transkripsi", engineAuto:"Otomatis · Spotify + cadangan melodi", engineSpotify:"Hanya Spotify Basic Pitch", engineYin:"Cadangan melodi · YIN", fallbackProcessing:"Menggunakan detektor cadangan", fallbackUsed:"Spotify tidak mendeteksi nada. Detektor cadangan menemukan hasil.", done:"File MIDI dibuat. Periksa nada lalu ekspor.",
       noNotes:"Tidak ada nada stabil yang terdeteksi. Coba rekaman yang lebih bersih atau ubah rentangnya.",
@@ -381,65 +381,100 @@
   async function transcribeBasicPitchBuffer(buffer, settings, onProgress) {
     const prepared = await decodeAndPrepareAudio(buffer);
     const { module, engine } = await getBasicPitchEngine();
-    const frames = [];
-    const onsets = [];
-    await engine.evaluateModel(
-      prepared.samples,
-      (frameBatch, onsetBatch) => {
-        for (let index = 0; index < frameBatch.length; index++) frames.push(frameBatch[index]);
-        for (let index = 0; index < onsetBatch.length; index++) onsets.push(onsetBatch[index]);
-      },
-      (percent) => onProgress(Math.max(0, Math.min(100, Math.round(percent * 100))))
-    );
+    const samples = prepared.samples;
+    const sampleRate = prepared.sampleRate;
+    const chunkSamples = 60 * sampleRate;
+    const overlapSamples = 5 * sampleRate;
+    const strideSamples = chunkSamples - overlapSamples;
+    const chunks = [];
+    for (let start = 0; start < samples.length; start += strideSamples) {
+      const end = Math.min(samples.length, start + chunkSamples);
+      chunks.push({ start, end });
+      if (end >= samples.length) break;
+    }
 
-    const minimumNoteFrames = Math.max(5, Math.round(settings.minimumDuration * (MODEL_SAMPLE_RATE / 256)));
-    const noteFrames = module.outputToNotesPoly(
-      frames,
-      onsets,
-      settings.onsetThreshold,
-      settings.frameThreshold,
-      minimumNoteFrames,
-      false,
-      settings.maximumFrequency,
-      settings.minimumFrequency
-    );
-    const timedNotes = module.noteFramesToTime(noteFrames);
-    const maximumNoteDuration = Math.min(8, Math.max(3, buffer.duration * 0.25));
-    const notes = timedNotes.map((note) => {
-      const pitch = Number(note.pitchMidi);
-      const rawStart = Number(note.startTimeSeconds);
-      const rawDuration = Number(note.durationSeconds);
-      const start = Number.isFinite(rawStart) ? Math.max(0, rawStart) : NaN;
-      const duration = Number.isFinite(rawDuration) ? Math.max(0, rawDuration) : NaN;
-      const frequency = Number.isInteger(pitch) ? settings.tuning * Math.pow(2, (pitch - 69) / 12) : NaN;
-      const rawAmplitude = Number(note.amplitude);
-      return {
-        pitch,
-        name: Number.isInteger(pitch) ? getNoteName(pitch) : "",
-        start,
-        end: start + duration,
-        duration,
-        frequency,
-        amplitude: Number.isFinite(rawAmplitude) ? Math.max(0, Math.min(1, rawAmplitude)) : 0
-      };
-    }).filter((note) =>
-      Number.isInteger(note.pitch) &&
-      note.pitch >= 0 && note.pitch <= 127 &&
-      Number.isFinite(note.start) && note.start < buffer.duration &&
-      Number.isFinite(note.duration) && note.duration >= settings.minimumDuration * 0.65 &&
-      note.duration <= maximumNoteDuration &&
-      note.start + note.duration <= buffer.duration + 0.15 &&
-      Number.isFinite(note.frequency) &&
-      note.frequency >= settings.minimumFrequency * 0.98 &&
-      note.frequency <= settings.maximumFrequency * 1.02
-    ).map((note) => {
-      note.duration = Math.min(note.duration, buffer.duration - note.start);
-      note.end = note.start + note.duration;
-      return note;
-    }).filter((note) => note.duration > 0)
-      .sort((a, b) => a.start - b.start || a.pitch - b.pitch);
+    const notes = [];
+    for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex++) {
+      const chunk = chunks[chunkIndex];
+      const chunkAudio = samples.subarray(chunk.start, chunk.end);
+      const chunkDuration = chunkAudio.length / sampleRate;
+      const frames = [];
+      const onsets = [];
 
-    return { samples: prepared.samples, notes };
+      await engine.evaluateModel(
+        chunkAudio,
+        (frameBatch, onsetBatch) => {
+          for (let index = 0; index < frameBatch.length; index++) frames.push(frameBatch[index]);
+          for (let index = 0; index < onsetBatch.length; index++) onsets.push(onsetBatch[index]);
+        },
+        (percent) => {
+          const progress = Math.max(0, Math.min(100, (chunkIndex + percent) / chunks.length));
+          onProgress(Math.round(progress * 100));
+        }
+      );
+
+      const minimumNoteFrames = Math.max(5, Math.round(settings.minimumDuration * (MODEL_SAMPLE_RATE / 256)));
+      const noteFrames = module.outputToNotesPoly(
+        frames,
+        onsets,
+        settings.onsetThreshold,
+        settings.frameThreshold,
+        minimumNoteFrames,
+        false,
+        settings.maximumFrequency,
+        settings.minimumFrequency
+      );
+      const timedNotes = module.noteFramesToTime(noteFrames);
+      const maximumNoteDuration = Math.min(8, Math.max(3, chunkDuration * 0.25));
+      const chunkOffset = chunk.start / sampleRate;
+
+      timedNotes.forEach((note) => {
+        const pitch = Number(note.pitchMidi);
+        const localStart = Number(note.startTimeSeconds);
+        const duration = Number(note.durationSeconds);
+        const frequency = Number.isInteger(pitch) ? settings.tuning * Math.pow(2, (pitch - 69) / 12) : NaN;
+        const amplitude = Number(note.amplitude);
+        if (
+          !Number.isInteger(pitch) || pitch < 0 || pitch > 127 ||
+          !Number.isFinite(localStart) || localStart < 0 || localStart >= chunkDuration ||
+          !Number.isFinite(duration) || duration < settings.minimumDuration * 0.65 || duration > maximumNoteDuration ||
+          localStart + duration > chunkDuration + 0.15 ||
+          !Number.isFinite(frequency) ||
+          frequency < settings.minimumFrequency * 0.98 || frequency > settings.maximumFrequency * 1.02
+        ) return;
+
+        const start = chunkOffset + localStart;
+        const end = Math.min(buffer.duration, start + duration);
+        if (end <= start) return;
+        notes.push({
+          pitch,
+          name: getNoteName(pitch),
+          start,
+          end,
+          duration: end - start,
+          frequency,
+          amplitude: Number.isFinite(amplitude) ? Math.max(0, Math.min(1, amplitude)) : 0
+        });
+      });
+    }
+
+    // Overlapping windows can report the same note twice. Merge same-pitch
+    // detections that overlap at a chunk boundary while keeping separate attacks.
+    notes.sort((a, b) => a.start - b.start || a.pitch - b.pitch);
+    const merged = [];
+    const lastByPitch = new Map();
+    for (const note of notes) {
+      const previous = lastByPitch.get(note.pitch);
+      if (previous && note.start <= previous.end + 0.08) {
+        if (note.end > previous.end) previous.end = note.end;
+        previous.duration = previous.end - previous.start;
+        previous.amplitude = Math.max(previous.amplitude, note.amplitude);
+      } else {
+        merged.push(note);
+        lastByPitch.set(note.pitch, note);
+      }
+    }
+    return { samples, notes: merged.sort((a, b) => a.start - b.start || a.pitch - b.pitch) };
   }
 
   function getStemDisplayName(file) {
@@ -849,7 +884,7 @@
         const trackPrefix = usingSeparatedStems ? (trackName + " · " + (index + 1) + "/" + filesToProcess.length) : trackName;
         setStatus((usingSeparatedStems ? message("stemAnalysing") + " " + trackPrefix : message("preparing")), "busy");
         const buffer = await context.decodeAudioData(await file.arrayBuffer());
-        if (buffer.duration > 120) throw new Error("too_long");
+        if (buffer.duration > 300) throw new Error("too_long");
         duration = Math.max(duration, buffer.duration);
 
         let trackNotes = [];
