@@ -536,6 +536,10 @@ export default {
     const url = new URL(request.url);
     const isProduction = url.hostname === PRODUCTION_HOST;
 
+    if (url.pathname === "/community" || url.pathname.startsWith("/community/")) {
+      return withSecurityHeaders(Response.redirect(url.origin + "/tools/producer-toolkit/", 301));
+    }
+
     if (url.pathname === "/robots.txt" && (request.method === "GET" || request.method === "HEAD")) {
       return withSecurityHeaders(robotsResponse(isProduction));
     }
