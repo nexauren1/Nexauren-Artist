@@ -302,3 +302,30 @@ body.page-midi .site-header{backdrop-filter:none;background:rgba(16,16,25,.97)}
  .setlist-footer{align-items:flex-start;flex-direction:column}
  .setlist-footer .tool-feedback{text-align:start}
 }
+
+
+/* Audio-to-MIDI: artist-first default workspace. Advanced controls remain available on demand. */
+body.page-midi .midi-workspace-grid{grid-template-columns:minmax(0,1fr)}
+body.page-midi .midi-side-column,
+body.page-midi .midi-stem-helper{display:none!important}
+body.page-midi .midi-panel{max-width:860px;margin-inline:auto}
+body.page-midi .midi-panel-heading .midi-overline,
+body.page-midi .midi-local-badge{display:none}
+body.page-midi .midi-panel-heading h2{font-size:clamp(20px,3vw,25px)}
+body.page-midi .midi-dropzone{min-height:210px}
+body.page-midi .midi-dropzone strong{font-size:15px}
+body.page-midi .midi-dropzone>span:not(.midi-upload-icon){font-size:11px}
+body.page-midi .midi-browse-link{font-size:12px}
+body.page-midi .midi-advanced{margin:18px 0}
+body.page-midi .midi-advanced summary{font-size:12px}
+body.page-midi .midi-advanced-hint{font-size:11px}
+body.page-midi .midi-results-panel{max-width:860px;margin:18px auto 0}
+body.page-midi .midi-table-heading,
+body.page-midi .midi-table-wrap{display:none}
+body.page-midi .midi-roll-heading h3{font-size:11px}
+body.page-midi .midi-roll-heading span{font-size:10px}
+@media(max-width:600px){
+ body.page-midi .midi-panel{padding:18px}
+ body.page-midi .midi-dropzone{min-height:185px}
+ body.page-midi .midi-results-panel{padding:18px}
+}
