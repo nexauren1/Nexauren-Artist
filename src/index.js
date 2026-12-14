@@ -523,11 +523,11 @@ async function handleApi(request,env) {
         :json({ok:true,service,database:"connected",schema:"ready",eventMode:"creator-share-only"});
     } catch(error) { console.error("D1 health check failed:",error); return json({ok:false,database:"unavailable"},503); }
   }
+  if(path==="/api/media/upload"||path==="/api/media") return json({error:"image_storage_disabled"},410);
   if(!env.DB) return json({error:"account_storage_unavailable"},503);
   if(path==="/api/events"||path.startsWith("/api/events/")) return eventApi(request,env,url);
   if(path==="/api/lyrics"||path.startsWith("/api/lyrics/")) return lyricsApi(request,env,url);
   if(path==="/api/setlist") return setlistApi(request,env);
-  if(path==="/api/media/upload"||path==="/api/media") return json({error:"image_storage_disabled"},410);
   return json({error:"not_found"},404);
 }
 
