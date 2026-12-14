@@ -245,12 +245,17 @@
     setStatus(selectedStemFiles.length ? (selectedStemFiles.length + " separated tracks ready.") : message("ready"), "info");
   });
 
-  function drawWaveform(samples, sampleRate) {
+  function drawWaveform(source, sampleRate) {
     const canvas = waveform;
     const rect = canvas.getBoundingClientRect();
     const scale = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
     const width = Math.max(320, Math.floor(rect.width || 600));
     const height = 68;
+    const isAudioBuffer = source && typeof source.getChannelData === "function";
+    const channels = isAudioBuffer
+      ? Array.from({ length: source.numberOfChannels }, (_, index) => source.getChannelData(index))
+      : null;
+    const sourceLength = source.length;
     canvas.width = Math.floor(width * scale);
     canvas.height = Math.floor(height * scale);
     canvas.style.height = height + "px";
@@ -264,15 +269,23 @@
     ctx.moveTo(0, height / 2);
     ctx.lineTo(width, height / 2);
     ctx.stroke();
-    const step = Math.max(1, Math.floor(samples.length / width));
     ctx.strokeStyle = "#9ce4cb";
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = 0; x < width; x++) {
-      const start = x * step;
+      const start = Math.floor(x * sourceLength / width);
+      const end = Math.max(start + 1, Math.min(sourceLength, Math.floor((x + 1) * sourceLength / width)));
+      const stride = Math.max(1, Math.floor((end - start) / 256));
       let low = 1, high = -1;
-      for (let i = start; i < Math.min(samples.length, start + step); i++) {
-        const value = samples[i];
+      for (let i = start; i < end; i += stride) {
+        let value;
+        if (isAudioBuffer) {
+          value = 0;
+          for (let channel = 0; channel < channels.length; channel++) value += channels[channel][i] || 0;
+          value /= Math.max(1, channels.length);
+        } else {
+          value = source[i];
+        }
         if (value < low) low = value;
         if (value > high) high = value;
       }
@@ -283,19 +296,26 @@
     ctx.stroke();
   }
 
-  async function decodeAndPrepareAudio(buffer) {
+  async function decodeAndPrepareAudio(buffer, startSeconds = 0, endSeconds = buffer.duration) {
+    const safeStart = Math.max(0, Math.min(buffer.duration, Number(startSeconds) || 0));
+    const safeEnd = Math.max(safeStart, Math.min(buffer.duration, Number(endSeconds) || buffer.duration));
+    const firstSample = Math.max(0, Math.min(buffer.length - 1, Math.floor(safeStart * buffer.sampleRate)));
+    const lastSample = Math.max(firstSample + 1, Math.min(buffer.length, Math.ceil(safeEnd * buffer.sampleRate)));
+    const segmentLength = lastSample - firstSample;
     const channels = [];
     for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
       channels.push(buffer.getChannelData(channel));
     }
-    const mono = new Float32Array(buffer.length);
+
+    const mono = new Float32Array(segmentLength);
     const channelEnergy = new Float64Array(channels.length);
     let mixEnergy = 0;
     const channelGain = 1 / Math.max(1, channels.length);
-    for (let i = 0; i < mono.length; i++) {
+    for (let i = 0; i < segmentLength; i++) {
+      const sourceIndex = firstSample + i;
       let sample = 0;
       for (let channel = 0; channel < channels.length; channel++) {
-        const value = channels[channel][i];
+        const value = channels[channel][sourceIndex];
         sample += value;
         channelEnergy[channel] += value * value;
       }
@@ -318,7 +338,7 @@
         }
       }
       if (strongestRms > 0 && mixedRms < strongestRms * 0.55) {
-        mono.set(channels[strongestChannel]);
+        for (let i = 0; i < mono.length; i++) mono[i] = channels[strongestChannel][firstSample + i];
       }
     }
 
@@ -326,9 +346,10 @@
       return { samples: mono, sampleRate: MODEL_SAMPLE_RATE };
     }
 
+    const segmentDuration = mono.length / buffer.sampleRate;
     const OfflineContext = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (OfflineContext) {
-      const outputLength = Math.max(1, Math.ceil(buffer.duration * MODEL_SAMPLE_RATE));
+      const outputLength = Math.max(1, Math.ceil(segmentDuration * MODEL_SAMPLE_RATE));
       const offline = new OfflineContext(1, outputLength, MODEL_SAMPLE_RATE);
       const monoBuffer = offline.createBuffer(1, mono.length, buffer.sampleRate);
       monoBuffer.getChannelData(0).set(mono);
@@ -379,27 +400,30 @@
   }
 
   async function transcribeBasicPitchBuffer(buffer, settings, onProgress) {
-    const prepared = await decodeAndPrepareAudio(buffer);
     const { module, engine } = await getBasicPitchEngine();
-    const samples = prepared.samples;
-    const sampleRate = prepared.sampleRate;
-    const chunkSamples = 60 * sampleRate;
-    const overlapSamples = 5 * sampleRate;
-    const strideSamples = chunkSamples - overlapSamples;
+    const sampleRate = MODEL_SAMPLE_RATE;
+    const chunkSeconds = 60;
+    const overlapSeconds = 5;
+    const strideSeconds = chunkSeconds - overlapSeconds;
     const chunks = [];
-    for (let start = 0; start < samples.length; start += strideSamples) {
-      const end = Math.min(samples.length, start + chunkSamples);
+    for (let start = 0; start < buffer.duration; start += strideSeconds) {
+      const end = Math.min(buffer.duration, start + chunkSeconds);
       chunks.push({ start, end });
-      if (end >= samples.length) break;
+      if (end >= buffer.duration) break;
     }
 
     const notes = [];
     for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex++) {
       const chunk = chunks[chunkIndex];
-      const chunkAudio = samples.subarray(chunk.start, chunk.end);
+      // Decode, downmix and resample only this window instead of copying the
+      // full song into another in-memory audio buffer.
+      const prepared = await decodeAndPrepareAudio(buffer, chunk.start, chunk.end);
+      const chunkAudio = prepared.samples;
       const chunkDuration = chunkAudio.length / sampleRate;
       const frames = [];
       const onsets = [];
+
+      if (chunkIndex === 0) drawWaveform(buffer, buffer.sampleRate);
 
       await engine.evaluateModel(
         chunkAudio,
@@ -429,7 +453,6 @@
       const maximumNoteDuration = settings.separatedStems
         ? Math.min(24, Math.max(8, chunkDuration * 0.4))
         : Math.min(8, Math.max(3, chunkDuration * 0.25));
-      const chunkOffset = chunk.start / sampleRate;
 
       timedNotes.forEach((note) => {
         const pitch = Number(note.pitchMidi);
@@ -446,7 +469,7 @@
           frequency < settings.minimumFrequency * 0.98 || frequency > settings.maximumFrequency * 1.02
         ) return;
 
-        const start = chunkOffset + localStart;
+        const start = chunk.start + localStart;
         const end = Math.min(buffer.duration, start + duration);
         if (end <= start) return;
         notes.push({
@@ -482,7 +505,7 @@
       }
     }
     merged.forEach((note) => { delete note.chunkIndex; });
-    return { samples, notes: merged.sort((a, b) => a.start - b.start || a.pitch - b.pitch) };
+    return { notes: merged.sort((a, b) => a.start - b.start || a.pitch - b.pitch) };
   }
 
   function getStemDisplayName(file) {
@@ -895,12 +918,13 @@
         setStatus((usingSeparatedStems ? message("stemAnalysing") + " " + trackPrefix : message("preparing")), "busy");
         const buffer = await context.decodeAudioData(await file.arrayBuffer());
         if (buffer.duration > 300) throw new Error("too_long");
+        if (index === 0) drawWaveform(buffer, buffer.sampleRate);
         duration = Math.max(duration, buffer.duration);
 
         let trackNotes = [];
         if (engineMode === "yin") {
           const prepared = await decodeAndPrepareAudio(buffer);
-          if (index === 0) drawWaveform(prepared.samples, prepared.sampleRate);
+          if (index === 0) drawWaveform(buffer, buffer.sampleRate);
           trackNotes = await runYinFallback(prepared.samples, prepared.sampleRate, minimumFrequency, maximumFrequency, tuning, minimumDuration);
           sourceLabel = "YIN melody";
         } else {
@@ -910,12 +934,11 @@
               setProgress(overall);
               setStatus(message("analysing") + " · " + (index + 1) + "/" + filesToProcess.length + " · " + percent + "%", "busy");
             });
-            if (index === 0) drawWaveform(result.samples, MODEL_SAMPLE_RATE);
-            trackNotes = result.notes;
+            trackNotes = result.notes;            trackNotes = result.notes;
             if (!trackNotes.length && !usingSeparatedStems && engineMode === "auto") {
               sourceLabel = "YIN melody backup";
               const prepared = await decodeAndPrepareAudio(buffer);
-              if (index === 0) drawWaveform(prepared.samples, prepared.sampleRate);
+              if (index === 0) drawWaveform(buffer, buffer.sampleRate);
               setStatus(message("fallbackProcessing"), "busy");
               trackNotes = await runYinFallback(prepared.samples, prepared.sampleRate, minimumFrequency, maximumFrequency, tuning, minimumDuration);
             }
