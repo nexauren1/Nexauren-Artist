@@ -15,8 +15,9 @@
     const browser = (navigator.language || "en").slice(0,2).toLowerCase();
     lang = supported.includes(browser) ? browser : "en";
   }
-  const t = translations[lang] || translations.en || {};
-  Object.assign(t, (window.NEXAUREN_CREATOR_TRANSLATIONS || {})[lang] || (window.NEXAUREN_CREATOR_TRANSLATIONS || {}).en || {});
+  const t = { ...(translations.en || {}), ...(translations[lang] || {}) };
+  const creatorTranslations = window.NEXAUREN_CREATOR_TRANSLATIONS || {};
+  Object.assign(t, creatorTranslations.en || {}, creatorTranslations[lang] || {});
   t.planned = t.planned || t.building || "IN DEVELOPMENT";
   document.documentElement.lang = lang;
   document.documentElement.dir = t.dir || "ltr";
@@ -117,6 +118,13 @@
       nav.classList.remove("is-open");
       navToggle.setAttribute("aria-expanded", "false");
     }));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && nav.classList.contains("is-open")) {
+        nav.classList.remove("is-open");
+        navToggle.setAttribute("aria-expanded", "false");
+        navToggle.focus();
+      }
+    });
   }
 
   const revealItems = document.querySelectorAll(".reveal");
