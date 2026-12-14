@@ -419,9 +419,11 @@ if(setlistRows){
   const STORE="nexauren-artist-setlist-v1",artistInput=byId("setlist-artist"),total=byId("setlist-total"),feedback=byId("setlist-feedback");
   let songs=localRead(STORE).filter(x=>x&&typeof x.title==="string");
   function durationSeconds(value){
-    const parts=String(value||"0:00").split(":").map(Number);
-    if(parts.some(x=>!Number.isFinite(x)))return 0;
-    return parts.length===2?parts[0]*60+parts[1]:parts[0]||0;
+    const text=String(value??"").trim();
+    if(!text)return 0;
+    const match=text.match(/^(\\d{1,3}):([0-5]\\d)$/);
+    if(!match)return NaN;
+    return Number(match[1])*60+Number(match[2]);
   }
   function timeLabel(totalSeconds){const n=Math.max(0,Math.round(totalSeconds));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");}
   function save(showMessage=true){
@@ -429,19 +431,24 @@ if(setlistRows){
     if(showMessage)setStatus(feedback,ok?(t.autoSaved||"Saved on this device"):"Could not save this setlist in browser storage.");
     updateTotal();
   }
-  function updateTotal(){total.textContent=timeLabel(songs.reduce((sum,x)=>sum+durationSeconds(x.duration),0));}
+  function updateTotal(){
+    const values=songs.map((song)=>durationSeconds(song.duration));
+    const invalid=values.some((value)=>!Number.isFinite(value));
+    total.textContent=invalid?"—":timeLabel(values.reduce((sum,value)=>sum+value,0));
+    if(invalid)setStatus(feedback,t.setlistDurationInvalid||"Use minutes:seconds, for example 3:45.");
+  }
   function render(){
     setlistRows.replaceChildren();
     if(!songs.length){const empty=document.createElement("p");empty.className="tool-feedback";empty.textContent=t.setlistEmpty||"Add the first song.";setlistRows.append(empty);}
     songs.forEach((song,index)=>{
       const row=document.createElement("div");row.className="setlist-row";
       const title=document.createElement("input");title.value=song.title||"";title.placeholder=t.setlistSong||"Song title";title.setAttribute("aria-label",t.setlistSong||"Song title");
-      const duration=document.createElement("input");duration.value=song.duration||"0:00";duration.placeholder="3:45";duration.setAttribute("aria-label",t.setlistDuration||"Duration");
+      const duration=document.createElement("input");duration.type="text";duration.inputMode="numeric";duration.pattern="[0-9]{1,3}:[0-5][0-9]";duration.value=song.duration||"0:00";duration.placeholder="3:45";duration.setAttribute("aria-label",t.setlistDuration||"Duration");
       title.addEventListener("input",()=>{song.title=title.value;save(false);});
-      duration.addEventListener("input",()=>{song.duration=duration.value;updateTotal();save(false);});
+      duration.addEventListener("input",()=>{song.duration=duration.value;const valid=!duration.value.trim()||Number.isFinite(durationSeconds(duration.value));duration.setAttribute("aria-invalid",String(!valid));updateTotal();save(false);});
       const actions=document.createElement("div");actions.className="setlist-row-actions";
-      const up=document.createElement("button");up.type="button";up.textContent="↑";up.disabled=index===0;up.addEventListener("click",()=>{[songs[index-1],songs[index]]=[songs[index],songs[index-1]];save(false);render();});
-      const down=document.createElement("button");down.type="button";down.textContent="↓";down.disabled=index===songs.length-1;down.addEventListener("click",()=>{[songs[index+1],songs[index]]=[songs[index],songs[index+1]];save(false);render();});
+      const up=document.createElement("button");up.type="button";up.textContent="↑";up.setAttribute("aria-label",t.setlistMoveUp||"Move song up");up.disabled=index===0;up.addEventListener("click",()=>{[songs[index-1],songs[index]]=[songs[index],songs[index-1]];save(false);render();});
+      const down=document.createElement("button");down.type="button";down.textContent="↓";down.setAttribute("aria-label",t.setlistMoveDown||"Move song down");down.disabled=index===songs.length-1;down.addEventListener("click",()=>{[songs[index+1],songs[index]]=[songs[index],songs[index+1]];save(false);render();});
       const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label",t.setlistRemove||"Remove");remove.addEventListener("click",()=>{songs.splice(index,1);save(false);render();});
       actions.append(up,down,remove);row.append(title,duration,actions);setlistRows.append(row);
     });
@@ -450,6 +457,7 @@ if(setlistRows){
   byId("setlist-add")?.addEventListener("click",()=>{songs.push({title:"",duration:"0:00"});save(false);render();});
   byId("setlist-save")?.addEventListener("click",()=>save(true));
   byId("setlist-export")?.addEventListener("click",()=>{
+    if(songs.some((song)=>!Number.isFinite(durationSeconds(song.duration)))){setStatus(feedback,t.setlistDurationInvalid||"Use minutes:seconds, for example 3:45.");return;}
     const lines=[artistInput.value||"Setlist","",...songs.map((song,i)=>(i+1)+". "+(song.title||"Untitled")+" ("+(song.duration||"0:00")+")"),"", (t.setlistTotal||"Estimated set time")+": "+timeLabel(songs.reduce((sum,x)=>sum+durationSeconds(x.duration),0))];
     const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="nexauren-setlist.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
   });
