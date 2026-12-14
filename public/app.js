@@ -49,9 +49,14 @@
     const key = el.dataset.i18nAriaLabel;
     if (typeof t[key] === "string") el.setAttribute("aria-label", t[key]);
   });
+  const producerNavLabel = {
+    en: "Producer tools", pt: "Ferramentas de produção", es: "Herramientas de producción",
+    zh: "制作工具", hi: "प्रोडक्शन टूल्स", ar: "أدوات الإنتاج", fr: "Outils de production",
+    bn: "প্রোডাকশন টুলস", id: "Alat produksi", ur: "پروڈکشن ٹولز"
+  }[lang] || "Producer tools";
   document.querySelectorAll('a[href="/community/"]').forEach((link) => {
     link.href = "/tools/producer-toolkit/";
-    link.textContent = lang === "pt" ? "Ferramentas de produção" : "Producer tools";
+    link.textContent = producerNavLabel;
     link.removeAttribute("data-i18n");
   });
   const seo = t.seo && t.seo[page];
