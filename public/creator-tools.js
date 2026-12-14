@@ -12,13 +12,51 @@ async function copyText(value){
     const ok=document.execCommand("copy");input.remove();return ok;
   }
 }
-function localStore(key,value){
-  try{localStorage.setItem(key,JSON.stringify(value));return true;}
-  catch(error){console.warn("Local storage unavailable",error);return false;}
-}
-function localRead(key){
+function localReadLegacy(key){
   try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[];}
   catch{return [];}
+}
+function clearLegacy(key){
+  try{localStorage.removeItem(key);}catch{}
+}
+async function accountRequest(path,options={}){
+  const auth=window.NEXAUREN_AUTH;
+  if(!auth?.currentUser)throw new Error(auth?.configured===false?"firebase_not_configured":"sign_in_required");
+  const token=await auth.getIdToken();
+  const headers=new Headers(options.headers||{});
+  headers.set("Authorization","Bearer "+token);
+  let body=options.body;
+  if(body&&typeof body==="object"&&!(body instanceof FormData)){
+    body=JSON.stringify(body);
+    headers.set("content-type","application/json");
+  }else if(typeof body==="string"&&!headers.has("content-type")){
+    headers.set("content-type","application/json");
+  }
+  const response=await fetch(path,{...options,headers,body});
+  let data={};
+  try{data=await response.json();}catch{}
+  if(!response.ok)throw new Error(data.error||"request_failed");
+  return data;
+}
+async function uploadImageFile(file,purpose){
+  const form=new FormData();
+  form.set("file",file,file.name||"image");
+  form.set("fileName",file.name||"image");
+  form.set("purpose",purpose);
+  const result=await accountRequest("/api/media/upload",{method:"POST",body:form});
+  if(!result.asset?.url)throw new Error("imagekit_upload_failed");
+  return result.asset;
+}
+function accountErrorMessage(error,language=lang){
+  const pt=language==="pt",code=error?.message||"";
+  if(code==="sign_in_required")return pt?"Entra na tua conta para continuar.":"Sign in to continue.";
+  if(code==="firebase_not_configured")return pt?"A autenticação Firebase será configurada antes da publicação.":"Firebase authentication must be configured before launch.";
+  if(code==="imagekit_not_configured")return pt?"A chave privada do ImageKit ainda não foi adicionada.":"The ImageKit private key has not been added yet.";
+  if(code==="image_size_limit")return pt?"A imagem deve ter até 10 MB.":"Choose an image up to 10 MB.";
+  if(code==="unsupported_image_type")return pt?"Usa uma imagem JPG, PNG ou WebP.":"Use a JPG, PNG or WebP image.";
+  if(code==="cover_url_must_use_imagekit")return pt?"As capas têm de ser carregadas para o ImageKit.":"Event covers must be uploaded to ImageKit.";
+  if(code==="rate_limit")return pt?"Atingiste o limite de criação de eventos. Tenta mais tarde.":"You have reached the event creation limit. Try again later.";
+  return error?.message||(pt?"Não foi possível concluir a operação.":"The operation could not be completed.");
 }
 function localDateInput(value){
   const date=new Date(value);if(Number.isNaN(date.getTime()))return "";
