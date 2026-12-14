@@ -160,6 +160,8 @@ if(eventForm){
   }
   const eventNote=eventForm.querySelector(".creator-note");
   if(eventNote)eventNote.textContent=t.eventOwnerLost;
+  const eventCreatedNote=byId("event-result")?.querySelector("p");
+  if(eventCreatedNote)eventCreatedNote.textContent=t.eventCreatedDesc;
   const eventFormNote=eventForm.closest(".workspace-card")?.querySelector(".workspace-card-head p");
   if(eventFormNote)eventFormNote.textContent=t.eventFormNote;
   async function loadOwned(){
