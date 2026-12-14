@@ -2,14 +2,12 @@
   "name": "nexauren-artist",
   "version": "0.1.0",
   "private": true,
-  "description": "Creative tools for independent musicians with D1-backed artist content.",
+  "description": "Practical browser-based tools for music production, songwriting and live planning.",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy --config wrangler.jsonc",
     "db:migrations:list:test": "wrangler d1 migrations list artist-test-db --remote --config wrangler.jsonc",
-    "db:migrate:test": "wrangler d1 migrations apply artist-test-db --remote --config wrangler.jsonc",
-    "db:migrations:list:production": "wrangler d1 migrations list artist-db --remote --config wrangler.production.jsonc",
-    "db:migrate:production": "node scripts/prepare-production.mjs && wrangler d1 migrations apply artist-db --remote --config wrangler.production.jsonc"
+    "db:migrate:test": "wrangler d1 migrations apply artist-test-db --remote --config wrangler.jsonc"
   },
   "devDependencies": {
     "wrangler": "^4.173.1"
