@@ -617,7 +617,8 @@
     const tuning = Number($("midi-a4").value) || 440;
     const bpm = Math.max(40, Math.min(240, Number($("midi-bpm").value) || 120));
     const onsetThreshold = Math.max(0.05, Math.min(0.9, Number($("midi-sensitivity").value) || 0.25));
-    const frameThreshold = Math.max(0.05, Math.min(0.9, Number($("midi-gate").value) || 0.25));
+    // Prevent extremely low sustain thresholds from turning background energy into whole-song notes.
+    const frameThreshold = Math.max(0.18, Math.min(0.9, Number($("midi-gate").value) || 0.25));
     const minimumDuration = Number($("midi-min-duration").value) || 0.1;
     const engineMode = $("midi-engine")?.value || "auto";
 
@@ -679,14 +680,14 @@
 
           setStatus(message("analysing") + " · 95%", "busy");
           setProgress(95);
-          const minimumNoteFrames = Math.max(3, Math.round(minimumDuration * (MODEL_SAMPLE_RATE / 256)));
+          const minimumNoteFrames = Math.max(5, Math.round(minimumDuration * (MODEL_SAMPLE_RATE / 256)));
           const noteFrames = module.outputToNotesPoly(
             frames,
             onsets,
             onsetThreshold,
             frameThreshold,
             minimumNoteFrames,
-            true,
+            false,
             maximumFrequency,
             minimumFrequency
           );
@@ -704,8 +705,14 @@
               frequency: tuning * Math.pow(2, (pitch - 69) / 12),
               amplitude: Math.max(0, Math.min(1, Number(note.amplitude) || 0))
             };
-          }).filter((note) => Number.isInteger(note.pitch) && note.pitch >= 0 && note.pitch <= 127 && note.duration >= minimumDuration * 0.65)
-            .sort((a, b) => a.start - b.start || a.pitch - b.pitch);
+          }).filter((note) =>
+            Number.isInteger(note.pitch) &&
+            note.pitch >= 0 && note.pitch <= 127 &&
+            note.frequency >= minimumFrequency * 0.98 &&
+            note.frequency <= maximumFrequency * 1.02 &&
+            note.duration >= minimumDuration * 0.65 &&
+            note.duration <= Math.min(8, buffer.duration * 0.25)
+          ).sort((a, b) => a.start - b.start || a.pitch - b.pitch);
 
           shouldFallback = notes.length === 0;
         } catch (error) {
