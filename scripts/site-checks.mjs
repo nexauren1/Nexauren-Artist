@@ -39,7 +39,7 @@ for (const [file, route] of pages) {
   assert.match(html, /<meta name="description" content="[^"]+"/i, `${file}: meta description missing`);
   assert.match(html, /<meta name="robots" content="noindex,follow"/i, `${file}: test build must remain noindex`);
   assert.match(html, /<link rel="canonical" href="https:\/\/artist\.nexaurenstory\.com\//i, `${file}: production canonical missing`);
-  assert.match(html, /href="\/styles\.css\?v=20261214-9"/, `${file}: updated stylesheet cache key missing`);
+  assert.match(html, /href="\/styles\.css\?v=20261214-10"/, `${file}: updated stylesheet cache key missing`);
   assert.match(html, /src="\/translations\.js\?v=20261214-4"/, `${file}: translation cache key missing`);
   assert.match(html, /src="\/app\.js\?v=20261214-3"/, `${file}: app script cache key missing`);
   if (html.includes("creator-translations.js")) assert.match(html, /creator-translations\.js\?v=20261214-4/, `${file}: creator translation cache key missing`);
@@ -81,7 +81,7 @@ assert.match(midiHtml, /stemconsole\.ai\/stem-splitter/, "StemConsole browser op
 assert.match(midiHtml, /midi-stem-privacy/, "External upload privacy warning missing");
 assert.match(midiHtml, /<details class="midi-advanced"/, "Advanced MIDI controls should be optional");
 assert.match(midiHtml, /audio-midi\.js\?v=20261214-9/, "MIDI code cache key missing");
-assert.match(midiHtml, /styles\.css\?v=20261214-9/, "MIDI styles cache key missing");
+assert.match(midiHtml, /styles\.css\?v=20261214-10/, "MIDI styles cache key missing");
 assert.doesNotMatch(midiHtml + midiJs, /bandlab\.com/i, "Unavailable BandLab browser option should not appear");
 assert.match(midiJs, /selectedStemFiles/, "Separated-track input logic missing");
 assert.match(midiJs, /const chunkSeconds = 60/, "Chunked model inference missing");
