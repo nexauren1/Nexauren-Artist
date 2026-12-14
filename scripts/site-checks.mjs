@@ -43,7 +43,6 @@ for (const [file, route] of pages) {
   assert.match(html, /src="\/translations\.js\?v=20261214-4"/, `${file}: translation cache key missing`);
   assert.match(html, /src="\/app\.js\?v=20261214-3"/, `${file}: app script cache key missing`);
   if (html.includes("creator-translations.js")) assert.match(html, /creator-translations\.js\?v=20261214-3/, `${file}: creator translation cache key missing`);
-  assert.match(html, /src="\/translations\.js\?v=20261214-3"/, `${file}: translation cache key missing`);
   if (html.includes("creator-tools.js")) assert.match(html, /creator-tools\.js\?v=20261214-6/, `${file}: tool script cache key missing`);
   assert.match(html, /href="\/#creative-tools"[^>]*data-i18n="navTools"/, `${file}: Tools navigation should return to the tool collection`);
   assert.doesNotMatch(html, /href="\/tools\/audio-converter\/"[^>]*data-i18n="navTools"/, `${file}: Tools navigation must not point to one specific tool`);
