@@ -69,7 +69,6 @@ for (const route of [
   "/tools/lyrics-studio/",
   "/tools/cover-maker/",
   "/tools/qr-code-generator/",
-  "/tools/setlist-builder/",
   "/events/"
 ]) {
   assert.match(pageContents.get(route), /class="tool-guide"/, `${route}: simple quick-start guide missing`);
@@ -181,6 +180,10 @@ assert.match(eventsPage, /id="event-import-legacy"/);
 assert.match(eventsPage, /type="file" accept="image\/jpeg,image\/png,image\/webp"/);
 assert.match(setlistPage, /id="setlist-import-legacy"/);
 assert.match(setlistPage, /setlistStorageNote/);
+assert.match(setlistPage, /class="setlist-workspace"/);
+assert.match(setlistPage, /id="setlist-count"/);
+assert.match(setlistPage, /data-i18n="setlistCloudLabel"/);
+assert.doesNotMatch(setlistPage, /class="tool-guide"/, "Setlist should use the focused workspace layout");
 assert.match(coverPage, /id="cover-upload"/);
 assert.match(coverPage, /id="cover-saved-assets"/);
 assert.match(coverPage, /id="cover-saved-list"/);
