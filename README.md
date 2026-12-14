@@ -56,6 +56,17 @@ The Artist Space / community profile area is still under development and remains
 4. Replace the four placeholders in `public/firebase-config.js`: `apiKey`, `authDomain`, `projectId` and `appId`.
 5. Store the same Firebase Web API key as the Cloudflare Worker secret `FIREBASE_WEB_API_KEY`.
 
+5. Store the same Firebase Web API key as the Cloudflare Worker secret `FIREBASE_WEB_API_KEY`.
+
+Set the account sign-in settings in both environments:
+
+```sh
+npx wrangler secret put FIREBASE_WEB_API_KEY --config wrangler.jsonc
+npx wrangler secret put IMAGEKIT_PRIVATE_KEY --config wrangler.jsonc
+```
+
+Run those commands once per Worker environment. For local development, put the values in `.dev.vars`. Firebase's authorised-domain list must include both site hostnames, and the Firebase Web API key must allow the Identity Toolkit API used to verify ID tokens.
+
 The Firebase Web API key is a public client identifier used by Firebase. The private ImageKit API key is not public and must never be placed in `public/firebase-config.js`, HTML, JavaScript or Git.
 
 ## ImageKit setup
