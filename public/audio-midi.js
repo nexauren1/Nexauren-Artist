@@ -426,7 +426,9 @@
         settings.minimumFrequency
       );
       const timedNotes = module.noteFramesToTime(noteFrames);
-      const maximumNoteDuration = Math.min(8, Math.max(3, chunkDuration * 0.25));
+      const maximumNoteDuration = settings.separatedStems
+        ? Math.min(24, Math.max(8, chunkDuration * 0.4))
+        : Math.min(8, Math.max(3, chunkDuration * 0.25));
       const chunkOffset = chunk.start / sampleRate;
 
       timedNotes.forEach((note) => {
@@ -454,19 +456,23 @@
           end,
           duration: end - start,
           frequency,
-          amplitude: Number.isFinite(amplitude) ? Math.max(0, Math.min(1, amplitude)) : 0
+          amplitude: Number.isFinite(amplitude) ? Math.max(0, Math.min(1, amplitude)) : 0,
+          chunkIndex
         });
       });
     }
 
-    // Overlapping windows can report the same note twice. Merge same-pitch
-    // detections that overlap at a chunk boundary while keeping separate attacks.
+    // Only deduplicate likely repeats reported by two overlapping chunks.
+    // Keep repeated notes from the same chunk as separate MIDI attacks.
     notes.sort((a, b) => a.start - b.start || a.pitch - b.pitch);
     const merged = [];
     const lastByPitch = new Map();
     for (const note of notes) {
       const previous = lastByPitch.get(note.pitch);
-      if (previous && note.start <= previous.end + 0.08) {
+      const isChunkDuplicate = previous &&
+        previous.chunkIndex !== note.chunkIndex &&
+        Math.abs(note.start - previous.start) <= 0.15;
+      if (isChunkDuplicate) {
         if (note.end > previous.end) previous.end = note.end;
         previous.duration = previous.end - previous.start;
         previous.amplitude = Math.max(previous.amplitude, note.amplitude);
@@ -475,6 +481,7 @@
         lastByPitch.set(note.pitch, note);
       }
     }
+    merged.forEach((note) => { delete note.chunkIndex; });
     return { samples, notes: merged.sort((a, b) => a.start - b.start || a.pitch - b.pitch) };
   }
 
@@ -879,7 +886,7 @@
       const allNotes = [];
       let duration = 0;
       let sourceLabel = engineMode === "yin" ? "YIN melody" : "Spotify Basic Pitch";
-      const settings = { minimumFrequency, maximumFrequency, tuning, onsetThreshold, frameThreshold, minimumDuration };
+      const settings = { minimumFrequency, maximumFrequency, tuning, onsetThreshold, frameThreshold, minimumDuration, separatedStems: usingSeparatedStems };
 
       for (let index = 0; index < filesToProcess.length; index++) {
         const file = filesToProcess[index];
