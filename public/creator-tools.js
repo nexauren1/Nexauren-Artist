@@ -365,17 +365,7 @@ if(lyricsEditor&&lyricsTitle){
     const chars=txt.length,lines=txt?txt.split(/\r\n|\r|\n/).length:0;
     metrics.textContent=chars+" "+(t.charCount||"characters")+" · "+lines+" "+(t.lineCount||"lines");
   };
-  let autoSaveTimer=null;
-  lyricsEditor.addEventListener("input",()=>{
-    updateMetrics();clearTimeout(autoSaveTimer);
-    autoSaveTimer=setTimeout(()=>{if(lyricsEditor.value.trim()||lyricsTitle.value.trim())byId("save-lyrics")?.click();},1100);
-  });
-  lyricsTitle.addEventListener("input",()=>{
-    clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(()=>{if(lyricsEditor.value.trim()||lyricsTitle.value.trim())byId("save-lyrics")?.click();},1200);
-  });
-  byId("draft-picker")?.addEventListener("change",()=>clearTimeout(autoSaveTimer));
-  byId("new-draft")?.addEventListener("click",()=>clearTimeout(autoSaveTimer));
-  byId("save-lyrics")?.addEventListener("click",()=>clearTimeout(autoSaveTimer));
+  lyricsEditor.addEventListener("input",updateMetrics);
   byId("print-lyrics")?.addEventListener("click",()=>window.print());
   updateMetrics();
 }
