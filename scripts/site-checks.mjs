@@ -131,7 +131,7 @@ assert.doesNotMatch(eventPageSource, /background-image:.*event\.cover_url/, "Unt
 const creatorTools = read("public/creator-tools.js");
 assert.match(creatorTools, /preview\.addEventListener\("loadedmetadata"/, "Audio Converter must check duration before conversion");
 assert.match(creatorTools, /file\.size>25\*1024\*1024/, "Audio Converter file size guard missing");
-assert.match(creatorTools, /buffer\.duration>300/, "Audio Converter five-minute duration guard missing");
+assert.match(creatorTools, /decoded\.duration>300/, "Audio Converter five-minute duration guard missing");
 const setlistCode = creatorTools;
 assert.match(setlistCode, /text\.match\(\/\^\(\\d\{1,3\}\):\(\[0-5\]\\d\)\$\//, "Setlist must validate mm:ss durations");
 assert.match(setlistCode, /duration\.type="text"/, "Setlist duration should use a controlled text field");
