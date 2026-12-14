@@ -20,7 +20,7 @@
       invalidRange:"The highest note must be above the lowest note.", error:"The audio could not be analysed. Try another file.",
       done:"MIDI file created. Review the detected notes, then export.", privacy:"Private by design", privacyText:"Audio is analysed on this device and is never uploaded. The AI model and runtime download on first use.",
       limits:"Polyphonic transcription", limitsText:"Spotify Basic Pitch can detect several notes at once. It works best with one instrument at a time; full mixes with vocals, drums and many instruments can still produce extra or missed notes.",
-      steps:"How to use it", step1:"1. Choose a clear recording (up to 2 minutes).", step2:"2. Set the pitch range, thresholds and tempo.", step3:"3. Analyse the notes, review the piano roll and export MIDI.",
+      steps:"How to use it", step1:"Choose a clear recording (up to 2 minutes).", step2:"Set the pitch range, thresholds and tempo.", step3:"Analyse the notes, review the piano roll and export MIDI.",
       emptyTable:"No notes to show yet.", tuning:"A4 reference pitch", noteCount:"notes"
     },
     pt: {
@@ -29,7 +29,7 @@
       settings:"Definições da transcrição", a4:"Referência de frequência", low:"Nota mais grave", high:"Nota mais aguda",
       tempo:"Tempo MIDI (BPM)", quantize:"Grelha rítmica", quantizeOff:"Tempo livre", sixteenth:"Semicolcheia (1/16)", eighth:"Colcheia (1/8)", quarter:"Semínima (1/4)",
       sensitivity:"Limiar de início da nota", gate:"Limiar de ativação da nota", minLength:"Duração mínima da nota",
-      convert:"Detetar notas e criar MIDI", processing:"A analisar o áudio…", modelLoading:"A carregar o modelo Spotify Basic Pitch…", preparing:"A preparar o áudio a 22,05 kHz…", modelError:"Não foi possível carregar o modelo de IA. Verifica a ligação à internet e tenta novamente.", engine:"Motor de transcrição", engineAuto:"Automático · Spotify + alternativa de melodia", engineSpotify:"Apenas Spotify Basic Pitch", engineYin:"Alternativa para melodia · YIN", fallbackProcessing:"A utilizar o detetor alternativo", fallbackUsed:"O Spotify não detetou notas. A alternativa de melodia encontrou resultados." analysing:"A detetar várias notas ao mesmo tempo", results:"Resultados da transcrição",
+      convert:"Detetar notas e criar MIDI", processing:"A analisar o áudio…", modelLoading:"A carregar o modelo Spotify Basic Pitch…", preparing:"A preparar o áudio a 22,05 kHz…", modelError:"Não foi possível carregar o modelo de IA. Verifica a ligação à internet e tenta novamente.", engine:"Motor de transcrição", engineAuto:"Automático · Spotify + alternativa de melodia", engineSpotify:"Apenas Spotify Basic Pitch", engineYin:"Alternativa para melodia · YIN", fallbackProcessing:"A utilizar o detetor alternativo", fallbackUsed:"O Spotify não detetou notas. A alternativa de melodia encontrou resultados.", analysing:"A detetar várias notas ao mesmo tempo", results:"Resultados da transcrição",
       downloadMidi:"Descarregar MIDI", downloadCsv:"Exportar lista de notas (CSV)", preview:"Pré-visualização do áudio", waveform:"Forma de onda",
       notesDetected:"Notas detetadas", duration:"Duração do áudio", pitchRange:"Extensão das notas", noteTable:"Notas detetadas",
       note:"Nota", start:"Início (s)", length:"Duração (s)", frequency:"Frequência", activation:"Ativação", noNotes:"Não foram detetadas notas com estes limiares. Experimenta reduzi-los ou ajustar o intervalo de notas.",
@@ -39,7 +39,7 @@
       invalidRange:"A nota mais aguda tem de ser superior à nota mais grave.", error:"Não foi possível analisar o áudio. Experimenta outro ficheiro.",
       done:"Ficheiro MIDI criado. Revê as notas detetadas e exporta.", privacy:"Privacidade desde o início", privacyText:"O áudio é analisado neste dispositivo e nunca é enviado para a Nexauren. O modelo e o motor de IA são descarregados na primeira utilização.",
       limits:"Transcrição polifónica", limitsText:"O Spotify Basic Pitch consegue detetar várias notas ao mesmo tempo. Funciona melhor com um instrumento de cada vez; músicas completas com voz, bateria e muitos instrumentos ainda podem gerar notas a mais ou falhar algumas.",
-      steps:"Como utilizar", step1:"1. Escolhe uma gravação clara (até 2 minutos).", step2:"2. Define o intervalo de notas, os limiares e o tempo.", step3:"3. Analisa as notas, revê o piano roll e exporta o MIDI.",
+      steps:"Como utilizar", step1:"Escolhe uma gravação clara (até 2 minutos).", step2:"Define o intervalo de notas, os limiares e o tempo.", step3:"Analisa as notas, revê o piano roll e exporta o MIDI.",
       emptyTable:"Ainda não existem notas para mostrar.", tuning:"Afinação de referência A4", noteCount:"notas"
     },
     es: {
@@ -55,10 +55,10 @@
       ready:"Listo. Elige una grabación de melodía para comenzar.", tooLarge:"El archivo supera 25 MB.", badFile:"Elige un archivo de audio compatible.",
       tooLong:"Esta versión admite grabaciones de hasta 2 minutos.", decodeError:"El navegador no pudo decodificar el audio. Prueba WAV o MP3.",
       noSupport:"Este navegador no admite el procesamiento de audio.", invalidRange:"La nota más aguda debe ser superior a la más grave.",
-      error:"No se pudo analizar el audio.", engine:"Motor de transcripción", engineAuto:"Automático · Spotify + alternativa", engineSpotify:"Solo Spotify Basic Pitch", engineYin:"Alternativa de melodía · YIN", fallbackProcessing:"Usando el detector alternativo", fallbackUsed:"Spotify no detectó notas. El detector alternativo encontró resultados." done:"Archivo MIDI creado. Revisa las notas y expórtalo.",
+      error:"No se pudo analizar el audio.", engine:"Motor de transcripción", engineAuto:"Automático · Spotify + alternativa", engineSpotify:"Solo Spotify Basic Pitch", engineYin:"Alternativa de melodía · YIN", fallbackProcessing:"Usando el detector alternativo", fallbackUsed:"Spotify no detectó notas. El detector alternativo encontró resultados.", done:"Archivo MIDI creado. Revisa las notas y expórtalo.",
       privacy:"Privacidad desde el diseño", privacyText:"El audio se analiza en el navegador. No se sube ningún archivo a Nexauren.",
       limits:"Transcripción polifónica", limitsText:"Spotify Basic Pitch detecta varias notas simultáneas. Funciona mejor con un instrumento a la vez; las mezclas completas aún pueden generar notas adicionales o perder algunas.",
-      steps:"Cómo usarlo", step1:"1. Elige una grabación breve y limpia.", step2:"2. Ajusta el rango y el tempo.", step3:"3. Analiza y exporta el MIDI.",
+      steps:"Cómo usarlo", step1:"Elige una grabación breve y limpia.", step2:"Ajusta el rango y el tempo.", step3:"Analiza y exporta el MIDI.",
       noteCount:"notas", emptyTable:"Todavía no hay notas."
     },
     fr: {
@@ -73,11 +73,11 @@
       note:"Note", start:"Début (s)", length:"Durée (s)", frequency:"Fréquence", activation:"Activation", ready:"Prêt. Choisis un enregistrement mélodique.",
       tooLarge:"Le fichier dépasse 25 Mo.", badFile:"Choisis un fichier audio compatible.", tooLong:"Cette version accepte les enregistrements de 2 minutes maximum.",
       decodeError:"Le navigateur ne peut pas décoder cet audio. Essaie WAV ou MP3.", noSupport:"Ce navigateur ne prend pas en charge le traitement audio.",
-      invalidRange:"La note la plus haute doit dépasser la plus basse.", error:"Impossible d’analyser l’audio.", engine:"Moteur de transcription", engineAuto:"Automatique · Spotify + solution de secours", engineSpotify:"Spotify Basic Pitch uniquement", engineYin:"Solution mélodie · YIN", fallbackProcessing:"Utilisation du détecteur de secours", fallbackUsed:"Spotify n’a détecté aucune note. Le détecteur de secours a trouvé des résultats." done:"Fichier MIDI créé. Vérifie les notes avant l’export.",
+      invalidRange:"La note la plus haute doit dépasser la plus basse.", error:"Impossible d’analyser l’audio.", engine:"Moteur de transcription", engineAuto:"Automatique · Spotify + solution de secours", engineSpotify:"Spotify Basic Pitch uniquement", engineYin:"Solution mélodie · YIN", fallbackProcessing:"Utilisation du détecteur de secours", fallbackUsed:"Spotify n’a détecté aucune note. Le détecteur de secours a trouvé des résultats.", done:"Fichier MIDI créé. Vérifie les notes avant l’export.",
       noNotes:"Aucune note stable détectée. Essaie un enregistrement plus propre ou ajuste la plage.", privacy:"Conçu pour la confidentialité",
       privacyText:"L’audio est analysé dans ton navigateur. Aucun fichier n’est envoyé à Nexauren.",
       limits:"Transcription polyphonique", limitsText:"Spotify Basic Pitch détecte plusieurs notes simultanées. Il fonctionne mieux avec un instrument à la fois ; les mixages complets peuvent encore produire des notes en trop ou en manquer.",
-      steps:"Mode d’emploi", step1:"1. Choisis un enregistrement court et clair.", step2:"2. Règle la plage de notes et le tempo.", step3:"3. Analyse, vérifie et exporte le MIDI.",
+      steps:"Mode d’emploi", step1:"Choisis un enregistrement court et clair.", step2:"Règle la plage de notes et le tempo.", step3:"Analyse, vérifie et exporte le MIDI.",
       noteCount:"notes", emptyTable:"Aucune note à afficher."
     },
     id: {
@@ -92,11 +92,11 @@
       note:"Nada", start:"Mulai (d)", length:"Durasi (d)", frequency:"Frekuensi", activation:"Aktivasi", ready:"Siap. Pilih rekaman melodi untuk memulai.",
       tooLarge:"File melebihi 25 MB.", badFile:"Pilih file audio yang didukung.", tooLong:"Versi ini mendukung rekaman hingga 2 menit.",
       decodeError:"Browser tidak dapat membaca audio ini. Coba WAV atau MP3.", noSupport:"Browser ini tidak mendukung pemrosesan audio.",
-      invalidRange:"Nada tertinggi harus lebih tinggi dari nada terendah.", error:"Audio tidak dapat dianalisis.", engine:"Mesin transkripsi", engineAuto:"Otomatis · Spotify + cadangan melodi", engineSpotify:"Hanya Spotify Basic Pitch", engineYin:"Cadangan melodi · YIN", fallbackProcessing:"Menggunakan detektor cadangan", fallbackUsed:"Spotify tidak mendeteksi nada. Detektor cadangan menemukan hasil." done:"File MIDI dibuat. Periksa nada lalu ekspor.",
+      invalidRange:"Nada tertinggi harus lebih tinggi dari nada terendah.", error:"Audio tidak dapat dianalisis.", engine:"Mesin transkripsi", engineAuto:"Otomatis · Spotify + cadangan melodi", engineSpotify:"Hanya Spotify Basic Pitch", engineYin:"Cadangan melodi · YIN", fallbackProcessing:"Menggunakan detektor cadangan", fallbackUsed:"Spotify tidak mendeteksi nada. Detektor cadangan menemukan hasil.", done:"File MIDI dibuat. Periksa nada lalu ekspor.",
       noNotes:"Tidak ada nada stabil yang terdeteksi. Coba rekaman yang lebih bersih atau ubah rentangnya.",
       privacy:"Privasi sejak awal", privacyText:"Audio dianalisis di browser. Tidak ada file yang diunggah ke Nexauren.",
       limits:"Transkripsi polifonik", limitsText:"Spotify Basic Pitch dapat mendeteksi beberapa nada sekaligus. Hasil terbaik biasanya dengan satu instrumen; campuran penuh masih dapat menghasilkan nada tambahan atau melewatkan nada.",
-      steps:"Cara menggunakan", step1:"1. Pilih rekaman pendek dan bersih.", step2:"2. Atur rentang nada dan tempo.", step3:"3. Analisis, periksa nada, lalu ekspor MIDI.",
+      steps:"Cara menggunakan", step1:"Pilih rekaman pendek dan bersih.", step2:"Atur rentang nada dan tempo.", step3:"Analisis, periksa nada, lalu ekspor MIDI.",
       noteCount:"nada", emptyTable:"Belum ada nada."
     }
   };
