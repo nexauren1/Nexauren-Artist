@@ -7,13 +7,13 @@
     en: {
       uploadTitle:"Drop an audio file here", uploadHint:"MP3, WAV, M4A, OGG or FLAC · up to 25 MB", browse:"Choose audio",
       localFile:"Your file stays on this device.", selected:"Selected audio", remove:"Remove file",
-      settings:"Transcription settings", a4:"Tuning reference", low:"Lowest note", high:"Highest note",
+      settings:"Transcription settings", a4:"Frequency display reference", low:"Lowest note", high:"Highest note",
       tempo:"MIDI tempo (BPM)", quantize:"Timing grid", quantizeOff:"Free timing", sixteenth:"1/16 note", eighth:"1/8 note", quarter:"1/4 note",
       sensitivity:"Onset threshold", gate:"Note activation threshold", minLength:"Minimum note length",
       convert:"Detect notes and create MIDI", processing:"Analysing audio…", modelLoading:"Loading Spotify Basic Pitch model…", preparing:"Preparing audio at 22.05 kHz…", modelError:"Could not load the AI model. Check your internet connection and try again.", analysing:"Detecting simultaneous notes", results:"Transcription results",
       downloadMidi:"Download MIDI", downloadCsv:"Export note list (CSV)", preview:"Audio preview", waveform:"Waveform",
       notesDetected:"Notes detected", duration:"Audio duration", pitchRange:"Pitch range", noteTable:"Detected notes",
-      note:"Note", start:"Start (s)", length:"Length (s)", frequency:"Frequency", noNotes:"No notes passed the current thresholds. Try lowering the thresholds or adjusting the note range.",
+      note:"Note", start:"Start (s)", length:"Length (s)", frequency:"Frequency", activation:"Activation", noNotes:"No notes passed the current thresholds. Try lowering the thresholds or adjusting the note range.",
       ready:"Ready. Choose an audio recording to begin.", tooLarge:"The file is larger than 25 MB. Choose a smaller file.",
       badFile:"Choose an audio file in a supported format.", tooLong:"This first version supports recordings up to 2 minutes.",
       decodeError:"The browser could not decode this audio. Try WAV or MP3.", noSupport:"Audio processing is not supported by this browser.",
@@ -26,13 +26,13 @@
     pt: {
       uploadTitle:"Arrasta um áudio para aqui", uploadHint:"MP3, WAV, M4A, OGG ou FLAC · até 25 MB", browse:"Escolher áudio",
       localFile:"O ficheiro permanece neste dispositivo.", selected:"Áudio selecionado", remove:"Remover ficheiro",
-      settings:"Definições da transcrição", a4:"Referência de afinação", low:"Nota mais grave", high:"Nota mais aguda",
+      settings:"Definições da transcrição", a4:"Referência de frequência", low:"Nota mais grave", high:"Nota mais aguda",
       tempo:"Tempo MIDI (BPM)", quantize:"Grelha rítmica", quantizeOff:"Tempo livre", sixteenth:"Semicolcheia (1/16)", eighth:"Colcheia (1/8)", quarter:"Semínima (1/4)",
       sensitivity:"Limiar de início da nota", gate:"Limiar de ativação da nota", minLength:"Duração mínima da nota",
       convert:"Detetar notas e criar MIDI", processing:"A analisar o áudio…", modelLoading:"A carregar o modelo Spotify Basic Pitch…", preparing:"A preparar o áudio a 22,05 kHz…", modelError:"Não foi possível carregar o modelo de IA. Verifica a ligação à internet e tenta novamente.", analysing:"A detetar várias notas ao mesmo tempo", results:"Resultados da transcrição",
       downloadMidi:"Descarregar MIDI", downloadCsv:"Exportar lista de notas (CSV)", preview:"Pré-visualização do áudio", waveform:"Forma de onda",
       notesDetected:"Notas detetadas", duration:"Duração do áudio", pitchRange:"Extensão das notas", noteTable:"Notas detetadas",
-      note:"Nota", start:"Início (s)", length:"Duração (s)", frequency:"Frequência", noNotes:"Não foram detetadas notas com estes limiares. Experimenta reduzi-los ou ajustar o intervalo de notas.",
+      note:"Nota", start:"Início (s)", length:"Duração (s)", frequency:"Frequência", activation:"Ativação", noNotes:"Não foram detetadas notas com estes limiares. Experimenta reduzi-los ou ajustar o intervalo de notas.",
       ready:"Pronto. Escolhe um ficheiro de áudio para começar.", tooLarge:"O ficheiro ultrapassa 25 MB. Escolhe um ficheiro mais pequeno.",
       badFile:"Escolhe um ficheiro de áudio num formato compatível.", tooLong:"Esta primeira versão aceita gravações até 2 minutos.",
       decodeError:"O navegador não conseguiu descodificar este áudio. Experimenta WAV ou MP3.", noSupport:"Este navegador não suporta o processamento de áudio.",
@@ -45,13 +45,13 @@
     es: {
       uploadTitle:"Suelta un archivo de audio aquí", uploadHint:"MP3, WAV, M4A, OGG o FLAC · hasta 25 MB", browse:"Elegir audio",
       localFile:"El archivo permanece en este dispositivo.", selected:"Audio seleccionado", remove:"Eliminar archivo",
-      settings:"Ajustes de transcripción", a4:"Referencia de afinación", low:"Nota más grave", high:"Nota más aguda",
+      settings:"Ajustes de transcripción", a4:"Referencia de frecuencia", low:"Nota más grave", high:"Nota más aguda",
       tempo:"Tempo MIDI (BPM)", quantize:"Rejilla rítmica", quantizeOff:"Tiempo libre", sixteenth:"1/16", eighth:"1/8", quarter:"1/4",
       sensitivity:"Umbral de inicio", gate:"Umbral de activación de nota", minLength:"Duración mínima de nota",
       convert:"Detectar notas y crear MIDI", processing:"Analizando audio…", analysing:"Detectando varias notas a la vez", results:"Resultados de transcripción",
       downloadMidi:"Descargar MIDI", downloadCsv:"Exportar lista de notas (CSV)", preview:"Vista previa de audio", waveform:"Forma de onda",
       notesDetected:"Notas detectadas", duration:"Duración del audio", pitchRange:"Rango de notas", noteTable:"Notas detectadas",
-      note:"Nota", start:"Inicio (s)", length:"Duración (s)", frequency:"Frecuencia", noNotes:"No se detectaron notas estables. Prueba una grabación más limpia o ajusta el rango de notas.",
+      note:"Nota", start:"Inicio (s)", length:"Duración (s)", frequency:"Frecuencia", activation:"Activación", noNotes:"No se detectaron notas estables. Prueba una grabación más limpia o ajusta el rango de notas.",
       ready:"Listo. Elige una grabación de melodía para comenzar.", tooLarge:"El archivo supera 25 MB.", badFile:"Elige un archivo de audio compatible.",
       tooLong:"Esta versión admite grabaciones de hasta 2 minutos.", decodeError:"El navegador no pudo decodificar el audio. Prueba WAV o MP3.",
       noSupport:"Este navegador no admite el procesamiento de audio.", invalidRange:"La nota más aguda debe ser superior a la más grave.",
@@ -64,13 +64,13 @@
     fr: {
       uploadTitle:"Dépose un fichier audio ici", uploadHint:"MP3, WAV, M4A, OGG ou FLAC · 25 Mo max.", browse:"Choisir un audio",
       localFile:"Le fichier reste sur cet appareil.", selected:"Audio sélectionné", remove:"Retirer le fichier",
-      settings:"Paramètres de transcription", a4:"Référence d’accordage", low:"Note la plus basse", high:"Note la plus haute",
+      settings:"Paramètres de transcription", a4:"Référence de fréquence", low:"Note la plus basse", high:"Note la plus haute",
       tempo:"Tempo MIDI (BPM)", quantize:"Grille rythmique", quantizeOff:"Libre", sixteenth:"1/16", eighth:"1/8", quarter:"1/4",
       sensitivity:"Seuil de début de note", gate:"Seuil d’activation de note", minLength:"Durée minimale de note",
       convert:"Détecter les notes et créer le MIDI", processing:"Analyse audio…", analysing:"Détection de notes simultanées", results:"Résultats de transcription",
       downloadMidi:"Télécharger le MIDI", downloadCsv:"Exporter la liste des notes (CSV)", preview:"Aperçu audio", waveform:"Forme d’onde",
       notesDetected:"Notes détectées", duration:"Durée audio", pitchRange:"Étendue des notes", noteTable:"Notes détectées",
-      note:"Note", start:"Début (s)", length:"Durée (s)", frequency:"Fréquence", ready:"Prêt. Choisis un enregistrement mélodique.",
+      note:"Note", start:"Début (s)", length:"Durée (s)", frequency:"Fréquence", activation:"Activation", ready:"Prêt. Choisis un enregistrement mélodique.",
       tooLarge:"Le fichier dépasse 25 Mo.", badFile:"Choisis un fichier audio compatible.", tooLong:"Cette version accepte les enregistrements de 2 minutes maximum.",
       decodeError:"Le navigateur ne peut pas décoder cet audio. Essaie WAV ou MP3.", noSupport:"Ce navigateur ne prend pas en charge le traitement audio.",
       invalidRange:"La note la plus haute doit dépasser la plus basse.", error:"Impossible d’analyser l’audio.", done:"Fichier MIDI créé. Vérifie les notes avant l’export.",
@@ -83,13 +83,13 @@
     id: {
       uploadTitle:"Letakkan file audio di sini", uploadHint:"MP3, WAV, M4A, OGG atau FLAC · maks. 25 MB", browse:"Pilih audio",
       localFile:"File tetap berada di perangkat ini.", selected:"Audio dipilih", remove:"Hapus file",
-      settings:"Pengaturan transkripsi", a4:"Referensi tuning", low:"Nada terendah", high:"Nada tertinggi",
+      settings:"Pengaturan transkripsi", a4:"Referensi frekuensi", low:"Nada terendah", high:"Nada tertinggi",
       tempo:"Tempo MIDI (BPM)", quantize:"Grid ritme", quantizeOff:"Bebas", sixteenth:"1/16", eighth:"1/8", quarter:"1/4",
       sensitivity:"Ambang awal nada", gate:"Ambang aktivasi nada", minLength:"Durasi nada minimum",
       convert:"Deteksi nada dan buat MIDI", processing:"Menganalisis audio…", analysing:"Mendeteksi beberapa nada sekaligus", results:"Hasil transkripsi",
       downloadMidi:"Unduh MIDI", downloadCsv:"Ekspor daftar nada (CSV)", preview:"Pratinjau audio", waveform:"Gelombang audio",
       notesDetected:"Nada terdeteksi", duration:"Durasi audio", pitchRange:"Rentang nada", noteTable:"Nada terdeteksi",
-      note:"Nada", start:"Mulai (d)", length:"Durasi (d)", frequency:"Frekuensi", ready:"Siap. Pilih rekaman melodi untuk memulai.",
+      note:"Nada", start:"Mulai (d)", length:"Durasi (d)", frequency:"Frekuensi", activation:"Aktivasi", ready:"Siap. Pilih rekaman melodi untuk memulai.",
       tooLarge:"File melebihi 25 MB.", badFile:"Pilih file audio yang didukung.", tooLong:"Versi ini mendukung rekaman hingga 2 menit.",
       decodeError:"Browser tidak dapat membaca audio ini. Coba WAV atau MP3.", noSupport:"Browser ini tidak mendukung pemrosesan audio.",
       invalidRange:"Nada tertinggi harus lebih tinggi dari nada terendah.", error:"Audio tidak dapat dianalisis.", done:"File MIDI dibuat. Periksa nada lalu ekspor.",
@@ -336,13 +336,14 @@
         startTick = Math.round(startTick / grid) * grid;
         endTick = Math.max(startTick + grid, Math.round(endTick / grid) * grid);
       }
-      events.push({ tick: startTick, order: 1, data: [0x90, note.pitch, 96] });
+      const velocity = Math.max(1, Math.min(127, Math.round((Number(note.amplitude) || 0.75) * 127)));
+      events.push({ tick: startTick, order: 1, data: [0x90, note.pitch, velocity] });
       events.push({ tick: endTick, order: 0, data: [0x80, note.pitch, 0] });
     });
     events.sort((a, b) => a.tick - b.tick || a.order - b.order);
 
     const track = [];
-    const trackName = Array.from("Nexauren Artist Melody").map((c) => c.charCodeAt(0));
+    const trackName = Array.from("Nexauren Artist Basic Pitch").map((c) => c.charCodeAt(0));
     track.push(0x00, 0xff, 0x03, trackName.length, ...trackName);
     const microseconds = Math.round(60000000 / bpm);
     track.push(0x00, 0xff, 0x51, 0x03, (microseconds >> 16) & 255, (microseconds >> 8) & 255, microseconds & 255);
@@ -457,7 +458,7 @@
     tableBody.replaceChildren();
     notes.slice(0, 80).forEach((note) => {
       const row = document.createElement("tr");
-      [note.name, note.start.toFixed(2), note.duration.toFixed(2), note.frequency.toFixed(1) + " Hz"].forEach((value) => {
+      [note.name, note.start.toFixed(2), note.duration.toFixed(2), note.frequency.toFixed(1) + " Hz", Math.round(note.amplitude * 100) + "%"].forEach((value) => {
         const cell = document.createElement("td");
         cell.textContent = value;
         row.appendChild(cell);
@@ -467,7 +468,7 @@
     if (notes.length > 80) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
-      cell.colSpan = 4;
+      cell.colSpan = 5;
       cell.textContent = "+" + (notes.length - 80) + " more notes";
       row.appendChild(cell);
       tableBody.appendChild(row);
@@ -610,8 +611,8 @@
 
   $("midi-csv").addEventListener("click", () => {
     if (!detectedNotes.length) return;
-    const rows = [["Note", "MIDI number", "Start (seconds)", "Duration (seconds)", "Frequency (Hz)"]];
-    detectedNotes.forEach((note) => rows.push([note.name, note.pitch, note.start.toFixed(3), note.duration.toFixed(3), note.frequency.toFixed(2)]));
+    const rows = [["Note", "MIDI number", "Start (seconds)", "Duration (seconds)", "Frequency (Hz)", "Activation"]];
+    detectedNotes.forEach((note) => rows.push([note.name, note.pitch, note.start.toFixed(3), note.duration.toFixed(3), note.frequency.toFixed(2), note.amplitude.toFixed(3)]));
     const csv = rows.map((row) => row.map((value) => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\r\n");
     downloadBlob(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), outputBaseName + "-notes.csv");
   });
