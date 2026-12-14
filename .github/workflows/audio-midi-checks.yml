@@ -47,6 +47,11 @@ jobs:
           assert.match(js, /Number\.isFinite\(note\.start\)/);
           assert.match(js, /maximumNoteDuration/);
           assert.match(js, /function transcribeBasicPitchBuffer/);
+          assert.match(js, /chunkSamples = 60 \* sampleRate/);
+          assert.match(js, /overlapSamples = 5 \* sampleRate/);
+          assert.match(js, /buffer\.duration > 300/);
+          assert.match(js, /progress \/ 100/);
+          assert.match(js, /visualStride/);
           assert.match(js, /selectedStemFiles/);
           assert.match(js, /trackName/);
           assert.match(js, /0x00, 0x01, \(trackCount >> 8\)/);
