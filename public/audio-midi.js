@@ -5,7 +5,7 @@
   const language = document.documentElement.lang || "en";
   const translations = {
     en: {
-      uploadTitle:"Drop an audio file here", uploadHint:"MP3, WAV, M4A, OGG or FLAC · up to 25 MB", browse:"Choose audio", stemTitle:"Better results with separated tracks", stemText:"For a full song, separate it first. Basic Pitch works best on one instrument at a time. Convert vocals, bass, guitar, keys or other pitched stems separately; leave drums out.", stemAction:"Open BandLab Splitter", stemUpload:"Choose separated tracks (up to 4)", stemHint:"Select the exported vocals, bass, guitar, piano or other stems. WAV is recommended.", stemSource:"Track",
+      uploadTitle:"Drop an audio file here", uploadHint:"MP3, WAV, M4A, OGG or FLAC · up to 25 MB", browse:"Choose audio", stemTitle:"Better results with separated tracks", stemText:"For a full song, separate it first. Basic Pitch works best on one instrument at a time. Convert vocals, bass, guitar, keys or other pitched stems separately; leave drums out.", stemAction:"Open BandLab Splitter", stemUpload:"Choose separated tracks (up to 4)", stemHint:"Select the exported vocals, bass, guitar, piano or other stems. WAV is recommended.", stemSource:"Track", stemClear:"Clear separated tracks", stemSelected:"{count} separated track(s) selected: {files}", stemUse:"Separated tracks selected. The full-mix file will be ignored during conversion.", stemRemoved:"Separated tracks cleared.", stemMax:"Choose no more than four separated tracks at a time.", stemLimit:"Each stem must be 25 MB or less and the combined selection must be 60 MB or less.", stemNoPitch:"No pitched tracks selected. Choose vocals, bass, guitar, piano or other melodic stems; drums are not converted to pitched notes.", stemAnalysing:"Analysing separated track", stemNoNotes:"No stable notes found in {track}. It will be omitted from the MIDI.",
       localFile:"Your file stays on this device.", selected:"Selected audio", remove:"Remove file",
       settings:"Transcription settings", a4:"Frequency display reference", low:"Lowest note", high:"Highest note",
       tempo:"MIDI tempo (BPM)", quantize:"Timing grid", quantizeOff:"Free timing", sixteenth:"1/16 note", eighth:"1/8 note", quarter:"1/4 note",
@@ -24,7 +24,7 @@
       emptyTable:"No notes to show yet.", tuning:"A4 reference pitch", noteCount:"notes"
     },
     pt: {
-      uploadTitle:"Arrasta um áudio para aqui", uploadHint:"MP3, WAV, M4A, OGG ou FLAC · até 25 MB", browse:"Escolher áudio", stemTitle:"Melhores resultados com pistas separadas", stemText:"Para uma música completa, separa primeiro as pistas. O Basic Pitch funciona melhor com um instrumento de cada vez. Converte voz, baixo, guitarra, teclas ou outras pistas melódicas separadamente; não incluas a bateria.", stemAction:"Abrir BandLab Splitter", stemUpload:"Escolher pistas separadas (até 4)", stemHint:"Seleciona as pistas exportadas de voz, baixo, guitarra, piano ou outros instrumentos. Recomendamos WAV.", stemSource:"Pista",
+      uploadTitle:"Arrasta um áudio para aqui", uploadHint:"MP3, WAV, M4A, OGG ou FLAC · até 25 MB", browse:"Escolher áudio", stemTitle:"Melhores resultados com pistas separadas", stemText:"Para uma música completa, separa primeiro as pistas. O Basic Pitch funciona melhor com um instrumento de cada vez. Converte voz, baixo, guitarra, teclas ou outras pistas melódicas separadamente; não incluas a bateria.", stemAction:"Abrir BandLab Splitter", stemUpload:"Escolher pistas separadas (até 4)", stemHint:"Seleciona as pistas exportadas de voz, baixo, guitarra, piano ou outros instrumentos. Recomendamos WAV.", stemSource:"Pista", stemClear:"Limpar pistas separadas", stemSelected:"{count} pista(s) separada(s) selecionada(s): {files}", stemUse:"Pistas separadas selecionadas. O ficheiro da mistura completa será ignorado na conversão.", stemRemoved:"Pistas separadas removidas.", stemMax:"Escolhe no máximo quatro pistas separadas de cada vez.", stemLimit:"Cada pista deve ter até 25 MB e a seleção total não pode ultrapassar 60 MB.", stemNoPitch:"Não selecionaste pistas melódicas. Escolhe voz, baixo, guitarra, piano ou outros instrumentos melódicos; a bateria não é convertida em notas.", stemAnalysing:"A analisar a pista separada", stemNoNotes:"Não foram encontradas notas estáveis em {track}. Esta pista será excluída do MIDI.",
       localFile:"O ficheiro permanece neste dispositivo.", selected:"Áudio selecionado", remove:"Remover ficheiro",
       settings:"Definições da transcrição", a4:"Referência de frequência", low:"Nota mais grave", high:"Nota mais aguda",
       tempo:"Tempo MIDI (BPM)", quantize:"Grelha rítmica", quantizeOff:"Tempo livre", sixteenth:"Semicolcheia (1/16)", eighth:"Colcheia (1/8)", quarter:"Semínima (1/4)",
@@ -184,7 +184,7 @@
     if (!selected.length) return;
     const allowed = /\.(mp3|wav|m4a|aac|ogg|oga|flac|webm)$/i;
     if (selected.length > 4) {
-      setStatus("Choose no more than four separated tracks at a time.", "error");
+      setStatus(message("stemMax"), "error");
       return;
     }
     if (selected.some((file) => !(file.type && file.type.startsWith("audio/")) && !allowed.test(file.name || ""))) {
@@ -192,19 +192,19 @@
       return;
     }
     if (selected.some((file) => file.size > 25 * 1024 * 1024) || selected.reduce((sum, file) => sum + file.size, 0) > 60 * 1024 * 1024) {
-      setStatus("Each stem must be 25 MB or less and the combined selection must be 60 MB or less.", "error");
+      setStatus(message("stemLimit"), "error");
       return;
     }
     selectedStemFiles = selected;
     outputBaseName = getStemDisplayName(selected[0]).toLowerCase().replace(/[^a-z0-9-_]+/g, "-") || "nexauren-stems";
-    stemStatus.textContent = selected.length + " separated track(s): " + selected.map((file) => file.name).join(", ");
+    stemStatus.textContent = message("stemSelected").replace("{count}", String(selected.length)).replace("{files}", selected.map((file) => file.name).join(", "));
     stemClearButton.disabled = false;
     updateConvertAvailability();
     results.hidden = true;
     detectedNotes = [];
     $("midi-download").disabled = true;
     $("midi-csv").disabled = true;
-    setStatus("Separated tracks selected. The full-mix file will be ignored during conversion.", "info");
+    setStatus(message("stemUse"), "info");
     stemFileInput.value = "";
   }
 
@@ -219,7 +219,7 @@
     detectedNotes = [];
     $("midi-download").disabled = true;
     $("midi-csv").disabled = true;
-    setStatus(selectedFile ? message("ready") : "Separated tracks cleared.", "info");
+    setStatus(selectedFile ? message("ready") : message("stemRemoved"), "info");
   });
   dropzone.addEventListener("dragover", (event) => {
     event.preventDefault();
@@ -801,7 +801,7 @@
     const skippedPercussion = candidateFiles.filter((file) => percussionPattern.test(file.name || ""));
     const filesToProcess = candidateFiles.filter((file) => !percussionPattern.test(file.name || ""));
     if (!filesToProcess.length) {
-      setStatus("No pitched tracks selected. Choose vocals, bass, guitar, piano or other melodic stems; drums are not converted to pitched notes.", "error");
+      setStatus(message("stemNoPitch"), "error");
       return;
     }
 
@@ -847,7 +847,7 @@
         const file = filesToProcess[index];
         const trackName = getStemDisplayName(file);
         const trackPrefix = usingSeparatedStems ? (trackName + " · " + (index + 1) + "/" + filesToProcess.length) : trackName;
-        setStatus((usingSeparatedStems ? "Analysing separated track " + trackPrefix : message("preparing")), "busy");
+        setStatus((usingSeparatedStems ? message("stemAnalysing") + " " + trackPrefix : message("preparing")), "busy");
         const buffer = await context.decodeAudioData(await file.arrayBuffer());
         if (buffer.duration > 120) throw new Error("too_long");
         duration = Math.max(duration, buffer.duration);
@@ -892,7 +892,7 @@
           allNotes.push(note);
         }
         if (!trackNotes.length) {
-          setStatus("No stable notes found in " + trackName + ". It will be omitted from the MIDI.", "busy");
+          setStatus(message("stemNoNotes").replace("{track}", trackName), "busy");
         }
       }
 
