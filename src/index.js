@@ -573,6 +573,28 @@ async function imageUploadApi(request,env) {
   }
 }
 
+async function mediaListApi(request,env,url) {
+  if(request.method!=="GET") return json({error:"method_not_allowed"},405,{allow:"GET"});
+  const account=await authenticatedArtist(request,env);
+  if(account.response) return account.response;
+  const requested=String(url.searchParams.get("purpose")||"").trim();
+  const allowed=new Set(["event-cover","release-cover","artist-avatar","artist-cover"]);
+  if(requested&&!allowed.has(requested)) return json({error:"invalid_image_purpose"},400);
+  try {
+    const result=requested
+      ? await env.DB.prepare(
+          "SELECT id,file_name,file_path,url,mime_type,size_bytes,width,height,purpose,created_at FROM media_assets WHERE artist_id=? AND purpose=? ORDER BY created_at DESC LIMIT 100"
+        ).bind(account.artist.id,requested).all()
+      : await env.DB.prepare(
+          "SELECT id,file_name,file_path,url,mime_type,size_bytes,width,height,purpose,created_at FROM media_assets WHERE artist_id=? ORDER BY created_at DESC LIMIT 100"
+        ).bind(account.artist.id).all();
+    return json({assets:result.results||[]});
+  } catch(error) {
+    console.error("Media asset list failed:",error);
+    return json({error:"media_list_unavailable"},503);
+  }
+}
+
 async function handleApi(request,env) {
   const url=new URL(request.url);
   const path=url.pathname.replace(/\/+$/,"")||"/";
@@ -592,6 +614,7 @@ async function handleApi(request,env) {
   if(path==="/api/lyrics"||path.startsWith("/api/lyrics/")) return lyricsApi(request,env,url);
   if(path==="/api/setlist") return setlistApi(request,env);
   if(path==="/api/media/upload") return imageUploadApi(request,env);
+  if(path==="/api/media") return mediaListApi(request,env,url);
   if(path.startsWith("/api/artists/")&&(method==="GET"||method==="HEAD")) {
     const slug=decodeURIComponent(path.slice("/api/artists/".length));
     if(!slug||slug.includes("/")) return json({error:"invalid_artist_slug"},400);
