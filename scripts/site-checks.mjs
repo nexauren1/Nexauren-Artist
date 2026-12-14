@@ -39,11 +39,11 @@ for (const [file, route] of pages) {
   assert.match(html, /<meta name="description" content="[^"]+"/i, `${file}: meta description missing`);
   assert.match(html, /<meta name="robots" content="noindex,follow"/i, `${file}: test build must remain noindex`);
   assert.match(html, /<link rel="canonical" href="https:\/\/artist\.nexaurenstory\.com\//i, `${file}: production canonical missing`);
-  assert.match(html, /href="\/styles\.css\?v=20261214-8"/, `${file}: updated stylesheet cache key missing`);
+  assert.match(html, /href="\/styles\.css\?v=20261214-9"/, `${file}: updated stylesheet cache key missing`);
   assert.match(html, /src="\/translations\.js\?v=20261214-4"/, `${file}: translation cache key missing`);
   assert.match(html, /src="\/app\.js\?v=20261214-3"/, `${file}: app script cache key missing`);
-  if (html.includes("creator-translations.js")) assert.match(html, /creator-translations\.js\?v=20261214-3/, `${file}: creator translation cache key missing`);
-  if (html.includes("creator-tools.js")) assert.match(html, /creator-tools\.js\?v=20261214-6/, `${file}: tool script cache key missing`);
+  if (html.includes("creator-translations.js")) assert.match(html, /creator-translations\.js\?v=20261214-4/, `${file}: creator translation cache key missing`);
+  if (html.includes("creator-tools.js")) assert.match(html, /creator-tools\.js\?v=20261214-7/, `${file}: tool script cache key missing`);
   assert.match(html, /href="\/#creative-tools"[^>]*data-i18n="navTools"/, `${file}: Tools navigation should return to the tool collection`);
   assert.doesNotMatch(html, /href="\/tools\/audio-converter\/"[^>]*data-i18n="navTools"/, `${file}: Tools navigation must not point to one specific tool`);
 
@@ -81,7 +81,7 @@ assert.match(midiHtml, /stemconsole\.ai\/stem-splitter/, "StemConsole browser op
 assert.match(midiHtml, /midi-stem-privacy/, "External upload privacy warning missing");
 assert.match(midiHtml, /<details class="midi-advanced"/, "Advanced MIDI controls should be optional");
 assert.match(midiHtml, /audio-midi\.js\?v=20261214-9/, "MIDI code cache key missing");
-assert.match(midiHtml, /styles\.css\?v=20261214-8/, "MIDI styles cache key missing");
+assert.match(midiHtml, /styles\.css\?v=20261214-9/, "MIDI styles cache key missing");
 assert.doesNotMatch(midiHtml + midiJs, /bandlab\.com/i, "Unavailable BandLab browser option should not appear");
 assert.match(midiJs, /selectedStemFiles/, "Separated-track input logic missing");
 assert.match(midiJs, /const chunkSeconds = 60/, "Chunked model inference missing");
@@ -147,6 +147,9 @@ assert.match(worker, /FIREBASE_WEB_API_KEY/);
 assert.match(worker, /\/api\/lyrics/);
 assert.match(worker, /\/api\/setlist/);
 assert.match(worker, /\/api\/media\/upload/);
+assert.match(worker, /async function mediaListApi/);
+assert.match(worker, /\/api\/media\") return mediaListApi/);
+assert.match(worker, /FROM media_assets WHERE artist_id/);
 assert.match(worker, /upload\.imagekit\.io\/api\/v1\/files\/upload/);
 assert.match(worker, /IMAGEKIT_PRIVATE_KEY/);
 assert.doesNotMatch(worker, /\/api\/(audio|midi)(\/|["])/i, "Audio and MIDI upload endpoints must not exist");
@@ -170,7 +173,7 @@ const [lyricsPage,eventsPage,setlistPage,coverPage] = [
   pageContents.get("/tools/setlist-builder/"),
   pageContents.get("/tools/cover-maker/")
 ];
-assert.match(lyricsPage, /lyrics\.js\?v=20261214-1/);
+assert.match(lyricsPage, /lyrics\.js\?v=20261214-2/);
 assert.match(lyricsPage, /id="delete-lyrics"/);
 assert.match(eventsPage, /auth\.js\?v=20261214-1/);
 assert.match(eventsPage, /id="event-import-legacy"/);
@@ -178,7 +181,10 @@ assert.match(eventsPage, /type="file" accept="image\/jpeg,image\/png,image\/webp
 assert.match(setlistPage, /id="setlist-import-legacy"/);
 assert.match(setlistPage, /setlistStorageNote/);
 assert.match(coverPage, /id="cover-upload"/);
+assert.match(coverPage, /id="cover-saved-assets"/);
+assert.match(coverPage, /id="cover-saved-list"/);
 assert.match(coverPage, /auth\.js\?v=20261214-1/);
+assert.match(creatorTranslations, /coverSavedTitle:/);
 
 const translations = read("public/translations.js");
 const creatorTranslations = read("public/creator-translations.js");
@@ -232,7 +238,8 @@ for (const [method, path] of [
   ["GET", "/api/lyrics"],
   ["GET", "/api/events"],
   ["GET", "/api/setlist"],
-  ["POST", "/api/media/upload"]
+  ["POST", "/api/media/upload"],
+  ["GET", "/api/media?purpose=release-cover"]
 ]) {
   const response = await handler.fetch(new Request("https://artist-test.nexaurenstory.com" + path, { method }), {});
   assert.equal(response.status, 401, `${method} ${path} must require Firebase authentication`);
