@@ -74,7 +74,7 @@
     <section class="midi-lab" aria-label="Audio to MIDI workspace">
       <div class="midi-workspace-grid">
         <article class="midi-panel midi-main-panel">
-          <div class="midi-panel-heading"><div><span class="midi-overline">01 / AUDIO INPUT</span><h2 data-midi-copy="selected">Selected audio</h2></div><span class="midi-local-badge"><i></i> SPOTIFY BASIC PITCH · ON-DEVICE</span></div>
+          <div class="midi-panel-heading"><div><span class="midi-overline">STEP 1 / CHOOSE AUDIO</span><h2 data-midi-copy="selected">Selected audio</h2></div><span class="midi-local-badge"><i></i> SPOTIFY BASIC PITCH · ON-DEVICE</span></div>
           <label class="midi-dropzone" id="midi-dropzone" for="midi-file">
             <input id="midi-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm">
             <span class="midi-upload-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V8m0 0-9 9m9-9 9 9M9 29v9a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3v-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -89,23 +89,10 @@
             <audio id="midi-preview" controls preload="metadata"></audio>
           </div>
 
-          <section class="midi-stem-helper" aria-label="Import separated music tracks">
-            <div class="midi-stem-copy">
-              <span class="midi-overline">BETTER FULL-SONG WORKFLOW</span>
-              <h3 data-midi-copy="stemTitle">Better results with separated tracks</h3>
-              <p data-midi-copy="stemText">For a full song, separate it first. Basic Pitch works best on one instrument at a time.</p>
-              <div class="midi-stem-links"><a class="midi-stem-link" href="https://studio.moises.ai/" target="_blank" rel="noopener noreferrer"><span data-midi-copy="stemAction">Open Moises Web App</span><b>↗</b></a><a class="midi-stem-link midi-stem-link-secondary" href="https://stemconsole.ai/stem-splitter/" target="_blank" rel="noopener noreferrer"><span data-midi-copy="stemActionAlt">Try StemConsole</span><b>↗</b></a></div><small class="midi-stem-privacy" data-midi-copy="stemPrivacy">These are external services: your audio is uploaded to their servers for separation.</small>
-            </div>
-            <div class="midi-stem-picker">
-              <label for="midi-stems-files" data-midi-copy="stemUpload">Choose separated tracks (up to 4)</label>
-              <input id="midi-stems-files" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm" multiple>
-              <small id="midi-stems-status" data-midi-copy="stemHint">Select exported vocals, bass, guitar, piano or other stems.</small>
-              <button type="button" id="midi-stems-clear" data-midi-copy="stemClear" disabled>Clear separated tracks</button>
-            </div>
-          </section>
+          <div class="midi-simple-tip"><strong>For a clearer result</strong><p>Choose one melody, voice or instrument at a time. Full songs with many layers may need a little editing after conversion.</p></div><div hidden aria-hidden="true"><input id="midi-stems-files" type="file" multiple><small id="midi-stems-status"></small><button type="button" id="midi-stems-clear" disabled></button></div>
 
           <div class="midi-divider"></div>
-          <div class="midi-panel-heading midi-settings-heading"><div><span class="midi-overline">02 / DETECTION</span><h2 data-midi-copy="settings">Optional settings</h2></div></div>
+          <div class="midi-panel-heading midi-settings-heading"><div><span class="midi-overline">STEP 2 / CREATE MIDI</span><h2>Ready to convert?</h2></div></div>
           <details class="midi-advanced"><summary data-midi-copy="advancedSummary">Optional settings — most people can leave these as they are</summary><p class="midi-advanced-hint" data-midi-copy="advancedHint">Only change these if you understand note range, tuning or timing.</p>
           <div class="midi-controls-grid">
             <label class="midi-field"><span data-midi-copy="engine">Transcription engine</span><select id="midi-engine"><option value="auto" selected data-midi-copy="engineAuto">Auto · Spotify + melody backup</option><option value="spotify" data-midi-copy="engineSpotify">Spotify Basic Pitch only</option><option value="yin" data-midi-copy="engineYin">Melody backup · YIN</option></select></label>
@@ -126,8 +113,8 @@
 
         <aside class="midi-side-column">
           <section class="midi-side-card midi-privacy-card"><span class="midi-side-icon">◈</span><h3 data-midi-copy="privacy">Private by design</h3><p data-midi-copy="privacyText">Audio is decoded and analysed inside your browser. No file is uploaded to Nexauren.</p><div class="midi-side-foot"><i></i> ON-DEVICE AI · FIRST-RUN DOWNLOAD</div><div class="midi-license-note"><a href="/licenses/spotify-basic-pitch-apache-2.0.txt" target="_blank" rel="noopener">Spotify Basic Pitch · Apache 2.0 licence</a></div></section>
-          <section class="midi-side-card midi-limits-card"><span class="midi-side-icon">⌁</span><h3 data-midi-copy="limits">Polyphonic transcription</h3><p data-midi-copy="limitsText">Detects chords and several simultaneous notes. Best with one instrument at a time; full mixes with vocals, drums and many instruments can still produce extra or missed notes.</p></section>
-          <section class="midi-side-card midi-steps-card"><span class="midi-overline">QUICK GUIDE</span><h3 data-midi-copy="steps">How to use it</h3><ol><li data-midi-copy="step1">1. Choose a clear recording (up to 2 minutes).</li><li data-midi-copy="step2">2. Set the pitch range, thresholds and tempo.</li><li data-midi-copy="step3">3. Analyse the notes, review the piano roll and export MIDI.</li></ol></section>
+          <section class="midi-side-card midi-limits-card"><span class="midi-side-icon">⌁</span><h3 data-midi-copy="limits">Works best with clear audio</h3><p data-midi-copy="limitsText">Use a clean melody or a single instrument recording. Busy full mixes can produce notes that need reviewing.</p></section>
+          <section class="midi-side-card midi-steps-card"><span class="midi-overline">QUICK GUIDE</span><h3 data-midi-copy="steps">How to use it</h3><ol><li data-midi-copy="step1">1. Choose a clear recording.</li><li data-midi-copy="step2">2. Tap Create MIDI.</li><li data-midi-copy="step3">3. Review the notes and download your MIDI file.</li></ol></section>
         </aside>
       </div>
 
