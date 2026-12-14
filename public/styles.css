@@ -235,3 +235,16 @@ body.page-midi .site-header{backdrop-filter:none;background:rgba(16,16,25,.97)}
   .cover-actions{display:grid;grid-template-columns:1fr}
   .cover-upload-result{align-items:flex-start}
 }
+
+
+/* Saved ImageKit artwork gallery, synced from the signed-in account. */
+.cover-saved-gallery{display:grid;gap:13px;margin-top:18px;padding-top:17px;border-top:1px solid rgba(255,255,255,.08)}
+.cover-saved-gallery-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cover-saved-gallery-head h3{margin:4px 0 0;color:#f4edf3;font-size:16px;letter-spacing:-.035em}
+.cover-saved-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:11px}
+.saved-cover-card{min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.025)}
+.saved-cover-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#11101a}
+.saved-cover-info{display:grid;gap:5px;padding:9px}
+.saved-cover-info strong{overflow:hidden;color:#e9e0eb;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.saved-cover-info small{color:#9c92a3;font-size:8px}
+.saved-cover-info a{color:#a5ead0;font-size:9px;font-weight:800}
