@@ -96,11 +96,12 @@
               <p data-midi-copy="stemText">For a full song, separate it first. Basic Pitch works best on one instrument at a time.</p>
               <a class="midi-stem-link" href="https://www.bandlab.com/splitter/" target="_blank" rel="noopener noreferrer"><span data-midi-copy="stemAction">Open BandLab Splitter</span><b>↗</b></a>
             </div>
-            <label class="midi-stem-picker">
-              <span data-midi-copy="stemUpload">Choose separated tracks (up to 4)</span>
+            <div class="midi-stem-picker">
+              <label for="midi-stems-files" data-midi-copy="stemUpload">Choose separated tracks (up to 4)</label>
               <input id="midi-stems-files" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm" multiple>
               <small id="midi-stems-status" data-midi-copy="stemHint">Select exported vocals, bass, guitar, piano or other stems.</small>
-            </label>
+              <button type="button" id="midi-stems-clear" disabled>Clear separated tracks</button>
+            </div>
           </section>
 
           <div class="midi-divider"></div>
