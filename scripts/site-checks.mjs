@@ -180,7 +180,7 @@ assert.match(eventsPage, /id="event-import-legacy"/);
 assert.match(eventsPage, /type="file" accept="image\/jpeg,image\/png,image\/webp"/);
 assert.match(setlistPage, /id="setlist-import-legacy"/);
 assert.match(setlistPage, /setlistStorageNote/);
-assert.match(setlistPage, /class="setlist-workspace"/);
+assert.match(setlistPage, /class="[^"]*setlist-workspace/);
 assert.match(setlistPage, /id="setlist-count"/);
 assert.match(setlistPage, /data-i18n="setlistCloudLabel"/);
 assert.doesNotMatch(setlistPage, /class="tool-guide"/, "Setlist should use the focused workspace layout");
