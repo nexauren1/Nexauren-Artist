@@ -283,7 +283,7 @@
   async function getBasicPitchEngine() {
     if (!basicPitchModulePromise) {
       basicPitchModulePromise = import(BASIC_PITCH_MODULE_URL).then((module) => {
-        if (!module.BasicPitch || !module.outputToNotesPoly || !module.noteFramesToTime || !module.addPitchBendsToNoteEvents) {
+        if (!module.BasicPitch || !module.outputToNotesPoly || !module.noteFramesToTime) {
           throw new Error("basic_pitch_exports_missing");
         }
         return module;
@@ -523,15 +523,13 @@
       const { module, engine } = await getBasicPitchEngine();
       const frames = [];
       const onsets = [];
-      const contours = [];
 
       setStatus(message("analysing") + " · 0%", "busy");
       await engine.evaluateModel(
         prepared.samples,
-        (frameBatch, onsetBatch, contourBatch) => {
+        (frameBatch, onsetBatch) => {
           frames.push(...frameBatch);
           onsets.push(...onsetBatch);
-          contours.push(...contourBatch);
         },
         (percent) => {
           const complete = Math.max(0, Math.min(100, Math.round(percent * 100)));
@@ -553,8 +551,7 @@
         maximumFrequency,
         minimumFrequency
       );
-      const notesWithBends = module.addPitchBendsToNoteEvents(contours, noteFrames);
-      const timedNotes = module.noteFramesToTime(notesWithBends);
+      const timedNotes = module.noteFramesToTime(noteFrames);
       const notes = timedNotes.map((note) => {
         const pitch = Number(note.pitchMidi);
         const start = Math.max(0, Number(note.startTimeSeconds) || 0);
@@ -566,8 +563,7 @@
           end: start + duration,
           duration,
           frequency: tuning * Math.pow(2, (pitch - 69) / 12),
-          amplitude: Math.max(0, Math.min(1, Number(note.amplitude) || 0)),
-          pitchBends: note.pitchBends || []
+          amplitude: Math.max(0, Math.min(1, Number(note.amplitude) || 0))
         };
       }).filter((note) => Number.isInteger(note.pitch) && note.pitch >= 0 && note.pitch <= 127 && note.duration >= minimumDuration * 0.65)
         .sort((a, b) => a.start - b.start || a.pitch - b.pitch);
