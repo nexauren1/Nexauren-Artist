@@ -1,6 +1,6 @@
 window.NEXAUREN_TRANSLATIONS = (() => {
   const en = {
-    name:"English",dir:"ltr",
+    name:"English",dir:"ltr",skipToContent:"Skip to main content",
     navHome:"Home",navTools:"Tools",navCommunity:"Artist space",navEvents:"Events",cta:"Start creating",ribbon:"TEST ENVIRONMENT",
     heroEyebrow:"THE INDEPENDENT ARTIST WORKSPACE",heroA:"Make room",heroB:"for your sound.",heroDesc:"Creative tools and a growing space for independent artists. Shape your ideas, prepare your music and build an artist presence that feels like yours.",
     primary:"Explore the tools",secondary:"Discover the artist space",sectionEyebrow:"THE CREATIVE TOOLKIT",sectionTitle:"Everything starts with an idea.",sectionDesc:"A focused set of tools for the work around your music — built to feel clear, fast and inspiring.",
@@ -45,7 +45,7 @@ window.NEXAUREN_TRANSLATIONS = (() => {
   return {
     en,
     pt:merge({
-      name:"Português",navHome:"Início",navTools:"Ferramentas",navCommunity:"Espaço artístico",navEvents:"Eventos",cta:"Começar a criar",ribbon:"AMBIENTE DE TESTES",
+      name:"Português",skipToContent:"Saltar para o conteúdo principal",navHome:"Início",navTools:"Ferramentas",navCommunity:"Espaço artístico",navEvents:"Eventos",cta:"Começar a criar",ribbon:"AMBIENTE DE TESTES",
       heroEyebrow:"O ESPAÇO DE TRABALHO DO ARTISTA INDEPENDENTE",heroA:"Dá espaço",heroB:"ao teu som.",heroDesc:"Ferramentas criativas e um espaço em crescimento para artistas independentes. Desenvolve ideias, prepara a tua música e constrói uma presença artística com identidade.",
       primary:"Explorar ferramentas",secondary:"Conhecer o espaço artístico",sectionEyebrow:"O TEU KIT CRIATIVO",sectionTitle:"Tudo começa com uma ideia.",sectionDesc:"Ferramentas focadas no trabalho à volta da tua música — claras, rápidas e inspiradoras.",
       audioName:"Conversor de Áudio",audioCardDesc:"Converte formatos compatíveis para WAV no navegador. O ficheiro fica no teu dispositivo.",lyricsName:"Estúdio de Letras",lyricsCardDesc:"Escreve, organiza e exporta letras. Guarda rascunhos neste dispositivo.",midiName:"Áudio para MIDI",midiCardDesc:"Transcreve uma melodia limpa de notas individuais para MIDI editável no navegador.",coverName:"Criador de Capas",coverCardDesc:"Prepara capas para singles, EPs, álbuns e lançamentos.",qrName:"Gerador de QR Code",qrCardDesc:"Partilha música, perfis e eventos através de códigos QR.",
