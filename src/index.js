@@ -359,7 +359,7 @@ async function eventApi(request,env,url) {
       return json({ok:true,event:{id,slug,title:event.title,artistName:event.creatorName,startsAt:event.startsAt},shareUrl:url.origin+"/e/"+slug},201);
     } catch(error) {
       if(error instanceof SyntaxError) return json({error:"invalid_json"},400);
-      if(error instanceof Error&&/_invalid|_must_use_https|required_field|field_too_long|date|imagekit/.test(error.message)) return json({error:error.message},400);
+      if(error instanceof Error&&/_invalid|_must_use_https|required_field|field_too_long|date/.test(error.message)) return json({error:error.message},400);
       console.error("Event creation failed:",error);
       return json({error:"event_creation_failed"},503);
     }
