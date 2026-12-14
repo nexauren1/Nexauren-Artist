@@ -11,7 +11,7 @@ const toIcs=value=>new Date(value).toISOString().replace(/[-:]/g,"").replace(/\.
 function validate(data){
  if(!data.title)throw new Error("Enter an event name.");
  if(!data.start||Number.isNaN(new Date(data.start).getTime()))throw new Error("Choose a valid start date and time.");
- if(data.end&&(!Number.isNaN(new Date(data.end).getTime())||new Date(data.end)<=new Date(data.start)))throw new Error("The end must be after the start.");
+ if(data.end&&(Number.isNaN(new Date(data.end).getTime())||new Date(data.end)<=new Date(data.start)))throw new Error("The end must be after the start.");
  if(data.url){let url;try{url=new URL(data.url);}catch{throw new Error("Enter a valid event link.");}if(url.protocol!=="https:"&&url.protocol!=="http:")throw new Error("Use a valid web link.");}
 }
 function endDate(data){return data.end?new Date(data.end):new Date(new Date(data.start).getTime()+3600000);}
