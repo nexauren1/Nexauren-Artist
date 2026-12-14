@@ -1,56 +1,37 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101019">
-<meta name="description" content="Create a music event and share a direct link with your audience. Nexauren Artist does not publish a public event feed.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101019">
+<meta name="description" content="Plan a music event and create a calendar invitation in seconds. Add the date, venue, details and ticket link, then export an ICS file or copy the event summary.">
 <meta name="robots" content="noindex,follow"><link rel="canonical" href="https://artist.nexaurenstory.com/events/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Nexauren Artist"><meta property="og:title" content="Create and Share Music Events | Nexauren Artist"><meta property="og:description" content="Create an event and share its direct link. No public event directory."><meta property="og:image" content="https://artist-test.nexaurenstory.com/social-preview.svg"><meta property="og:url" content="https://artist.nexaurenstory.com/events/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://artist-test.nexaurenstory.com/social-preview.svg">
-<title>Create and Share Music Events | Nexauren Artist</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css?v=20261214-9">
-<script src="/translations.js?v=20261214-4" defer></script><script src="/creator-translations.js?v=20261214-4" defer></script><script src="/app.js?v=20261214-3" defer></script><script src="/creator-tools.js?v=20261214-7" defer></script><script type="module" src="/auth.js?v=20261214-1"></script>
-</head><body class="page-events" data-page="events">
-<a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
-<div class="site-grain" aria-hidden="true"></div>
-<header class="site-header"><a class="brand" href="/" aria-label="Nexauren Artist home"><span class="brand-symbol"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 34V14h5l20 17V14h5v20h-5L14 17v17z" fill="currentColor"/></svg></span><span class="brand-name"><b>NEXAUREN</b><small>ARTIST</small></span></a>
-<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation"><span></span><span></span></button>
-<nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="/" data-i18n="navHome"></a><a href="/#creative-tools" data-i18n="navTools"></a><a href="/community/" data-i18n="navCommunity"></a><a href="/events/" class="is-active" data-i18n="navEvents"></a></nav>
-<div class="header-actions"><label class="language-control"><span class="language-globe">◎</span><select id="language-switcher" aria-label="Choose language"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="ar">العربية</option><option value="fr">Français</option><option value="bn">বাংলা</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option></select></label><a class="header-cta" href="/tools/audio-converter/"><span data-i18n="cta"></span><b>↗</b></a></div></header>
-<div class="test-ribbon"><i></i><span data-i18n="ribbon"></span><i></i></div>
-<main id="main-content" class="detail-main shell">
-<div class="breadcrumbs"><a href="/" data-i18n="homeCrumb"></a><span>/</span><b data-i18n="eventsPageTitle"></b></div>
-<section class="detail-hero"><div class="detail-copy reveal"><span class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="eventCreatorEyebrow"></span></span><span class="detail-number">CREATE / SHARE / CONNECT</span><h1 data-i18n="eventsPageTitle"></h1><p data-i18n="eventsPageDesc"></p><div class="detail-actions"><span class="development-tag"><i></i> EVENT SERVICE CONNECTED</span><a class="button button-ghost" href="/"><span data-i18n="back"></span></a></div></div>
-<div class="detail-visual tone-events"><div class="detail-glyph"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="11" width="32" height="29" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 7v8M32 7v8M8 20h32M16 27h6M27 27h5M16 33h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><span class="visual-orbit-text">YOUR EVENT / YOUR LINK</span><div class="visual-disc"><span>SHARE</span></div></div></section>
-<section class="tool-guide" aria-labelledby="guide-events">
-  <div class="tool-guide-heading">
-    <span class="eyebrow"><span class="eyebrow-line"></span>QUICK START</span>
-    <h2 id="guide-events" data-i18n="guideEventsTitle">Publica e partilha um evento</h2>
-  </div>
-  <ol class="tool-guide-steps">
-    <li><span>01</span><p data-i18n="guideEvents1"></p></li>
-    <li><span>02</span><p data-i18n="guideEvents2"></p></li>
-    <li><span>03</span><p data-i18n="guideEvents3"></p></li>
-  </ol>
-</section>
-    <section class="workspace-card reveal"><div class="workspace-card-head"><div><span class="eyebrow"><span class="eyebrow-line"></span>01 / EVENT CREATOR</span><h2 data-i18n="eventFormHeading"></h2><p data-i18n="eventFormNote"></p></div><span class="workspace-state"><i></i> ACCOUNT-OWNED</span></div>
-<form id="event-form" class="creator-form">
-<div class="form-grid">
-<div class="form-field"><label for="event-creator" data-i18n="eventCreatorName"></label><input id="event-creator" name="creatorName" maxlength="80" required placeholder="Your artist or organiser name" data-i18n-placeholder="eventCreatorPlaceholder"></div>
-<div class="form-field"><label for="event-title" data-i18n="eventTitleLabel"></label><input id="event-title" name="title" maxlength="100" required placeholder="Example: Live session" data-i18n-placeholder="eventTitlePlaceholder"></div>
-<div class="form-field full"><label for="event-description" data-i18n="eventDescriptionLabel"></label><textarea id="event-description" name="description" maxlength="1800" placeholder="Tell people what the event is about…" data-i18n-placeholder="eventDescriptionPlaceholder"></textarea></div>
-<div class="form-field"><label for="event-starts" data-i18n="eventStartsLabel"></label><input id="event-starts" name="startsAt" type="datetime-local" required></div>
-<div class="form-field"><label for="event-ends" data-i18n="eventEndsLabel"></label><input id="event-ends" name="endsAt" type="datetime-local"></div>
-<div class="form-field"><label for="event-venue" data-i18n="eventVenueLabel"></label><input id="event-venue" name="venue" maxlength="120"></div>
-<div class="form-field"><label for="event-city" data-i18n="eventCityLabel"></label><input id="event-city" name="city" maxlength="80"></div>
-<div class="form-field"><label for="event-country" data-i18n="eventCountryLabel"></label><input id="event-country" name="country" maxlength="80"></div>
-
-<div class="form-field full"><label for="event-ticket" data-i18n="eventTicketLabel"></label><input id="event-ticket" name="ticketUrl" type="url" placeholder="https://"></div>
-</div>
-<div class="creator-note" data-i18n="eventOwnerLost"></div>
-<div class="cover-toolbar"><button class="button button-primary" id="event-submit" type="submit" data-i18n="eventCreateButton"></button><button class="button button-ghost" id="event-reset" type="button" data-i18n="newDraft"></button></div>
-<p class="tool-feedback" id="event-feedback" role="status"></p>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Nexauren Artist"><meta property="og:title" content="Free Music Event Planner & Calendar Invite Generator | Nexauren Artist"><meta property="og:description" content="Create a clean event summary and download a calendar invitation without uploading anything."><meta property="og:url" content="https://artist.nexaurenstory.com/events/"><meta property="og:image" content="https://artist.nexaurenstory.com/social-preview.svg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Free Music Event Planner | Nexauren Artist"><meta name="twitter:description" content="Plan an event and export an ICS calendar invite. No account or image upload required."><meta name="twitter:image" content="https://artist.nexaurenstory.com/social-preview.svg">
+<title>Free Music Event Planner & Calendar Invite Generator | Nexauren Artist</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css?v=20261214-11"><link rel="stylesheet" href="/producer-toolkit.css?v=20261214-1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Music Event Planner","description":"Create a calendar invitation and shareable event summary for a music event.","url":"https://artist.nexaurenstory.com/events/","isPartOf":{"@type":"WebSite","name":"Nexauren Artist","url":"https://artist.nexaurenstory.com"}}</script>
+<script src="/translations.js?v=20261214-4" defer></script><script src="/creator-translations.js?v=20261214-4" defer></script><script src="/app.js?v=20261214-4" defer></script><script src="/event-planner.js?v=20261214-1" defer></script>
+</head><body class="page-event-planner" data-page="events">
+<a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a><div class="site-grain" aria-hidden="true"></div>
+<header class="site-header"><a class="brand" href="/" aria-label="Nexauren Artist home"><span class="brand-symbol">N</span><span class="brand-name"><b>NEXAUREN</b><small>ARTIST</small></span></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation"><span></span><span></span></button><nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="/" data-i18n="navHome">Home</a><a href="/#creative-tools" data-i18n="navTools">Tools</a><a href="/events/" class="is-active" data-i18n="navEvents">Events</a></nav><div class="header-actions"><label class="language-control"><span class="language-globe">◎</span><select id="language-switcher" aria-label="Choose language"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="ar">العربية</option><option value="fr">Français</option><option value="bn">বাংলা</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option></select></label></div></header>
+<div class="test-ribbon"><i></i><span>TEST ENVIRONMENT</span><i></i></div>
+<main id="main-content" class="producer-shell">
+<div class="producer-breadcrumb"><a href="/">Home</a><span>/</span><a href="/#creative-tools">Tools</a><span>/</span><b>Event Planner</b></div>
+<section class="producer-hero"><div><span class="producer-eyebrow"><i></i>EVENT PLANNER</span><h1>Plan the moment.<br><em>Share the details.</em></h1><p>Prepare your next show, listening party or studio event. Add the essential information and create a calendar invitation or a clean event summary in seconds.</p><div class="producer-hero-actions"><a class="producer-primary" href="#event-workspace">Plan an event <span>↓</span></a><span class="producer-local-note"><i></i>No account or image upload</span></div></div><div class="producer-hero-visual" aria-hidden="true"><div class="producer-orbit orbit-a"></div><div class="producer-orbit orbit-b"></div><div class="producer-hero-disc"><span>♫</span><i></i></div><div class="producer-wave"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><small>DATE / PLACE / DETAILS</small></div></section>
+<section class="producer-section" id="event-workspace"><div class="producer-section-heading"><div><span class="producer-overline">BUILD YOUR EVENT</span><h2>Event details</h2></div><p>Everything is processed in this browser. Download the calendar file or copy the summary when you're ready.</p></div>
+<div class="event-planner-grid">
+<form class="producer-card event-planner-form" id="event-form">
+<div class="producer-card-head"><span class="producer-icon">✦</span><span class="producer-card-number">01 / INFORMATION</span></div>
+<label class="producer-field"><span>Event name *</span><input id="event-title" name="title" type="text" maxlength="100" placeholder="Live at the Studio" required></label>
+<div class="producer-two-fields"><label class="producer-field"><span>Start date & time *</span><input id="event-start" name="start" type="datetime-local" required></label><label class="producer-field"><span>End date & time</span><input id="event-end" name="end" type="datetime-local"></label></div>
+<label class="producer-field"><span>Venue</span><input id="event-venue" name="venue" type="text" maxlength="120" placeholder="Venue or studio name"></label>
+<div class="producer-two-fields"><label class="producer-field"><span>City</span><input id="event-city" name="city" type="text" maxlength="80" placeholder="City"></label><label class="producer-field"><span>Country</span><input id="event-country" name="country" type="text" maxlength="80" placeholder="Country"></label></div>
+<label class="producer-field"><span>Description</span><textarea id="event-description" name="description" rows="4" maxlength="1200" placeholder="What should guests know?"></textarea></label>
+<label class="producer-field"><span>Tickets or event link</span><input id="event-link" name="url" type="url" maxlength="500" placeholder="https://"></label>
+<div class="event-planner-actions"><button class="producer-primary" id="event-generate" type="submit">Create calendar file <span>↗</span></button><button class="producer-secondary-button" id="event-reset" type="reset">Clear form</button></div>
+<p class="event-planner-feedback" id="event-feedback" role="status" aria-live="polite"></p>
 </form>
-<div class="creator-result" id="event-result" hidden><h3 data-i18n="eventCreated"></h3><p data-i18n="eventCreatedDesc"></p><label class="form-field"><span data-i18n="eventShareLink"></span><span class="share-link-row"><input id="event-share-url" readonly><button class="button button-primary" id="event-copy-share" type="button" data-i18n="copyLink"></button></span></label></div>
-<div class="managed-events"><div class="workspace-card-head"><div><span class="eyebrow"><span class="eyebrow-line"></span>02 / YOUR EVENTS</span><h2 data-i18n="myEvents"></h2></div></div><div id="managed-events-list"><p class="tool-feedback" data-i18n="noMyEvents"></p></div></div>
-</section>
+<aside class="producer-card event-preview-card"><div class="producer-card-head"><span class="producer-icon">▣</span><span class="producer-card-number">02 / PREVIEW</span></div><span class="producer-overline">EVENT SUMMARY</span><h3 id="preview-title">Your event title</h3><div class="event-preview-detail"><span>DATE & TIME</span><strong id="preview-date">Choose a start date</strong></div><div class="event-preview-detail"><span>LOCATION</span><strong id="preview-location">Venue · City · Country</strong></div><p id="preview-description">Your event description will appear here.</p><a id="preview-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open ticket link ↗</a><div class="event-preview-actions"><button class="producer-secondary-button" id="event-copy" type="button">Copy event summary</button><button class="producer-secondary-button" id="event-download" type="button">Download .ics</button></div><p class="producer-harmony-caption">The calendar invitation can be imported into common calendar apps. No event data or images are uploaded by this tool.</p></aside>
+</div></section>
+<section class="producer-bottom-note"><span class="producer-bottom-mark">N</span><div><strong>Simple planning for real-world events.</strong><p>Use your generated calendar file to invite people through the calendar or messaging service you already use.</p></div><a href="/#creative-tools">Explore music tools ↗</a></section>
 </main>
-<footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-symbol">N</span><span class="brand-name"><b>NEXAUREN</b><small>ARTIST</small></span></a><p data-i18n="footer"></p><span class="footer-note">NEXAUREN ARTIST · TEST</span></footer>
+<footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-symbol">N</span><span class="brand-name"><b>NEXAUREN</b><small>ARTIST</small></span></a><p>Practical tools for music creators.</p><span class="footer-note">NEXAUREN ARTIST <i>·</i> 2026</span></footer>
 </body></html>
