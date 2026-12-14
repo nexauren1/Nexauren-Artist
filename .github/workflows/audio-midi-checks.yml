@@ -72,6 +72,28 @@ jobs:
             assert.ok(html.includes('id="' + id + '"'), 'Missing HTML control: ' + id);
           }
           assert.match(html, /spotify-basic-pitch-apache-2\.0\.txt/);
+          const encodeVariableLengthSource = js.match(/function encodeVariableLength\\(value\\) \\{[\\s\\S]*?\\n  \\}(?=\\n\\n  function makeMidi)/)?.[0];
+          const makeMidiSource = js.match(/function makeMidi\\(notes, bpm, quantize\\) \\{[\\s\\S]*?\\n  \\}(?=\\n\\n  function downloadBlob)/)?.[0];
+          assert.ok(encodeVariableLengthSource, 'Missing MIDI variable-length encoder');
+          assert.ok(makeMidiSource, 'Missing MIDI writer');
+          (async () => {
+            const makeMidi = new Function(encodeVariableLengthSource + '\\n' + makeMidiSource + '\\nreturn makeMidi;')();
+            const midiBlob = makeMidi([
+              { trackName: 'Vocals', pitch: 60, start: 0, end: 0.5, amplitude: 0.9 },
+              { trackName: 'Bass', pitch: 36, start: 0.25, end: 0.75, amplitude: 0.8 }
+            ], 120, 0);
+            const bytes = new Uint8Array(await midiBlob.arrayBuffer());
+            const text = Buffer.from(bytes).toString('latin1');
+            assert.equal(text.slice(0, 4), 'MThd', 'MIDI header missing');
+            assert.equal(bytes[9], 1, 'MIDI must use format 1 for multiple tracks');
+            assert.equal(bytes[11], 3, 'MIDI must contain conductor + two instrument tracks');
+            assert.ok(text.includes('Vocals'), 'Vocals track name missing');
+            assert.ok(text.includes('Bass'), 'Bass track name missing');
+            console.log('Multi-track MIDI export test passed.');
+          })().catch((error) => {
+            console.error(error);
+            process.exitCode = 1;
+          });
           console.log('Audio-to-MIDI integration checks passed.');
           NODE
 
