@@ -46,7 +46,13 @@ jobs:
           assert.match(js, /Avoid destructive phase cancellation in stereo files/);
           assert.match(js, /Number\.isFinite\(note\.start\)/);
           assert.match(js, /maximumNoteDuration/);
-          assert.match(html, /audio-midi\.js\?v=20261214-2/);
+          assert.match(js, /function transcribeBasicPitchBuffer/);
+          assert.match(js, /selectedStemFiles/);
+          assert.match(js, /trackName/);
+          assert.match(js, /0x00, 0x01, \(trackCount >> 8\)/);
+          assert.match(html, /audio-midi\.js\?v=20261214-3/);
+          assert.match(html, /id="midi-stems-files"/);
+          assert.match(html, /bandlab\.com\/splitter/);
           assert.match(js, /function detectPitch/);
           assert.match(js, /function segmentPitches/);
           assert.match(js, /function runYinFallback/);
