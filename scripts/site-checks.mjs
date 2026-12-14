@@ -81,7 +81,7 @@ assert.match(midiHtml, /stemconsole\.ai\/stem-splitter/, "StemConsole browser op
 assert.match(midiHtml, /midi-stem-privacy/, "External upload privacy warning missing");
 assert.match(midiHtml, /<details class="midi-advanced"/, "Advanced MIDI controls should be optional");
 assert.match(midiHtml, /audio-midi\.js\?v=20261214-9/, "MIDI code cache key missing");
-assert.match(midiHtml, /styles\.css\?v=20261214-10/, "MIDI styles cache key missing");
+assert.match(midiHtml, /styles\.css\?v=20261214-9/, "MIDI styles cache key missing");
 assert.doesNotMatch(midiHtml + midiJs, /bandlab\.com/i, "Unavailable BandLab browser option should not appear");
 assert.match(midiJs, /selectedStemFiles/, "Separated-track input logic missing");
 assert.match(midiJs, /const chunkSeconds = 60/, "Chunked model inference missing");
