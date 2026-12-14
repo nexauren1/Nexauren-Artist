@@ -255,7 +255,7 @@
 
     const difference = new Float32Array(maxTau + 1);
     const normalized = new Float32Array(maxTau + 1);
-    for (let tau = minTau; tau <= maxTau; tau++) {
+    for (let tau = 1; tau <= maxTau; tau++) {
       let delta = 0;
       const limit = halfLength - tau;
       for (let i = 0; i < limit; i++) {
@@ -268,16 +268,17 @@
     let running = 0;
     let bestTau = 0;
     let bestValue = Infinity;
-    for (let tau = minTau; tau <= maxTau; tau++) {
+    for (let tau = 1; tau <= maxTau; tau++) {
       running += difference[tau];
-      const value = running > 0 ? difference[tau] * (tau - minTau + 1) / running : 1;
+      if (tau < minTau) continue;
+      const value = running > 0 ? difference[tau] * tau / running : 1;
       normalized[tau] = value;
       if (value < bestValue) { bestValue = value; bestTau = tau; }
     }
 
     let selectedTau = 0;
-    for (let tau = minTau + 1; tau < maxTau; tau++) {
-      if (normalized[tau] < threshold) {
+    for (let tau = minTau; tau < maxTau; tau++) {
+      if (normalized[tau] < threshold && normalized[tau] <= normalized[tau + 1]) {
         selectedTau = tau;
         while (selectedTau + 1 <= maxTau && normalized[selectedTau + 1] < normalized[selectedTau]) selectedTau++;
         break;
@@ -465,7 +466,8 @@
       ctx.shadowBlur = 8;
       ctx.beginPath();
       const radius = Math.min(5, height / 2, width / 2);
-      ctx.roundRect(x, y, width, height, radius);
+      if (typeof ctx.roundRect === "function") ctx.roundRect(x, y, width, height, radius);
+      else ctx.rect(x, y, width, height);
       ctx.fill();
       ctx.shadowBlur = 0;
     });
@@ -609,6 +611,13 @@
     detectedNotes.forEach((note) => rows.push([note.name, note.pitch, note.start.toFixed(3), note.duration.toFixed(3), note.frequency.toFixed(2)]));
     const csv = rows.map((row) => row.map((value) => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\r\n");
     downloadBlob(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), outputBaseName + "-notes.csv");
+  });
+
+  $("midi-sensitivity").addEventListener("input", () => {
+    $("midi-sensitivity-value").textContent = Number($("midi-sensitivity").value).toFixed(2);
+  });
+  $("midi-gate").addEventListener("input", () => {
+    $("midi-gate-value").textContent = Number($("midi-gate").value).toFixed(3);
   });
 
   window.addEventListener("resize", () => {
