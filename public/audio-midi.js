@@ -408,8 +408,8 @@
           for (let index = 0; index < onsetBatch.length; index++) onsets.push(onsetBatch[index]);
         },
         (percent) => {
-          const progress = Math.max(0, Math.min(100, (chunkIndex + percent) / chunks.length));
-          onProgress(Math.round(progress * 100));
+          const progress = ((chunkIndex + percent / 100) / chunks.length) * 100;
+          onProgress(Math.round(Math.max(0, Math.min(100, progress))));
         }
       );
 
@@ -771,7 +771,9 @@
       ctx.lineTo(x, cssHeight - bottom);
       ctx.stroke();
     }
-    notes.forEach((note) => {
+    const visualStride = Math.max(1, Math.ceil(notes.length / 20000));
+    notes.forEach((note, noteIndex) => {
+      if (noteIndex % visualStride !== 0) return;
       const x = left + (note.start / totalDuration) * plotWidth;
       const width = Math.max(3, (note.duration / totalDuration) * plotWidth);
       const y = top + (maxPitch - note.pitch) * rowHeight + 1;
