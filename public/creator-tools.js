@@ -595,6 +595,8 @@ if(setlistRows){
   }
   function timeLabel(totalSeconds){const n=Math.max(0,Math.round(totalSeconds));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");}
   function updateTotal(){
+    const count=byId("setlist-count");
+    if(count)count.textContent=songs.length+" "+(pt?"MÚSICAS": "TRACKS");
     const values=songs.map((song)=>durationSeconds(song.duration));
     const invalid=values.some((value)=>!Number.isFinite(value));
     total.textContent=invalid?"—":timeLabel(values.reduce((sum,value)=>sum+value,0));
@@ -603,21 +605,37 @@ if(setlistRows){
   function render(){
     setlistRows.replaceChildren();
     if(!signedIn){
-      const empty=document.createElement("p");empty.className="tool-feedback";empty.textContent=pt?"Entra na tua conta para abrir e guardar o teu alinhamento.":"Sign in to open and save your setlist.";setlistRows.append(empty);
-      updateTotal();return;
+      const empty=document.createElement("div");empty.className="setlist-empty";
+      const icon=document.createElement("span");icon.className="setlist-empty-icon";icon.textContent="♫";
+      const title=document.createElement("strong");title.textContent=pt?"Entra na tua conta para começar":"Sign in to start your setlist";
+      const note=document.createElement("p");note.textContent=pt?"O teu alinhamento fica guardado na tua conta e sincronizado entre dispositivos.":"Your running order is saved to your account and synced across devices.";
+      empty.append(icon,title,note);setlistRows.append(empty);updateTotal();return;
     }
-    if(!songs.length){const empty=document.createElement("p");empty.className="tool-feedback";empty.textContent=t.setlistEmpty||"Add the first song.";setlistRows.append(empty);}
+    if(!songs.length){
+      const empty=document.createElement("div");empty.className="setlist-empty";
+      const icon=document.createElement("span");icon.className="setlist-empty-icon";icon.textContent="＋";
+      const title=document.createElement("strong");title.textContent=t.setlistEmpty||"Your set starts here";
+      const note=document.createElement("p");note.textContent=pt?"Adiciona a primeira música para construir a ordem do espetáculo.":"Add your first song to build the running order.";
+      empty.append(icon,title,note);setlistRows.append(empty);
+    }
     songs.forEach((song,index)=>{
       const row=document.createElement("div");row.className="setlist-row";
-      const title=document.createElement("input");title.value=song.title||"";title.placeholder=t.setlistSong||"Song title";title.setAttribute("aria-label",t.setlistSong||"Song title");
-      const duration=document.createElement("input");duration.type="text";duration.inputMode="numeric";duration.pattern="[0-9]{1,3}:[0-5][0-9]";duration.value=song.duration||"0:00";duration.placeholder="3:45";duration.setAttribute("aria-label",t.setlistDuration||"Duration");
+      const number=document.createElement("span");number.className="setlist-row-number";number.textContent=String(index+1).padStart(2,"0");
+      const titleWrap=document.createElement("label");titleWrap.className="setlist-track-title";
+      const titleLabel=document.createElement("span");titleLabel.textContent=t.setlistSong||"Song title";
+      const title=document.createElement("input");title.type="text";title.maxLength=100;title.value=song.title||"";title.placeholder=pt?"Nome da música":"Song title";title.setAttribute("aria-label",(t.setlistSong||"Song title")+" "+(index+1));
       title.addEventListener("input",()=>{song.title=title.value;queueSave(false);});
+      titleWrap.append(titleLabel,title);
+      const durationWrap=document.createElement("label");durationWrap.className="setlist-track-duration";
+      const durationLabel=document.createElement("span");durationLabel.textContent=t.setlistDuration||"Duration";
+      const duration=document.createElement("input");duration.type="text";duration.inputMode="numeric";duration.maxLength=6;duration.pattern="[0-9]{1,3}:[0-5][0-9]";duration.value=song.duration||"0:00";duration.placeholder="3:45";duration.setAttribute("aria-label",(t.setlistDuration||"Duration")+" "+(index+1));
       duration.addEventListener("input",()=>{song.duration=duration.value;const valid=/^\d{1,3}:[0-5]\d$/.test(duration.value);duration.setAttribute("aria-invalid",String(!valid));updateTotal();if(valid)queueSave(false);});
+      durationWrap.append(durationLabel,duration);
       const actions=document.createElement("div");actions.className="setlist-row-actions";
-      const up=document.createElement("button");up.type="button";up.textContent="↑";up.setAttribute("aria-label",t.setlistMoveUp||"Move song up");up.disabled=index===0;up.addEventListener("click",()=>{[songs[index-1],songs[index]]=[songs[index],songs[index-1]];render();queueSave(false);});
-      const down=document.createElement("button");down.type="button";down.textContent="↓";down.setAttribute("aria-label",t.setlistMoveDown||"Move song down");down.disabled=index===songs.length-1;down.addEventListener("click",()=>{[songs[index+1],songs[index]]=[songs[index],songs[index+1]];render();queueSave(false);});
-      const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label",t.setlistRemove||"Remove");remove.addEventListener("click",()=>{songs.splice(index,1);render();queueSave(false);});
-      actions.append(up,down,remove);row.append(title,duration,actions);setlistRows.append(row);
+      const up=document.createElement("button");up.type="button";up.textContent="↑";up.setAttribute("aria-label",(pt?"Mover ":"Move ")+(song.title||"track")+" "+(pt?"para cima":"up"));up.title=pt?"Mover para cima":"Move up";up.disabled=index===0;up.addEventListener("click",()=>{[songs[index-1],songs[index]]=[songs[index],songs[index-1]];render();queueSave(false);});
+      const down=document.createElement("button");down.type="button";down.textContent="↓";down.setAttribute("aria-label",(pt?"Mover ":"Move ")+(song.title||"track")+" "+(pt?"para baixo":"down"));down.title=pt?"Mover para baixo":"Move down";down.disabled=index===songs.length-1;down.addEventListener("click",()=>{[songs[index+1],songs[index]]=[songs[index],songs[index+1]];render();queueSave(false);});
+      const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.className="setlist-remove";remove.setAttribute("aria-label",(pt?"Remover ":"Remove ")+(song.title||"track"));remove.title=pt?"Remover música":"Remove song";remove.addEventListener("click",()=>{songs.splice(index,1);render();queueSave(false);});
+      actions.append(up,down,remove);row.append(number,titleWrap,durationWrap,actions);setlistRows.append(row);
     });
     updateTotal();
   }
