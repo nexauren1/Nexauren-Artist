@@ -82,6 +82,8 @@ if(eventForm){
   t.noMyEvents=pt?"Ainda não tens eventos nesta conta.":"There are no events in this account yet.";
   t.eventCreatedDesc=pt?"O evento fica ligado à tua conta e pode ser gerido noutros dispositivos.":"This event is linked to your account and can be managed on other devices.";
   t.eventSignIn=pt?"Entra na tua conta para criar e gerir eventos.":"Sign in to create and manage events.";
+  t.eventImportConfirm=pt?"Importar {count} eventos antigos para a tua conta?":"Import {count} older events into your account?";
+  t.eventImported=pt?"{count} eventos antigos associados à tua conta.":"Linked {count} older events to your account.";
   function formPayload(){
     const form=new FormData(eventForm);
     const start=new Date(String(form.get("startsAt")||""));
@@ -156,6 +158,10 @@ if(eventForm){
     eventForm.scrollIntoView({behavior:"smooth",block:"start"});
     setStatus(feedback,(t.editEvent||"Editing")+": "+item.title);
   }
+  const eventNote=eventForm.querySelector(".creator-note");
+  if(eventNote)eventNote.textContent=t.eventOwnerLost;
+  const eventFormNote=eventForm.closest(".workspace-card")?.querySelector(".workspace-card-head p");
+  if(eventFormNote)eventFormNote.textContent=t.eventFormNote;
   async function loadOwned(){
     if(!signedIn){events=[];renderOwned();return;}
     try{
@@ -180,20 +186,20 @@ if(eventForm){
     if(!old.length){if(importButton)importButton.hidden=true;return;}
     if(!window.confirm((t.eventImportConfirm||"Move {count} older events into your account?").replace("{count}",String(old.length))))return;
     importButton.disabled=true;
-    const remaining=[];let imported=0;
+    let imported=0,failed=false;
     for(const item of old){
       try{
         await accountRequest("/api/events/claim",{method:"POST",body:{slug:item.slug,ownerToken:item.ownerToken}});
         imported++;
       }catch(error){
         if(error.message==="legacy_event_claim_not_found")continue;
-        remaining.push(item);
+        failed=true;
       }
     }
-    try{if(remaining.length)localStorage.setItem(LEGACY_STORE,JSON.stringify(remaining));else clearLegacy(LEGACY_STORE);}catch{}
+    if(!failed)clearLegacy(LEGACY_STORE);
     await loadOwned();
     setStatus(feedback,(t.eventImported||"Imported {count} events into your account.").replace("{count}",String(imported)));
-    importButton.hidden=remaining.length===0;importButton.disabled=false;
+    importButton.hidden=!failed;importButton.disabled=false;
   }
   coverFile?.addEventListener("change",()=>{
     const file=coverFile.files?.[0];
