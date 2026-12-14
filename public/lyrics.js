@@ -6,6 +6,17 @@ import "./auth.js";
   const base=window.NEXAUREN_TRANSLATIONS||{};
   const extra=window.NEXAUREN_CREATOR_TRANSLATIONS||{};
   const t={...(base.en||{}),...(base[lang]||{}),...(extra.en||{}),...(extra[lang]||{})};
+  t.lyricsPrivacy=lang==="pt"?"As letras são guardadas de forma privada na tua conta Nexauren, no D1. Não ficam guardadas neste dispositivo.":"Lyrics are stored privately in your Nexauren account in D1, not on this device.";
+  t.lyricsSignIn=lang==="pt"?"Entra na tua conta para guardar e sincronizar as letras.":"Sign in to save and sync your lyrics.";
+  t.firebaseSetup=lang==="pt"?"A autenticação ainda não foi configurada. As credenciais Firebase serão adicionadas antes da publicação.":"Account sign-in is not configured yet. Firebase settings must be added before launch.";
+  t.lyricsSaveError=lang==="pt"?"Não foi possível sincronizar as letras com o D1. Tenta novamente.":"Could not sync lyrics with D1. Please try again.";
+  t.lyricsDeleteConfirm=lang==="pt"?"Eliminar este rascunho da tua conta?":"Delete this draft from your account?";
+  t.lyricsDeleted=lang==="pt"?"Rascunho eliminado da tua conta.":"Draft deleted from your account.";
+  t.lyricsImportConfirm=lang==="pt"?"Importar {count} rascunhos antigos deste dispositivo para a tua conta?":"Import {count} old drafts from this device into your account?";
+  t.lyricsImported=lang==="pt"?"{count} rascunhos importados para a tua conta.":"Imported {count} drafts into your account.";
+  t.lyricsImportError=lang==="pt"?"Alguns rascunhos não puderam ser importados. Continuam neste dispositivo.":"Some drafts could not be imported. They remain on this device.";
+  t.lyricsImportAvailable=lang==="pt"?"Existem rascunhos antigos neste dispositivo que podes importar.":"Older drafts are available to import from this device.";
+  t.clipboardUnavailable=lang==="pt"?"A área de transferência não está disponível neste navegador.":"Clipboard unavailable in this browser.";
 
   const titleInput=document.getElementById("lyrics-title");
   const contentInput=document.getElementById("lyrics-content");
@@ -18,6 +29,8 @@ import "./auth.js";
   const importButton=document.getElementById("lyrics-import-legacy");
   if(!titleInput||!contentInput||!languageInput||!picker||!saveButton)return;
 
+  const privacyNote=document.querySelector('[data-i18n="lyricsPrivacy"]');
+  if(privacyNote)privacyNote.textContent=t.lyricsPrivacy;
   const LEGACY_STORE="nexauren-artist-lyrics-v1";
   let drafts=[];
   let currentId=null;
