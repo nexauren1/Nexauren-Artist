@@ -39,6 +39,9 @@ for (const [file, route] of pages) {
   assert.match(html, /<meta name="description" content="[^"]+"/i, `${file}: meta description missing`);
   assert.match(html, /<meta name="robots" content="noindex,follow"/i, `${file}: test build must remain noindex`);
   assert.match(html, /<link rel="canonical" href="https:\/\/artist\.nexaurenstory\.com\//i, `${file}: production canonical missing`);
+  assert.match(html, /href="\/styles\.css\?v=20261214-7"/, `${file}: updated stylesheet cache key missing`);
+  assert.match(html, /href="\/#creative-tools"[^>]*data-i18n="navTools"/, `${file}: Tools navigation should return to the tool collection`);
+  assert.doesNotMatch(html, /href="\/tools\/audio-converter\/"[^>]*data-i18n="navTools"/, `${file}: Tools navigation must not point to one specific tool`);
 
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
   const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -73,6 +76,8 @@ assert.match(midiHtml, /studio\.moises\.ai/, "Moises browser option missing");
 assert.match(midiHtml, /stemconsole\.ai\/stem-splitter/, "StemConsole browser option missing");
 assert.match(midiHtml, /midi-stem-privacy/, "External upload privacy warning missing");
 assert.match(midiHtml, /<details class="midi-advanced"/, "Advanced MIDI controls should be optional");
+assert.match(midiHtml, /audio-midi\.js\?v=20261214-9/, "MIDI code cache key missing");
+assert.match(midiHtml, /styles\.css\?v=20261214-7/, "MIDI styles cache key missing");
 assert.doesNotMatch(midiHtml + midiJs, /bandlab\.com/i, "Unavailable BandLab browser option should not appear");
 assert.match(midiJs, /selectedStemFiles/, "Separated-track input logic missing");
 assert.match(midiJs, /const chunkSeconds = 60/, "Chunked model inference missing");
@@ -108,10 +113,43 @@ for (const file of ["public/manifest.webmanifest", "package.json"]) {
   JSON.parse(read(file));
 }
 
+const coverHtml = pageContents.get("/tools/cover-maker/");
+assert.equal((coverHtml.match(/class="palette-choice"/g) || []).length, 5, "All five cover palettes should be available");
+assert.equal((coverHtml.match(/data-i18n-aria-label="palette/g) || []).length, 5, "All cover palettes need translated accessible names");
+const eventHtml = pageContents.get("/events/");
+assert.match(eventHtml, /data-i18n-placeholder="eventCreatorPlaceholder"/);
+assert.match(eventHtml, /data-i18n-placeholder="eventTitlePlaceholder"/);
+assert.match(eventHtml, /data-i18n-placeholder="eventDescriptionPlaceholder"/);
+const eventPageSource = read("src/index.js");
+assert.match(eventPageSource, /event-cover-image/);
+assert.doesNotMatch(eventPageSource, /background-image:.*event\.cover_url/, "Untrusted cover URLs must not be inserted into inline CSS");
+
 const setlistCode = read("public/creator-tools.js");
 assert.match(setlistCode, /text\.match\(\/\^\(\\d\{1,3\}\):\(\[0-5\]\\d\)\$\//, "Setlist must validate mm:ss durations");
+assert.match(setlistCode, /duration\.type="text"/, "Setlist duration should use a controlled text field");
+assert.match(setlistCode, /setlist-export.*durationInvalid/s, "Setlist export should reject invalid durations");
 assert.match(setlistCode, /aria-invalid/, "Setlist duration errors must be exposed to assistive technology");
 assert.match(setlistCode, /Move song up/);
 assert.match(setlistCode, /Move song down/);
+
+const workerModule = await import("data:text/javascript;base64," + Buffer.from(worker).toString("base64"));
+const handler = workerModule.default;
+const testRobotsResponse = await handler.fetch(new Request("https://artist-test.nexaurenstory.com/robots.txt"), {});
+const testRobots = await testRobotsResponse.text();
+assert.match(testRobots, /Disallow: \\/);
+assert.doesNotMatch(testRobots, /Allow: \\/);
+const productionRobotsResponse = await handler.fetch(new Request("https://artist.nexaurenstory.com/robots.txt"), {});
+const productionRobots = await productionRobotsResponse.text();
+assert.match(productionRobots, /Allow: \\/);
+assert.match(productionRobots, /Sitemap: https:\\/\\/artist\\.nexaurenstory\\.com\\/sitemap\\.xml/);
+const testSitemapResponse = await handler.fetch(new Request("https://artist-test.nexaurenstory.com/sitemap.xml"), {});
+assert.equal(testSitemapResponse.status, 404, "Test environment must not publish a sitemap");
+const productionSitemapResponse = await handler.fetch(new Request("https://artist.nexaurenstory.com/sitemap.xml"), {});
+const productionSitemap = await productionSitemapResponse.text();
+assert.equal(productionSitemapResponse.status, 200);
+assert.match(productionSitemap, /<loc>https:\\/\\/artist\\.nexaurenstory\\.com\\/tools\\/audio-to-midi\\//);
+assert.doesNotMatch(productionSitemap, /community/, "Unfinished artist space must stay out of the production sitemap");
+assert.equal(productionRobotsResponse.headers.get("x-content-type-options"), "nosniff");
+assert.equal(productionSitemapResponse.headers.get("x-content-type-options"), "nosniff");
 
 console.log(`Site quality checks passed for ${pages.length} pages, navigation, SEO policy, accessibility, tool guides, MIDI workflow and test Worker configuration.`);
