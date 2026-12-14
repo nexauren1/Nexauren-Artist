@@ -48,7 +48,9 @@ jobs:
           assert.match(js, /Number\.isFinite\(duration\)/);
           assert.match(js, /maximumNoteDuration/);
           assert.match(js, /function transcribeBasicPitchBuffer/);
-          assert.match(js, /chunkSamples = 60 \* sampleRate/);
+          assert.match(js, /chunkSeconds = 60/);
+          assert.match(js, /decodeAndPrepareAudio\(buffer, chunk\.start, chunk\.end\)/);
+          assert.match(js, /const sourceLength = source\.length/);
           assert.match(js, /overlapSamples = 5 \* sampleRate/);
           assert.match(js, /buffer\.duration > 300/);
           assert.match(js, /chunkProgress/);
@@ -60,7 +62,7 @@ jobs:
           assert.match(js, /selectedStemFiles/);
           assert.match(js, /trackName/);
           assert.match(js, /0x00, 0x01, \(trackCount >> 8\)/);
-          assert.match(html, /audio-midi\.js\?v=20261214-5/);
+          assert.match(html, /audio-midi\.js\?v=20261214-6/);
           assert.match(html, /styles\.css\?v=20261214-4/);
           assert.ok(!html.includes("creator-tools.js"));
           assert.ok(!html.includes("creator-translations.js"));
