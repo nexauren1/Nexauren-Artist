@@ -44,7 +44,8 @@ jobs:
           assert.match(js, /outputToNotesPoly/);
           assert.match(js, /noteFramesToTime/);
           assert.match(js, /Avoid destructive phase cancellation in stereo files/);
-          assert.match(js, /Number\.isFinite\(note\.start\)/);
+          assert.match(js, /Number\.isFinite\(localStart\)/);
+          assert.match(js, /Number\.isFinite\(duration\)/);
           assert.match(js, /maximumNoteDuration/);
           assert.match(js, /function transcribeBasicPitchBuffer/);
           assert.match(js, /chunkSamples = 60 \* sampleRate/);
