@@ -842,7 +842,7 @@
   convertButton.addEventListener("click", async () => {
     const usingSeparatedStems = selectedStemFiles.length > 0;
     const candidateFiles = usingSeparatedStems ? selectedStemFiles : (selectedFile ? [selectedFile] : []);
-    const percussionPattern = /drum|percussion|kick|snare|hi[ _-]?hat|cymbal/i;
+    const percussionPattern = /drum|bateria|percuss|kick|snare|hi[ _-]?hat|cymbal|chimbal|pratos?/i;
     const skippedPercussion = candidateFiles.filter((file) => percussionPattern.test(file.name || ""));
     const filesToProcess = candidateFiles.filter((file) => !percussionPattern.test(file.name || ""));
     if (!filesToProcess.length) {
