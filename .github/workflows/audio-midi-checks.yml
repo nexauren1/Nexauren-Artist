@@ -72,12 +72,12 @@ jobs:
             assert.ok(html.includes('id="' + id + '"'), 'Missing HTML control: ' + id);
           }
           assert.match(html, /spotify-basic-pitch-apache-2\.0\.txt/);
-          const encodeVariableLengthSource = js.match(/function encodeVariableLength\\(value\\) \\{[\\s\\S]*?\\n  \\}(?=\\n\\n  function makeMidi)/)?.[0];
-          const makeMidiSource = js.match(/function makeMidi\\(notes, bpm, quantize\\) \\{[\\s\\S]*?\\n  \\}(?=\\n\\n  function downloadBlob)/)?.[0];
+          const encodeVariableLengthSource = js.match(/function encodeVariableLength\(value\) \{[\s\S]*?\n  \}(?=\n\n  function makeMidi)/)?.[0];
+          const makeMidiSource = js.match(/function makeMidi\(notes, bpm, quantize\) \{[\s\S]*?\n  \}(?=\n\n  function downloadBlob)/)?.[0];
           assert.ok(encodeVariableLengthSource, 'Missing MIDI variable-length encoder');
           assert.ok(makeMidiSource, 'Missing MIDI writer');
           (async () => {
-            const makeMidi = new Function(encodeVariableLengthSource + '\\n' + makeMidiSource + '\\nreturn makeMidi;')();
+            const makeMidi = new Function(encodeVariableLengthSource + '\n' + makeMidiSource + '\nreturn makeMidi;')();
             const midiBlob = makeMidi([
               { trackName: 'Vocals', pitch: 60, start: 0, end: 0.5, amplitude: 0.9 },
               { trackName: 'Bass', pitch: 36, start: 0.25, end: 0.75, amplitude: 0.8 }
