@@ -43,8 +43,12 @@ jobs:
           assert.match(js, /@spotify\/basic-pitch@1\.0\.1/);
           assert.match(js, /outputToNotesPoly/);
           assert.match(js, /noteFramesToTime/);
-          assert.doesNotMatch(js, /function detectPitch|function segmentPitches/);
-          for (const id of ['midi-file', 'midi-convert', 'midi-sensitivity', 'midi-gate', 'midi-progress-bar', 'midi-download', 'midi-csv']) {
+          assert.match(js, /function detectPitch/);
+          assert.match(js, /function segmentPitches/);
+          assert.match(js, /function runYinFallback/);
+          assert.match(js, /engineMode === "auto"/);
+          assert.match(js, /engineMode === "yin"/);
+          for (const id of ['midi-file', 'midi-convert', 'midi-engine', 'midi-sensitivity', 'midi-gate', 'midi-progress-bar', 'midi-download', 'midi-csv']) {
             assert.ok(html.includes('id="' + id + '"'), 'Missing HTML control: ' + id);
           }
           assert.match(html, /spotify-basic-pitch-apache-2\.0\.txt/);
