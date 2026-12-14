@@ -241,11 +241,37 @@
       channels.push(buffer.getChannelData(channel));
     }
     const mono = new Float32Array(buffer.length);
+    const channelEnergy = new Float64Array(channels.length);
+    let mixEnergy = 0;
     const channelGain = 1 / Math.max(1, channels.length);
     for (let i = 0; i < mono.length; i++) {
       let sample = 0;
-      for (let channel = 0; channel < channels.length; channel++) sample += channels[channel][i];
-      mono[i] = sample * channelGain;
+      for (let channel = 0; channel < channels.length; channel++) {
+        const value = channels[channel][i];
+        sample += value;
+        channelEnergy[channel] += value * value;
+      }
+      sample *= channelGain;
+      mono[i] = sample;
+      mixEnergy += sample * sample;
+    }
+
+    // Avoid destructive phase cancellation in stereo files: use the strongest
+    // channel when the averaged mono signal is substantially weaker.
+    if (channels.length > 1 && mono.length) {
+      const mixedRms = Math.sqrt(mixEnergy / mono.length);
+      let strongestChannel = 0;
+      let strongestRms = 0;
+      for (let channel = 0; channel < channels.length; channel++) {
+        const rms = Math.sqrt(channelEnergy[channel] / mono.length);
+        if (rms > strongestRms) {
+          strongestRms = rms;
+          strongestChannel = channel;
+        }
+      }
+      if (strongestRms > 0 && mixedRms < strongestRms * 0.55) {
+        mono.set(channels[strongestChannel]);
+      }
     }
 
     if (buffer.sampleRate === MODEL_SAMPLE_RATE) {
@@ -692,27 +718,40 @@
             minimumFrequency
           );
           const timedNotes = module.noteFramesToTime(noteFrames);
+          const maximumNoteDuration = Math.min(8, Math.max(3, buffer.duration * 0.25));
           notes = timedNotes.map((note) => {
             const pitch = Number(note.pitchMidi);
-            const start = Math.max(0, Number(note.startTimeSeconds) || 0);
-            const duration = Math.max(0, Number(note.durationSeconds) || 0);
+            const rawStart = Number(note.startTimeSeconds);
+            const rawDuration = Number(note.durationSeconds);
+            const start = Number.isFinite(rawStart) ? Math.max(0, rawStart) : NaN;
+            const duration = Number.isFinite(rawDuration) ? Math.max(0, rawDuration) : NaN;
+            const frequency = Number.isInteger(pitch) ? tuning * Math.pow(2, (pitch - 69) / 12) : NaN;
+            const rawAmplitude = Number(note.amplitude);
             return {
               pitch,
-              name: getNoteName(pitch),
+              name: Number.isInteger(pitch) ? getNoteName(pitch) : "",
               start,
               end: start + duration,
               duration,
-              frequency: tuning * Math.pow(2, (pitch - 69) / 12),
-              amplitude: Math.max(0, Math.min(1, Number(note.amplitude) || 0))
+              frequency,
+              amplitude: Number.isFinite(rawAmplitude) ? Math.max(0, Math.min(1, rawAmplitude)) : 0
             };
           }).filter((note) =>
             Number.isInteger(note.pitch) &&
             note.pitch >= 0 && note.pitch <= 127 &&
+            Number.isFinite(note.start) && note.start < buffer.duration &&
+            Number.isFinite(note.duration) && note.duration >= minimumDuration * 0.65 &&
+            note.duration <= maximumNoteDuration &&
+            note.start + note.duration <= buffer.duration + 0.15 &&
+            Number.isFinite(note.frequency) &&
             note.frequency >= minimumFrequency * 0.98 &&
-            note.frequency <= maximumFrequency * 1.02 &&
-            note.duration >= minimumDuration * 0.65 &&
-            note.duration <= Math.min(8, buffer.duration * 0.25)
-          ).sort((a, b) => a.start - b.start || a.pitch - b.pitch);
+            note.frequency <= maximumFrequency * 1.02
+          ).map((note) => {
+            note.duration = Math.min(note.duration, buffer.duration - note.start);
+            note.end = note.start + note.duration;
+            return note;
+          }).filter((note) => note.duration > 0)
+            .sort((a, b) => a.start - b.start || a.pitch - b.pitch);
 
           shouldFallback = notes.length === 0;
         } catch (error) {
