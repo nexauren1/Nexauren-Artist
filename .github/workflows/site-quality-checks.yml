@@ -9,8 +9,11 @@ on:
       - "migrations/**"
       - "scripts/**"
       - "wrangler.jsonc"
+      - "wrangler.production.jsonc"
+      - ".dev.vars.example"
       - "package.json"
       - ".github/workflows/site-quality-checks.yml"
+      - ".github/workflows/production-deploy.yml"
   pull_request:
     branches: [develop, main]
     paths:
@@ -19,8 +22,11 @@ on:
       - "migrations/**"
       - "scripts/**"
       - "wrangler.jsonc"
+      - "wrangler.production.jsonc"
+      - ".dev.vars.example"
       - "package.json"
       - ".github/workflows/site-quality-checks.yml"
+      - ".github/workflows/production-deploy.yml"
 
 jobs:
   verify-site:
@@ -39,6 +45,10 @@ jobs:
           node --check public/app.js
           node --check public/audio-midi.js
           node --check public/creator-tools.js
+          node --input-type=module --check < public/auth.js
+          node --input-type=module --check < public/lyrics.js
+          node --input-type=module --check < public/firebase-config.js
+          node --input-type=module --check < scripts/prepare-production.mjs
           node --check public/creator-translations.js
           node --check public/translations.js
           node --input-type=module --check < src/index.js
