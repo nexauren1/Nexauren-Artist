@@ -230,7 +230,8 @@ import "./auth.js";
     signedIn=Boolean(user);
     setBusy(false);
     if(!signedIn){
-      drafts=[];currentId=null;refreshPicker("");
+      clearTimeout(saveTimer);
+      drafts=[];currentId=null;titleInput.value="";contentInput.value="";languageInput.value=lang;refreshPicker("");countWords();
       if(deleteButton)deleteButton.disabled=true;
       setStatus(event.detail?.configured===false?(t.firebaseSetup||"Account sign-in has not been configured yet."):(t.lyricsSignIn||"Sign in to save lyrics to your account."));
       return;
