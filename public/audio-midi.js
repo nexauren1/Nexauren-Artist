@@ -922,7 +922,6 @@
         let trackNotes = [];
         if (engineMode === "yin") {
           const prepared = await decodeAndPrepareAudio(buffer);
-          if (index === 0) drawWaveform(buffer, buffer.sampleRate);
           trackNotes = await runYinFallback(prepared.samples, prepared.sampleRate, minimumFrequency, maximumFrequency, tuning, minimumDuration);
           sourceLabel = "YIN melody";
         } else {
@@ -936,7 +935,6 @@
             if (!trackNotes.length && !usingSeparatedStems && engineMode === "auto") {
               sourceLabel = "YIN melody backup";
               const prepared = await decodeAndPrepareAudio(buffer);
-              if (index === 0) drawWaveform(buffer, buffer.sampleRate);
               setStatus(message("fallbackProcessing"), "busy");
               trackNotes = await runYinFallback(prepared.samples, prepared.sampleRate, minimumFrequency, maximumFrequency, tuning, minimumDuration);
             }
@@ -944,7 +942,6 @@
             if (!usingSeparatedStems && engineMode === "auto") {
               sourceLabel = "YIN melody backup";
               const prepared = await decodeAndPrepareAudio(buffer);
-              if (index === 0) drawWaveform(buffer, buffer.sampleRate);
               setStatus(message("fallbackProcessing"), "busy");
               trackNotes = await runYinFallback(prepared.samples, prepared.sampleRate, minimumFrequency, maximumFrequency, tuning, minimumDuration);
             } else {
