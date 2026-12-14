@@ -141,6 +141,10 @@
       return;
     }
     selectedFile = file;
+    detectedNotes = [];
+    audioDuration = 0;
+    $("midi-download").disabled = true;
+    $("midi-csv").disabled = true;
     outputBaseName = (file.name || "nexauren-melody").replace(/\.[^.]+$/, "").replace(/[^a-z0-9-_]+/gi, "-").replace(/^-+|-+$/g, "") || "nexauren-melody";
     revoke(previewUrl);
     previewUrl = URL.createObjectURL(file);
@@ -584,7 +588,7 @@
     } catch (error) {
       if (error.message === "too_long") setStatus(message("tooLong"), "error");
       else if (error.message === "unsupported") setStatus(message("noSupport"), "error");
-      else if (error && error.name === "EncodingError") setStatus(message("decodeError"), "error");
+      else if (error && (error.name === "EncodingError" || error.name === "NotSupportedError" || error.name === "DataError")) setStatus(message("decodeError"), "error");
       else {
         console.error("Audio-to-MIDI transcription failed", error);
         setStatus(message("error"), "error");
