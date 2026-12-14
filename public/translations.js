@@ -31,14 +31,14 @@ window.NEXAUREN_TRANSLATIONS = (() => {
     eventsPageTitle:"Music brings us together.",eventsPageDesc:"A place for artists to share gigs, showcases, listening sessions and the moments around their music.",upcoming:"UPCOMING EVENTS",loadingEvents:"Loading community events…",unavailableEvents:"Events are not available right now. Please check again later.",
     localTag:"LOCAL PROCESSING",privateTag:"YOUR FILES STAY YOURS",mobileTag:"MADE FOR MOBILE",
     seo:{
-      home:["Creative Tools for Independent Musicians","Create and prepare music with browser-based tools for audio conversion, melody-to-MIDI transcription, lyrics, cover art, QR codes and live setlists."],
+      home:["Free Music Production Tools for Independent Musicians","Use free browser-based music tools for audio conversion, melody-to-MIDI, lyrics, cover art, QR codes, setlists, tempo, chords, pitch and event planning."],
       audio:["Free Audio to WAV Converter Online","Convert supported audio files to PCM WAV directly in your browser. Local processing, no file upload and a simple mobile-friendly workflow."],
       lyrics:["Online Lyrics Writer & Songwriting Studio","Write song lyrics, save drafts in your browser, copy your words and export text files with a focused online lyrics studio."],
-      midi:["Audio to MIDI Converter for Melodies","Convert a clean single-note melody into an editable MIDI file in your browser. Best for voice, bass, flute and clear melodic recordings; audio stays on your device."],
-      cover:["Free Music Cover Art Maker — PNG Export","Create 1080 × 1080 cover artwork in your browser, customize the visual style, add an optional image and export a PNG without uploading your files."],
-      qr:["Free QR Code Generator for Music Links","Create QR codes for songs, artist profiles, releases and event links. Customize the colors and export high-contrast PNG or SVG codes locally."],
-      community:["Independent Artist Profiles & Community","Nexauren Artist is building a public space for independent musician profiles, links and creative tools."],
-      events:["Music Events and Independent Artist Discovery","Explore the Nexauren Artist event space for gigs, showcases, listening sessions and independent music events."]
+      midi:["Free Audio to MIDI Converter — Melody Transcription","Turn a clear voice or instrument recording into an editable MIDI file in your browser. Review the notes and download your MIDI file; audio stays on your device."],
+      cover:["Free Music Cover Art Maker — PNG Export","Create 1080 × 1080 release artwork in your browser. Add an optional local image, customize the design and export a PNG without uploading your files."],
+      qr:["Free QR Code Generator for Music Links","Create QR codes for songs, playlists, music releases, tickets and social links. Customize the colors and export PNG or SVG codes locally."],
+      community:["Music Producer Tools","Explore practical browser-based tools for music production, songwriting and live planning."],
+      events:["Free Music Event Planner & Calendar Invite Generator","Plan a live show or music event, create a calendar invitation and copy event details directly from your browser."]
     }
   };
   const merge = (o) => ({...en,...o});
