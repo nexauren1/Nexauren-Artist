@@ -41,7 +41,7 @@ for (const [file, route] of pages) {
   assert.match(html, /<link rel="canonical" href="https:\/\/artist\.nexaurenstory\.com\//i, `${file}: production canonical missing`);
   assert.match(html, /href="\/styles\.css\?v=20261214-7"/, `${file}: updated stylesheet cache key missing`);
   assert.match(html, /src="\/translations\.js\?v=20261214-3"/, `${file}: translation cache key missing`);
-  if (html.includes("creator-tools.js")) assert.match(html, /creator-tools\.js\?v=20261214-3/, `${file}: tool script cache key missing`);
+  if (html.includes("creator-tools.js")) assert.match(html, /creator-tools\.js\?v=20261214-4/, `${file}: tool script cache key missing`);
   assert.match(html, /href="\/#creative-tools"[^>]*data-i18n="navTools"/, `${file}: Tools navigation should return to the tool collection`);
   assert.doesNotMatch(html, /href="\/tools\/audio-converter\/"[^>]*data-i18n="navTools"/, `${file}: Tools navigation must not point to one specific tool`);
 
@@ -132,6 +132,8 @@ const creatorTools = read("public/creator-tools.js");
 assert.match(creatorTools, /preview\.addEventListener\("loadedmetadata"/, "Audio Converter must check duration before conversion");
 assert.match(creatorTools, /file\.size>25\*1024\*1024/, "Audio Converter file size guard missing");
 assert.match(creatorTools, /decoded\.duration>300/, "Audio Converter five-minute duration guard missing");
+assert.match(creatorTools, /if\(lyricsEditor\.value\.trim\(\)\|\|lyricsTitle\.value\.trim\(\)\)/, "Lyrics auto-save must ignore empty drafts");
+assert.match(creatorTools, /draft-picker.*clearTimeout/s, "Changing drafts must cancel pending auto-save");
 const setlistCode = creatorTools;
 assert.match(setlistCode, /text\.match\(\/\^\(\\d\{1,3\}\):\(\[0-5\]\\d\)\$\//, "Setlist must validate mm:ss durations");
 assert.match(setlistCode, /duration\.type="text"/, "Setlist duration should use a controlled text field");
