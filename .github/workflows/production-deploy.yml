@@ -1,6 +1,14 @@
 name: Publish Artist production
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - "src/**"
+      - "wrangler.production.jsonc"
+      - "scripts/prepare-production.mjs"
+      - ".github/workflows/production-deploy.yml"
   workflow_dispatch:
 
 permissions:
