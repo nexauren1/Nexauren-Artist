@@ -65,7 +65,7 @@
     qr: t.qrTitle,
     producer: "Music Producer Toolkit — BPM, Keys, Chords and Audio Calculators",
     community: t.communityTitle,
-    events: t.eventsPageTitle
+    events: "Music Event Planner & Calendar Invite Generator"
   };
   const localizedDescriptions = {
     home: t.heroDesc,
@@ -77,7 +77,7 @@
     qr: t.qrDesc,
     producer: "Free online music production tools for tempo, scales, chord progressions, pitch, gain, audio analysis and song structure.",
     community: t.communityDesc,
-    events: t.eventsPageDesc
+    events: "Plan a music event and create a calendar invitation in seconds. Add the date, venue, details and ticket link, then export an ICS file or copy the event summary."
   };
   const seoTitle = (((lang === "en" && seo && seo[0]) || localizedTitles[page]) || "Independent Music Tools") + " | Nexauren Artist";
   const seoDesc = ((lang === "en" && seo && seo[1]) || localizedDescriptions[page] || t.heroDesc);
