@@ -72,9 +72,10 @@ jobs:
           assert.ok(!html.includes("creator-tools.js"));
           assert.ok(!html.includes("creator-translations.js"));
           assert.match(html, /id="midi-stems-files"/);
+          assert.match(html, /midi-simple-tip/);
+          assert.doesNotMatch(html, /moises\\.ai|stemconsole\\.ai|midi-stem-privacy/i);
           assert.match(html, /studio\.moises\.ai/);
           assert.match(html, /stemconsole\.ai\/stem-splitter/);
-          assert.match(html, /midi-stem-privacy/);
           assert.match(html, /<details class="midi-advanced"/);
           assert.match(js, /function detectPitch/);
           assert.match(js, /function segmentPitches/);
