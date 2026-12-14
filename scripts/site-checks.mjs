@@ -107,11 +107,6 @@ for (const requiredPath of ["/", "/tools/*", "/events/*", "/robots.txt", "/sitem
 assert.equal(wrangler.d1_databases[0].database_name, "artist-test-db");
 
 const authJs = read("public/auth.js");
-assert.ok(authJs.includes("firebasejs/13.4.0"), "Firebase SDK CDN version missing");
-assert.ok(!lyricsJs.includes("localStorage.setItem("), "Lyrics must never be newly saved in local storage");
-assert.ok(!creatorToolsCode.includes("localStorage.setItem("), "New events and setlists must never be written to local storage");
-assert.ok(worker.includes('"image/jpeg"') && worker.includes('"image/png"') && worker.includes('"image/webp"'), "ImageKit upload must accept only JPEG, PNG and WebP");
-assert.ok(worker.includes("file.size>10*1024*1024"), "ImageKit upload size limit missing");
 const lyricsJs = read("public/lyrics.js");
 const firebaseConfig = read("public/firebase-config.js");
 const creatorToolsCode = read("public/creator-tools.js");
@@ -121,6 +116,11 @@ const productionConfig = JSON.parse(read("wrangler.production.jsonc"));
 const productionPreflight = read("scripts/prepare-production.mjs");
 const devVarsExample = read(".dev.vars.example");
 
+assert.ok(authJs.includes("firebasejs/13.4.0"), "Firebase SDK CDN version missing");
+assert.ok(!lyricsJs.includes("localStorage.setItem("), "Lyrics must never be newly saved in local storage");
+assert.ok(!creatorToolsCode.includes("localStorage.setItem("), "New events and setlists must never be written to local storage");
+assert.ok(worker.includes('"image/jpeg"') && worker.includes('"image/png"') && worker.includes('"image/webp"'), "ImageKit upload must accept only JPEG, PNG and WebP");
+assert.ok(worker.includes("file.size>10*1024*1024"), "ImageKit upload size limit missing");
 assert.match(authJs, /indexedDBLocalPersistence/);
 assert.match(authJs, /signInWithEmailAndPassword/);
 assert.match(authJs, /GoogleAuthProvider/);
