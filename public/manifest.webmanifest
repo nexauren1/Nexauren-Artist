@@ -1,0 +1,18 @@
+{
+  "name": "Nexauren Artist",
+  "short_name": "Artist",
+  "description": "Creative tools for independent musicians.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101019",
+  "theme_color": "#101019",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+name: Site release quality
+
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - "public/**"
+      - "src/**"
+      - "migrations/**"
+      - "scripts/**"
+      - "wrangler.jsonc"
+      - "wrangler.production.jsonc"
+      - ".dev.vars.example"
+      - "package.json"
+      - ".github/workflows/site-quality-checks.yml"
+      - ".github/workflows/production-deploy.yml"
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - "public/**"
+      - "src/**"
+      - "migrations/**"
+      - "scripts/**"
+      - "wrangler.jsonc"
+      - "wrangler.production.jsonc"
+      - ".dev.vars.example"
+      - "package.json"
+      - ".github/workflows/site-quality-checks.yml"
+      - ".github/workflows/production-deploy.yml"
+
+jobs:
+  verify-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check public/app.js
+          node --check public/audio-midi.js
+          node --check public/producer-toolkit.js
+          node --check public/event-planner.js
+          node --check public/creator-tools.js
+          node --input-type=module --check < public/auth.js
+          node --input-type=module --check < public/lyrics.js
+          node --input-type=module --check < public/firebase-config.js
+          node --input-type=module --check < scripts/prepare-production.mjs
+          node --check public/creator-translations.js
+          node --check public/translations.js
+          node --input-type=module --check < src/index.js
+
+      - name: Check pages, assets, accessibility, SEO and product guidance
+        run: node scripts/site-checks.mjs
