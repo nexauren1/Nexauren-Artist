@@ -1,0 +1,58 @@
+name: Audio to MIDI checks
+
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - "public/audio-midi.js"
+      - "public/tools/audio-to-midi/index.html"
+      - "public/styles.css"
+      - "public/licenses/spotify-basic-pitch-apache-2.0.txt"
+      - ".github/workflows/audio-midi-checks.yml"
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - "public/audio-midi.js"
+      - "public/tools/audio-to-midi/index.html"
+      - "public/styles.css"
+      - "public/licenses/spotify-basic-pitch-apache-2.0.txt"
+      - ".github/workflows/audio-midi-checks.yml"
+
+jobs:
+  verify-audio-midi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax
+        run: node --check public/audio-midi.js
+
+      - name: Verify Basic Pitch integration and page controls
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const js = fs.readFileSync('public/audio-midi.js', 'utf8');
+          const html = fs.readFileSync('public/tools/audio-to-midi/index.html', 'utf8');
+          assert.match(js, /@spotify\/basic-pitch@1\.0\.1/);
+          assert.match(js, /outputToNotesPoly/);
+          assert.match(js, /noteFramesToTime/);
+          assert.doesNotMatch(js, /function detectPitch|function segmentPitches/);
+          for (const id of ['midi-file', 'midi-convert', 'midi-sensitivity', 'midi-gate', 'midi-progress-bar', 'midi-download', 'midi-csv']) {
+            assert.ok(html.includes('id="' + id + '"'), 'Missing HTML control: ' + id);
+          }
+          assert.match(html, /spotify-basic-pitch-apache-2\.0\.txt/);
+          console.log('Audio-to-MIDI integration checks passed.');
+          NODE
+
+      - name: Verify official runtime and model assets are reachable
+        run: |
+          curl --retry 3 --retry-delay 2 -fLsS -o /dev/null "https://esm.sh/@spotify/basic-pitch@1.0.1?bundle"
+          curl --retry 3 --retry-delay 2 -fLsS -o /dev/null "https://cdn.jsdelivr.net/npm/@spotify/basic-pitch@1.0.1/model/model.json"
+          curl --retry 3 --retry-delay 2 -fLsS -o /dev/null "https://cdn.jsdelivr.net/npm/@spotify/basic-pitch@1.0.1/model/group1-shard1of1.bin"
