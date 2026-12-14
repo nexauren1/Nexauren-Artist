@@ -421,7 +421,7 @@ if(setlistRows){
   function durationSeconds(value){
     const text=String(value??"").trim();
     if(!text)return 0;
-    const match=text.match(/^(\\d{1,3}):([0-5]\\d)$/);
+    const match=text.match(/^(\d{1,3}):([0-5]\d)$/);
     if(!match)return NaN;
     return Number(match[1])*60+Number(match[2]);
   }
