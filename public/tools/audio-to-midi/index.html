@@ -37,6 +37,7 @@
   <script src="/audio-midi.js?v=20261214-7" defer></script>
 </head>
 <body class="page-midi" data-page="midi">
+<a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
   <div class="site-grain" aria-hidden="true"></div>
   <header class="site-header">
     <a class="brand" href="/" aria-label="Nexauren Artist home"><span class="brand-symbol"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 34V14h5l20 17V14h5v20h-5L14 17v17z" fill="currentColor"/><circle cx="38" cy="37" r="3" fill="#ff806d"/></svg></span><span class="brand-name"><b>NEXAUREN</b><small>ARTIST</small></span></a>
@@ -54,7 +55,7 @@
   </header>
   <div class="test-ribbon"><i></i><span data-i18n="ribbon"></span><i></i></div>
 
-  <main class="detail-main shell">
+  <main id="main-content" class="detail-main shell">
     <div class="breadcrumbs"><a href="/" data-i18n="homeCrumb"></a><span>/</span><a href="/tools/audio-converter/" data-i18n="navTools"></a><span>/</span><b data-i18n="midiTitle"></b></div>
     <section class="detail-hero midi-detail-hero">
       <div class="detail-copy reveal">
@@ -93,7 +94,7 @@
               <span class="midi-overline">BETTER FULL-SONG WORKFLOW</span>
               <h3 data-midi-copy="stemTitle">Better results with separated tracks</h3>
               <p data-midi-copy="stemText">For a full song, separate it first. Basic Pitch works best on one instrument at a time.</p>
-              <a class="midi-stem-link" href="https://www.bandlab.com/splitter/" target="_blank" rel="noopener noreferrer"><span data-midi-copy="stemAction">Open BandLab Splitter</span><b>↗</b></a>
+              <div class="midi-stem-links"><a class="midi-stem-link" href="https://studio.moises.ai/" target="_blank" rel="noopener noreferrer"><span data-midi-copy="stemAction">Open Moises Web App</span><b>↗</b></a><a class="midi-stem-link midi-stem-link-secondary" href="https://stemconsole.ai/stem-splitter/" target="_blank" rel="noopener noreferrer"><span data-midi-copy="stemActionAlt">Try StemConsole</span><b>↗</b></a></div><small class="midi-stem-privacy" data-midi-copy="stemPrivacy">These are external services: your audio is uploaded to their servers for separation.</small>
             </div>
             <div class="midi-stem-picker">
               <label for="midi-stems-files" data-midi-copy="stemUpload">Choose separated tracks (up to 4)</label>
@@ -104,20 +105,21 @@
           </section>
 
           <div class="midi-divider"></div>
-          <div class="midi-panel-heading midi-settings-heading"><div><span class="midi-overline">02 / DETECTION</span><h2 data-midi-copy="settings">Transcription settings</h2></div></div>
+          <div class="midi-panel-heading midi-settings-heading"><div><span class="midi-overline">02 / DETECTION</span><h2 data-midi-copy="settings">Optional settings</h2></div></div>
+          <details class="midi-advanced"><summary data-midi-copy="advancedSummary">Optional: fine-tune note detection</summary>
           <div class="midi-controls-grid">
             <label class="midi-field"><span data-midi-copy="engine">Transcription engine</span><select id="midi-engine"><option value="auto" selected data-midi-copy="engineAuto">Auto · Spotify + melody backup</option><option value="spotify" data-midi-copy="engineSpotify">Spotify Basic Pitch only</option><option value="yin" data-midi-copy="engineYin">Melody backup · YIN</option></select></label>
             <label class="midi-field"><span data-midi-copy="a4">Frequency display reference</span><select id="midi-a4"><option value="440">A4 · 440 Hz</option><option value="432">A4 · 432 Hz</option><option value="442">A4 · 442 Hz</option></select></label>
             <label class="midi-field"><span data-midi-copy="low">Lowest note</span><select id="midi-low"><option value="27.5" selected>A0 · 27.5 Hz</option><option value="41.2">E1 · 41 Hz</option><option value="55">A1 · 55 Hz</option><option value="65.4">C2 · 65 Hz</option><option value="82.4">E2 · 82 Hz</option><option value="98">G2 · 98 Hz</option><option value="110">A2 · 110 Hz</option><option value="130.8">C3 · 131 Hz</option></select></label>
-            <label class="midi-field"><span data-midi-copy="high">Highest note</span><select id="midi-high"><option value="440">A4 · 440 Hz</option><option value="659">E5 · 659 Hz</option><option value="880" selected>A5 · 880 Hz</option><option value="1108">C♯6 · 1108 Hz</option><option value="1400">F6 · 1400 Hz</option><option value="1760">A6 · 1760 Hz</option><option value="2093" selected>C7 · 2093 Hz</option><option value="4186">C8 · 4186 Hz</option></select></label>
+            <label class="midi-field"><span data-midi-copy="high">Highest note</span><select id="midi-high"><option value="440">A4 · 440 Hz</option><option value="659">E5 · 659 Hz</option><option value="880" selected>A5 · 880 Hz</option><option value="1108">C♯6 · 1108 Hz</option><option value="1400">F6 · 1400 Hz</option><option value="1760">A6 · 1760 Hz</option><option value="2093">C7 · 2093 Hz</option><option value="4186">C8 · 4186 Hz</option></select></label>
             <label class="midi-field"><span data-midi-copy="tempo">MIDI tempo (BPM)</span><input id="midi-bpm" type="number" min="40" max="240" value="120" inputmode="numeric"></label>
             <label class="midi-field"><span data-midi-copy="quantize">Timing grid</span><select id="midi-quantize"><option value="0" data-midi-copy="quantizeOff">Free timing</option><option value="120" data-midi-copy="sixteenth">1/16 note</option><option value="240" data-midi-copy="eighth">1/8 note</option><option value="480" data-midi-copy="quarter">1/4 note</option></select></label>
             <label class="midi-field"><span data-midi-copy="minLength">Minimum note length</span><select id="midi-min-duration"><option value="0.07">0.07 s</option><option value="0.10" selected>0.10 s</option><option value="0.15">0.15 s</option><option value="0.20">0.20 s</option><option value="0.30">0.30 s</option></select></label>
           </div>
           <div class="midi-range-grid">
-            <label class="midi-range-field"><span><span data-midi-copy="sensitivity">Onset threshold</span><b id="midi-sensitivity-value">0.25</b></span><input id="midi-sensitivity" type="range" min="0.15" max="0.90" step="0.01" value="0.25"></label>
-            <label class="midi-range-field"><span><span data-midi-copy="gate">Note activation threshold</span><b id="midi-gate-value">0.25</b></span><input id="midi-gate" type="range" min="0.18" max="0.90" step="0.01" value="0.25"></label>
-          </div>
+            <label class="midi-range-field"><span><span data-midi-copy="sensitivity">How easily a new note starts</span><b id="midi-sensitivity-value">0.25</b></span><input id="midi-sensitivity" type="range" min="0.15" max="0.90" step="0.01" value="0.25"></label>
+            <label class="midi-range-field"><span><span data-midi-copy="gate">How clearly a note must be heard</span><b id="midi-gate-value">0.25</b></span><input id="midi-gate" type="range" min="0.18" max="0.90" step="0.01" value="0.25"></label>
+          </div></details>
           <button class="midi-primary-button" type="button" id="midi-convert" disabled><span data-midi-copy="convert">Detect notes and create MIDI</span><b>↗</b></button>
           <p class="midi-status" id="midi-status" role="status" aria-live="polite">Ready. Choose an audio recording to begin.</p><div class="midi-progress" id="midi-progress" role="progressbar" aria-label="Transcription progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="midi-progress-bar"></span></div>
         </article>
