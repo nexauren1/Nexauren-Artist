@@ -62,6 +62,10 @@ for (const [file, route] of pages) {
 }
 
 const home = pageContents.get("/");
+const appJs = read("public/app.js");
+assert.match(appJs, /Herramientas de producción/);
+assert.match(appJs, /Ferramentas de produção/);
+assert.match(appJs, /制作工具/);
 assert.match(home, /href="\/tools\/producer-toolkit\/"/, "Home page must feature the Producer Toolkit");
 assert.match(home, /Music Producer Toolkit/, "Home page must describe the new producer tools");
 
