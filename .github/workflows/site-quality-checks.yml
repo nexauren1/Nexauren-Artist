@@ -44,6 +44,8 @@ jobs:
         run: |
           node --check public/app.js
           node --check public/audio-midi.js
+          node --check public/producer-toolkit.js
+          node --check public/event-planner.js
           node --check public/creator-tools.js
           node --input-type=module --check < public/auth.js
           node --input-type=module --check < public/lyrics.js
