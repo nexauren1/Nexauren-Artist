@@ -167,6 +167,22 @@ if(audioFile){
   const previewWrap=byId("audio-preview-wrap"),preview=byId("audio-preview"),button=byId("convert-audio");
   const feedback=byId("audio-feedback"),download=byId("wav-download");
   let selected=null,previewUrl=null,outputUrl=null;
+  preview.addEventListener("loadedmetadata",()=>{
+    if(!selected)return;
+    const duration=Number(preview.duration);
+    if(!Number.isFinite(duration)||duration<=0){
+      button.disabled=true;feedback.textContent=t.audioDurationUnknown||"Could not read the audio duration. Try an MP3 or WAV file.";return;
+    }
+    if(duration>300){
+      button.disabled=true;feedback.textContent=t.audioTooLong||"This tool supports audio up to 5 minutes.";return;
+    }
+    button.disabled=false;
+    feedback.textContent=t.audioReady||"Audio ready. Choose your settings, then convert.";
+  });
+  preview.addEventListener("error",()=>{
+    if(!selected)return;
+    button.disabled=true;feedback.textContent=t.audioFail||"This format could not be decoded by the browser. Try MP3 or WAV.";
+  });
   const bytes=(n)=>n<1048576?Math.round(n/1024)+" KB":(n/1048576).toFixed(1)+" MB";
   const ascii=(view,pos,value)=>{for(let i=0;i<value.length;i++)view.setUint8(pos+i,value.charCodeAt(i));};
   function reset(){
@@ -199,11 +215,12 @@ if(audioFile){
   audioFile.addEventListener("change",()=>{
     const file=audioFile.files&&audioFile.files[0];if(!file)return;
     if(!(file.type&&file.type.startsWith("audio/"))&&!/\.(mp3|wav|m4a|aac|ogg|oga|flac|webm)$/i.test(file.name||"")){feedback.textContent=t.audioFail||"Choose a supported audio file.";audioFile.value="";return;}
-    if(file.size>50*1024*1024){feedback.textContent="Maximum file size: 50 MB.";audioFile.value="";return;}
+    if(file.size>25*1024*1024){feedback.textContent=t.audioTooLarge||"Choose an audio file smaller than 25 MB.";audioFile.value="";return;}
     selected=file;if(previewUrl)URL.revokeObjectURL(previewUrl);if(outputUrl)URL.revokeObjectURL(outputUrl);
     outputUrl=null;previewUrl=URL.createObjectURL(file);preview.src=previewUrl;
     name.textContent=file.name;info.textContent=bytes(file.size)+" · "+(file.type||"audio");
-    card.hidden=false;previewWrap.hidden=false;button.disabled=false;download.hidden=true;
+    card.hidden=false;previewWrap.hidden=false;button.disabled=true;download.hidden=true;
+    feedback.textContent=t.audioCheckingDuration||"Checking audio duration…";
   });
   byId("remove-audio")?.addEventListener("click",reset);
   button.addEventListener("click",async()=>{
@@ -213,6 +230,7 @@ if(audioFile){
     feedback.textContent=t.converting||"Processing audio locally…";download.hidden=true;let context=null;
     try{
       context=new C();const decoded=await context.decodeAudioData(await selected.arrayBuffer());
+      if(decoded.duration>300)throw new Error("audio_too_long");
       const start=Math.max(0,Number(byId("trim-start")?.value)||0);
       const endRaw=Number(byId("trim-end")?.value),end=Number.isFinite(endRaw)&&endRaw>0?Math.min(decoded.duration,endRaw):decoded.duration;
       if(end<=start)throw new Error("invalid_trim_range");
@@ -220,7 +238,7 @@ if(audioFile){
       if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=URL.createObjectURL(wav);
       download.href=outputUrl;download.download=(selected.name.replace(/\.[^.]+$/,"")||"audio")+"-nexauren.wav";download.textContent=t.downloadWav||"Download WAV";download.hidden=false;
       feedback.textContent=(t.audioDone||"Conversion complete.")+" "+(end-start).toFixed(1)+" s · "+decoded.sampleRate+" Hz · "+(byId("audio-channels")?.value==="mono"?1:Math.min(2,decoded.numberOfChannels))+" ch · 16-bit PCM.";
-    }catch(error){feedback.textContent=error.message==="invalid_trim_range"?(t.audioTrimInvalid||"End time must be after start time."):(t.audioFail||"This audio format could not be decoded. Try MP3 or WAV.");}
+    }catch(error){feedback.textContent=error.message==="invalid_trim_range"?(t.audioTrimInvalid||"End time must be after start time."):error.message==="audio_too_long"?(t.audioTooLong||"This tool supports audio up to 5 minutes."):(t.audioFail||"This audio format could not be decoded. Try MP3 or WAV.");}
     finally{if(context&&context.state!=="closed"){try{await context.close();}catch{}}button.disabled=!selected;if(label)label.textContent=t.convert||"Convert to WAV";}
   });
   window.addEventListener("beforeunload",()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);if(outputUrl)URL.revokeObjectURL(outputUrl);});
