@@ -71,7 +71,9 @@ function sitemapResponse(isProduction) {
 }
 
 function prepareProductionHtml(response, pathname) {
-  const indexable = INDEXABLE_PATHS.has(pathname);
+  const trimmedPath = pathname.replace(/\\/+$/, "") || "/";
+  const normalizedPath = trimmedPath === "/" || /\\.[a-z0-9]+$/i.test(trimmedPath) ? trimmedPath : trimmedPath + "/";
+  const indexable = INDEXABLE_PATHS.has(normalizedPath);
   return new HTMLRewriter()
     .on('meta[name="robots"]', {
       element(element) {
