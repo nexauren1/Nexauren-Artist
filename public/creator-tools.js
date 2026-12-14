@@ -186,7 +186,7 @@ if(audioFile){
   const bytes=(n)=>n<1048576?Math.round(n/1024)+" KB":(n/1048576).toFixed(1)+" MB";
   const ascii=(view,pos,value)=>{for(let i=0;i<value.length;i++)view.setUint8(pos+i,value.charCodeAt(i));};
   function reset(){
-    selected=null;audioFile.value="";card.hidden=true;previewWrap.hidden=true;preview.removeAttribute("src");button.disabled=true;download.hidden=true;
+    selected=null;audioFile.value="";card.hidden=true;previewWrap.hidden=true;preview.removeAttribute("src");preview.load();button.disabled=true;download.hidden=true;
     if(previewUrl)URL.revokeObjectURL(previewUrl);if(outputUrl)URL.revokeObjectURL(outputUrl);previewUrl=null;outputUrl=null;
     feedback.textContent=t.audioIdle||"Choose an audio file to begin.";
   }
@@ -214,8 +214,8 @@ if(audioFile){
   }
   audioFile.addEventListener("change",()=>{
     const file=audioFile.files&&audioFile.files[0];if(!file)return;
-    if(!(file.type&&file.type.startsWith("audio/"))&&!/\.(mp3|wav|m4a|aac|ogg|oga|flac|webm)$/i.test(file.name||"")){feedback.textContent=t.audioFail||"Choose a supported audio file.";audioFile.value="";return;}
-    if(file.size>25*1024*1024){feedback.textContent=t.audioTooLarge||"Choose an audio file smaller than 25 MB.";audioFile.value="";return;}
+    if(!(file.type&&file.type.startsWith("audio/"))&&!/\.(mp3|wav|m4a|aac|ogg|oga|flac|webm)$/i.test(file.name||"")){reset();feedback.textContent=t.audioFail||"Choose a supported audio file.";return;}
+    if(file.size>25*1024*1024){reset();feedback.textContent=t.audioTooLarge||"Choose an audio file smaller than 25 MB.";return;}
     selected=file;if(previewUrl)URL.revokeObjectURL(previewUrl);if(outputUrl)URL.revokeObjectURL(outputUrl);
     outputUrl=null;previewUrl=URL.createObjectURL(file);preview.src=previewUrl;
     name.textContent=file.name;info.textContent=bytes(file.size)+" · "+(file.type||"audio");
@@ -270,11 +270,14 @@ if(lyricsEditor&&lyricsTitle){
   let autoSaveTimer=null;
   lyricsEditor.addEventListener("input",()=>{
     updateMetrics();clearTimeout(autoSaveTimer);
-    autoSaveTimer=setTimeout(()=>{byId("save-lyrics")?.click();},1100);
+    autoSaveTimer=setTimeout(()=>{if(lyricsEditor.value.trim()||lyricsTitle.value.trim())byId("save-lyrics")?.click();},1100);
   });
   lyricsTitle.addEventListener("input",()=>{
-    clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(()=>{if(lyricsEditor.value.trim())byId("save-lyrics")?.click();},1200);
+    clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(()=>{if(lyricsEditor.value.trim()||lyricsTitle.value.trim())byId("save-lyrics")?.click();},1200);
   });
+  byId("draft-picker")?.addEventListener("change",()=>clearTimeout(autoSaveTimer));
+  byId("new-draft")?.addEventListener("click",()=>clearTimeout(autoSaveTimer));
+  byId("save-lyrics")?.addEventListener("click",()=>clearTimeout(autoSaveTimer));
   byId("print-lyrics")?.addEventListener("click",()=>window.print());
   updateMetrics();
 }
