@@ -43,6 +43,10 @@ jobs:
           assert.match(js, /@spotify\/basic-pitch@1\.0\.1/);
           assert.match(js, /outputToNotesPoly/);
           assert.match(js, /noteFramesToTime/);
+          assert.match(js, /Avoid destructive phase cancellation in stereo files/);
+          assert.match(js, /Number\.isFinite\(note\.start\)/);
+          assert.match(js, /maximumNoteDuration/);
+          assert.match(html, /audio-midi\.js\?v=20261214-2/);
           assert.match(js, /function detectPitch/);
           assert.match(js, /function segmentPitches/);
           assert.match(js, /function runYinFallback/);
