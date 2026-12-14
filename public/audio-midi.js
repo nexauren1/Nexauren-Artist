@@ -423,8 +423,6 @@
       const frames = [];
       const onsets = [];
 
-      if (chunkIndex === 0) drawWaveform(buffer, buffer.sampleRate);
-
       await engine.evaluateModel(
         chunkAudio,
         (frameBatch, onsetBatch) => {
@@ -934,7 +932,7 @@
               setProgress(overall);
               setStatus(message("analysing") + " · " + (index + 1) + "/" + filesToProcess.length + " · " + percent + "%", "busy");
             });
-            trackNotes = result.notes;            trackNotes = result.notes;
+            trackNotes = result.notes;
             if (!trackNotes.length && !usingSeparatedStems && engineMode === "auto") {
               sourceLabel = "YIN melody backup";
               const prepared = await decodeAndPrepareAudio(buffer);
@@ -946,7 +944,7 @@
             if (!usingSeparatedStems && engineMode === "auto") {
               sourceLabel = "YIN melody backup";
               const prepared = await decodeAndPrepareAudio(buffer);
-              if (index === 0) drawWaveform(prepared.samples, prepared.sampleRate);
+              if (index === 0) drawWaveform(buffer, buffer.sampleRate);
               setStatus(message("fallbackProcessing"), "busy");
               trackNotes = await runYinFallback(prepared.samples, prepared.sampleRate, minimumFrequency, maximumFrequency, tuning, minimumDuration);
             } else {
