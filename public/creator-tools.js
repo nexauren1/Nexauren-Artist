@@ -38,23 +38,10 @@ async function accountRequest(path,options={}){
   if(!response.ok)throw new Error(data.error||"request_failed");
   return data;
 }
-async function uploadImageFile(file,purpose){
-  const form=new FormData();
-  form.set("file",file,file.name||"image");
-  form.set("fileName",file.name||"image");
-  form.set("purpose",purpose);
-  const result=await accountRequest("/api/media/upload",{method:"POST",body:form});
-  if(!result.asset?.url)throw new Error("imagekit_upload_failed");
-  return result.asset;
-}
 function accountErrorMessage(error,language=lang){
   const pt=language==="pt",code=error?.message||"";
   if(code==="sign_in_required")return pt?"Entra na tua conta para continuar.":"Sign in to continue.";
   if(code==="firebase_not_configured")return pt?"A autenticação Firebase será configurada antes da publicação.":"Firebase authentication must be configured before launch.";
-  if(code==="imagekit_not_configured")return pt?"A chave privada do ImageKit ainda não foi adicionada.":"The ImageKit private key has not been added yet.";
-  if(code==="image_size_limit")return pt?"A imagem deve ter até 10 MB.":"Choose an image up to 10 MB.";
-  if(code==="unsupported_image_type")return pt?"Usa uma imagem JPG, PNG ou WebP.":"Use a JPG, PNG or WebP image.";
-  if(code==="cover_url_must_use_imagekit")return pt?"As capas têm de ser carregadas para o ImageKit.":"Event covers must be uploaded to ImageKit.";
   if(code==="rate_limit")return pt?"Atingiste o limite de criação de eventos. Tenta mais tarde.":"You have reached the event creation limit. Try again later.";
   return error?.message||(pt?"Não foi possível concluir a operação.":"The operation could not be completed.");
 }
@@ -72,12 +59,12 @@ const eventForm=byId("event-form");
 if(eventForm){
   const feedback=byId("event-feedback"),result=byId("event-result"),shareInput=byId("event-share-url");
   const submit=byId("event-submit"),list=byId("managed-events-list");
-  const importButton=byId("event-import-legacy"),coverFile=byId("event-cover"),coverPreview=byId("event-cover-preview");
+  const importButton=byId("event-import-legacy");
   const LEGACY_STORE="nexauren-artist-managed-events-v1";
-  let events=[],editingSlug=null,currentCoverUrl="",signedIn=false,previewUrl=null;
+  let events=[],editingSlug=null,signedIn=false;
   const pt=lang==="pt";
-  t.eventOwnerLost=pt?"Os eventos e as permissões de edição ficam na tua conta e no D1, não neste dispositivo.":"Events and edit permissions are stored in your account in D1, not on this device.";
-  t.eventFormNote=pt?"Entra na tua conta para guardar e gerir os eventos. O conteúdo fica no D1, não no telefone.":"Sign in to save and manage events. Event data stays in D1, not on this device.";
+  t.eventOwnerLost=pt?"Os eventos ficam associados à tua conta, não apenas a este dispositivo.":"Events are linked to your account, not just this device.";
+  t.eventFormNote=pt?"Entra na tua conta para guardar e gerir os teus eventos.":"Sign in to save and manage your events.";
   t.myEvents=pt?"Eventos da tua conta":"Events in your account";
   t.noMyEvents=pt?"Ainda não tens eventos nesta conta.":"There are no events in this account yet.";
   t.eventCreatedDesc=pt?"O evento fica ligado à tua conta e pode ser gerido noutros dispositivos.":"This event is linked to your account and can be managed on other devices.";
@@ -99,20 +86,11 @@ if(eventForm){
       venue:String(form.get("venue")||"").trim(),
       city:String(form.get("city")||"").trim(),
       country:String(form.get("country")||"").trim(),
-      coverUrl:currentCoverUrl,
       ticketUrl:String(form.get("ticketUrl")||"").trim()
     };
   }
-  function setCoverPreview(url){
-    currentCoverUrl=url||"";
-    if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
-    if(coverPreview){
-      if(currentCoverUrl){coverPreview.src=currentCoverUrl;coverPreview.hidden=false;}
-      else{coverPreview.removeAttribute("src");coverPreview.hidden=true;}
-    }
-  }
   function resetEditor(){
-    eventForm.reset();editingSlug=null;setCoverPreview("");
+    eventForm.reset();editingSlug=null;
     submit.textContent=t.eventCreateButton||"Publish & get share link";
     setStatus(feedback,"");
   }
@@ -153,7 +131,6 @@ if(eventForm){
       venue:item.venue,city:item.city,country:item.country,ticketUrl:item.ticketUrl
     };
     Object.entries(values).forEach(([name,value])=>{const input=eventForm.elements.namedItem(name);if(input)input.value=value||"";});
-    setCoverPreview(item.coverUrl||"");
     submit.textContent=t.eventUpdateButton||"Save changes";
     eventForm.scrollIntoView({behavior:"smooth",block:"start"});
     setStatus(feedback,(t.editEvent||"Editing")+": "+item.title);
@@ -203,13 +180,6 @@ if(eventForm){
     setStatus(feedback,(t.eventImported||"Imported {count} events into your account.").replace("{count}",String(imported)));
     importButton.hidden=!failed;importButton.disabled=false;
   }
-  coverFile?.addEventListener("change",()=>{
-    const file=coverFile.files?.[0];
-    if(!file){setCoverPreview(currentCoverUrl);return;}
-    if(previewUrl)URL.revokeObjectURL(previewUrl);
-    previewUrl=URL.createObjectURL(file);
-    if(coverPreview){coverPreview.src=previewUrl;coverPreview.hidden=false;}
-  });
   eventForm.addEventListener("submit",async(event)=>{
     event.preventDefault();
     if(!signedIn){setStatus(feedback,t.eventSignIn);return;}
@@ -218,12 +188,6 @@ if(eventForm){
     if(!payload.creatorName||!payload.title){setStatus(feedback,t.eventRequired||"Complete the required fields.");return;}
     submit.disabled=true;submit.textContent=t.eventCreating||"Publishing…";
     try{
-      const imageFile=coverFile?.files?.[0];
-      if(imageFile){
-        setStatus(feedback,pt?"A carregar a capa para o ImageKit…":"Uploading the cover to ImageKit…");
-        const asset=await uploadImageFile(imageFile,"event-cover");
-        payload.coverUrl=asset.url;setCoverPreview(asset.url);
-      }
       if(editingSlug){
         const data=await accountRequest("/api/events/"+encodeURIComponent(editingSlug),{method:"PATCH",body:payload});
         shareInput.value=data.shareUrl||location.origin+"/e/"+editingSlug;result.hidden=false;
@@ -231,7 +195,7 @@ if(eventForm){
       }else{
         const data=await accountRequest("/api/events",{method:"POST",body:payload});
         shareInput.value=data.shareUrl;result.hidden=false;
-        eventForm.reset();editingSlug=null;setCoverPreview("");
+        eventForm.reset();editingSlug=null;
         setStatus(feedback,t.eventCreated||"Your event is ready to share.");
       }
       await loadOwned();
@@ -512,62 +476,7 @@ if(coverCanvas){
     }catch{setStatus(feedback,"This image could not be opened.");}
   });
 
-  const savedCoverWrap=byId("cover-saved-assets"),savedCoverList=byId("cover-saved-list");
-  async function loadSavedCovers(){
-    if(!savedCoverWrap||!savedCoverList)return;
-    if(!window.NEXAUREN_AUTH?.currentUser){savedCoverWrap.hidden=true;savedCoverList.replaceChildren();return;}
-    try{
-      const data=await accountRequest("/api/media?purpose=release-cover",{method:"GET"});
-      const assets=Array.isArray(data.assets)?data.assets:[];
-      savedCoverList.replaceChildren();
-      if(!assets.length){
-        const empty=document.createElement("p");empty.className="tool-feedback";empty.textContent=t.coverSavedEmpty||"No saved covers yet.";savedCoverList.append(empty);
-      }else{
-        assets.forEach((asset)=>{
-          const card=document.createElement("article");card.className="saved-cover-card";
-          const image=document.createElement("img");image.src=asset.url;image.alt=asset.file_name||"Saved artwork";image.loading="lazy";
-          const info=document.createElement("div");info.className="saved-cover-info";
-          const name=document.createElement("strong");name.textContent=asset.file_name||"Release artwork";
-          const meta=document.createElement("small");meta.textContent=[asset.width&&asset.height?(asset.width+" × "+asset.height):"",asset.size_bytes?Math.round(asset.size_bytes/1024)+" KB":""].filter(Boolean).join(" · ");
-          const open=document.createElement("a");open.href=asset.url;open.target="_blank";open.rel="noopener noreferrer";open.textContent=t.coverOpenSaved||"Open image";
-          info.append(name,meta,open);card.append(image,info);savedCoverList.append(card);
-        });
-      }
-      savedCoverWrap.hidden=false;
-    }catch(error){
-      if(error.message==="sign_in_required"||error.message==="firebase_not_configured"){savedCoverWrap.hidden=true;return;}
-      setStatus(feedback,accountErrorMessage(error));
-    }
-  }
-  window.addEventListener("nexauren:auth-state",(event)=>{
-    if(event.detail?.user)loadSavedCovers();
-    else{if(savedCoverWrap)savedCoverWrap.hidden=true;if(savedCoverList)savedCoverList.replaceChildren();}
-  });
-  if(window.NEXAUREN_AUTH?.currentUser)loadSavedCovers();
-  byId("cover-upload")?.addEventListener("click",async()=>{
-    const button=byId("cover-upload"),link=byId("cover-upload-link");
-    if(!button)return;
-    button.disabled=true;setStatus(feedback,t.coverUploading||"Uploading artwork to ImageKit…");
-    try{
-      const blob=await new Promise((resolve)=>coverCanvas.toBlob(resolve,"image/png"));
-      if(!blob)throw new Error("cover_export_failed");
-      const baseName=(title.value||"nexauren-release").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"nexauren-release";
-      const file=new File([blob],baseName+".png",{type:"image/png"});
-      const asset=await uploadImageFile(file,"release-cover");
-      if(link){link.href=asset.url;link.hidden=false;link.textContent=t.coverImageUploaded||"Open saved cover";link.dataset.imageUrl=asset.url;}
-      setStatus(feedback,(t.coverImageSaved||"Cover uploaded to ImageKit.")+" · 1080 × 1080");
-      await loadSavedCovers();
-    }catch(error){setStatus(feedback,accountErrorMessage(error));}
-    finally{button.disabled=false;}
-  });
-  byId("cover-copy-image-link")?.addEventListener("click",async()=>{
-    const link=byId("cover-upload-link");
-    if(!link?.dataset.imageUrl){setStatus(feedback,t.coverUploadFirst||"Upload the cover first.");return;}
-    const ok=await copyText(link.dataset.imageUrl);
-    setStatus(feedback,ok?(t.copied||"Copied"):"Copy unavailable.");
-  });
-  window.addEventListener("beforeunload",()=>{if(backgroundImage&&typeof backgroundImage.close==="function")backgroundImage.close();});
-  byId("cover-export")?.addEventListener("click",()=>{
+    byId("cover-export")?.addEventListener("click",()=>{
     draw();coverCanvas.toBlob((blob)=>{
       if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");
       a.href=url;a.download=(title.value||"nexauren-cover").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
