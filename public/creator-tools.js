@@ -67,19 +67,21 @@ function slugDate(value){
   const date=new Date(value);return Number.isNaN(date.getTime())?value:date.toLocaleString(lang,{dateStyle:"medium",timeStyle:"short"});
 }
 
-/* Events: write to D1, keep the owner key only in the creator's browser, share a direct link. */
+/* Events: D1 is the source of truth. New event data and ownership are never stored in browser storage. */
 const eventForm=byId("event-form");
 if(eventForm){
-  const STORE="nexauren-artist-managed-events-v1";
   const feedback=byId("event-feedback"),result=byId("event-result"),shareInput=byId("event-share-url");
   const submit=byId("event-submit"),list=byId("managed-events-list");
-  let editingSlug=null;
-  function getOwned(){return localRead(STORE);}
-  function saveOwned(items){
-    const ok=localStore(STORE,items);
-    if(!ok)setStatus(feedback,t.eventOwnerLost||"Could not save the private management key in this browser.");
-    return ok;
-  }
+  const importButton=byId("event-import-legacy"),coverFile=byId("event-cover"),coverPreview=byId("event-cover-preview");
+  const LEGACY_STORE="nexauren-artist-managed-events-v1";
+  let events=[],editingSlug=null,currentCoverUrl="",signedIn=false,previewUrl=null;
+  const pt=lang==="pt";
+  t.eventOwnerLost=pt?"Os eventos e as permissões de edição ficam na tua conta e no D1, não neste dispositivo.":"Events and edit permissions are stored in your account in D1, not on this device.";
+  t.eventFormNote=pt?"Entra na tua conta para guardar e gerir os eventos. O conteúdo fica no D1, não no telefone.":"Sign in to save and manage events. Event data stays in D1, not on this device.";
+  t.myEvents=pt?"Eventos da tua conta":"Events in your account";
+  t.noMyEvents=pt?"Ainda não tens eventos nesta conta.":"There are no events in this account yet.";
+  t.eventCreatedDesc=pt?"O evento fica ligado à tua conta e pode ser gerido noutros dispositivos.":"This event is linked to your account and can be managed on other devices.";
+  t.eventSignIn=pt?"Entra na tua conta para criar e gerir eventos.":"Sign in to create and manage events.";
   function formPayload(){
     const form=new FormData(eventForm);
     const start=new Date(String(form.get("startsAt")||""));
@@ -91,29 +93,38 @@ if(eventForm){
       creatorName:String(form.get("creatorName")||"").trim(),
       title:String(form.get("title")||"").trim(),
       description:String(form.get("description")||"").trim(),
-      startsAt:start.toISOString(),
-      endsAt:end?end.toISOString():null,
+      startsAt:start.toISOString(),endsAt:end?end.toISOString():null,
       venue:String(form.get("venue")||"").trim(),
       city:String(form.get("city")||"").trim(),
       country:String(form.get("country")||"").trim(),
-      coverUrl:String(form.get("coverUrl")||"").trim(),
+      coverUrl:currentCoverUrl,
       ticketUrl:String(form.get("ticketUrl")||"").trim()
     };
   }
+  function setCoverPreview(url){
+    currentCoverUrl=url||"";
+    if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
+    if(coverPreview){
+      if(currentCoverUrl){coverPreview.src=currentCoverUrl;coverPreview.hidden=false;}
+      else{coverPreview.removeAttribute("src");coverPreview.hidden=true;}
+    }
+  }
   function resetEditor(){
-    eventForm.reset();editingSlug=null;
+    eventForm.reset();editingSlug=null;setCoverPreview("");
     submit.textContent=t.eventCreateButton||"Publish & get share link";
     setStatus(feedback,"");
   }
   function renderOwned(){
     if(!list)return;
-    const owned=getOwned();
     list.replaceChildren();
-    if(!owned.length){
-      const note=document.createElement("p");note.className="tool-feedback";note.textContent=t.noMyEvents||"No events created on this device yet.";list.append(note);return;
+    if(!signedIn){
+      const note=document.createElement("p");note.className="tool-feedback";note.textContent=t.eventSignIn;list.append(note);return;
+    }
+    if(!events.length){
+      const note=document.createElement("p");note.className="tool-feedback";note.textContent=t.noMyEvents||"No events in this account yet.";list.append(note);return;
     }
     const wrap=document.createElement("div");wrap.className="managed-events";
-    owned.forEach((item)=>{
+    events.forEach((item)=>{
       const row=document.createElement("article");row.className="managed-event";
       const info=document.createElement("div");
       const title=document.createElement("strong");title.textContent=item.title||"Untitled event";
@@ -122,7 +133,7 @@ if(eventForm){
       const actions=document.createElement("div");actions.className="managed-actions";
       const copy=document.createElement("button");copy.type="button";copy.textContent=t.copyLink||"Copy link";
       copy.addEventListener("click",async()=>{const ok=await copyText(item.shareUrl);setStatus(feedback,ok?(t.copied||"Copied"):"Copy unavailable.");});
-      const open=document.createElement("button");open.type="button";open.textContent="↗";open.setAttribute("aria-label","Open share page");
+      const open=document.createElement("button");open.type="button";open.textContent="↗";open.setAttribute("aria-label",pt?"Abrir página do evento":"Open event page");
       open.addEventListener("click",()=>window.open(item.shareUrl,"_blank","noopener"));
       const edit=document.createElement("button");edit.type="button";edit.textContent=t.editEvent||"Edit";
       edit.addEventListener("click",()=>beginEdit(item));
@@ -137,65 +148,106 @@ if(eventForm){
     const values={
       creatorName:item.creatorName,title:item.title,description:item.description,
       startsAt:localDateInput(item.startsAt),endsAt:item.endsAt?localDateInput(item.endsAt):"",
-      venue:item.venue,city:item.city,country:item.country,coverUrl:item.coverUrl,ticketUrl:item.ticketUrl
+      venue:item.venue,city:item.city,country:item.country,ticketUrl:item.ticketUrl
     };
     Object.entries(values).forEach(([name,value])=>{const input=eventForm.elements.namedItem(name);if(input)input.value=value||"";});
+    setCoverPreview(item.coverUrl||"");
     submit.textContent=t.eventUpdateButton||"Save changes";
     eventForm.scrollIntoView({behavior:"smooth",block:"start"});
-    setStatus(feedback,"Editing: "+item.title);
+    setStatus(feedback,(t.editEvent||"Editing")+": "+item.title);
+  }
+  async function loadOwned(){
+    if(!signedIn){events=[];renderOwned();return;}
+    try{
+      const payload=await accountRequest("/api/events",{method:"GET"});
+      events=(Array.isArray(payload.events)?payload.events:[]).map((item)=>({...item,shareUrl:location.origin+"/e/"+item.slug}));
+      renderOwned();
+      if(importButton)importButton.hidden=localReadLegacy(LEGACY_STORE).length===0;
+    }catch(error){setStatus(feedback,accountErrorMessage(error));renderOwned();}
   }
   async function cancelEvent(item){
     if(!window.confirm(t.eventCancelConfirm||"Cancel this event?"))return;
     try{
-      const response=await fetch("/api/events/"+encodeURIComponent(item.slug),{
-        method:"DELETE",headers:{Authorization:"Bearer "+item.ownerToken}
-      });
-      const data=await response.json();
-      if(!response.ok)throw new Error(data.error||"cancel_failed");
-      saveOwned(getOwned().filter(x=>x.slug!==item.slug));
+      await accountRequest("/api/events/"+encodeURIComponent(item.slug),{method:"DELETE"});
+      events=events.filter((x)=>x.slug!==item.slug);
       renderOwned();setStatus(feedback,t.eventCancelled||"Event cancelled.");
       if(editingSlug===item.slug)resetEditor();
-    }catch(error){setStatus(feedback,"Could not cancel this event: "+error.message);}
+    }catch(error){setStatus(feedback,accountErrorMessage(error));}
   }
+  async function importLegacyEvents(){
+    if(!signedIn)return;
+    const old=localReadLegacy(LEGACY_STORE);
+    if(!old.length){if(importButton)importButton.hidden=true;return;}
+    if(!window.confirm((t.eventImportConfirm||"Move {count} older events into your account?").replace("{count}",String(old.length))))return;
+    importButton.disabled=true;
+    const remaining=[];let imported=0;
+    for(const item of old){
+      try{
+        await accountRequest("/api/events/claim",{method:"POST",body:{slug:item.slug,ownerToken:item.ownerToken}});
+        imported++;
+      }catch(error){
+        if(error.message==="legacy_event_claim_not_found")continue;
+        remaining.push(item);
+      }
+    }
+    try{if(remaining.length)localStorage.setItem(LEGACY_STORE,JSON.stringify(remaining));else clearLegacy(LEGACY_STORE);}catch{}
+    await loadOwned();
+    setStatus(feedback,(t.eventImported||"Imported {count} events into your account.").replace("{count}",String(imported)));
+    importButton.hidden=remaining.length===0;importButton.disabled=false;
+  }
+  coverFile?.addEventListener("change",()=>{
+    const file=coverFile.files?.[0];
+    if(!file){setCoverPreview(currentCoverUrl);return;}
+    if(previewUrl)URL.revokeObjectURL(previewUrl);
+    previewUrl=URL.createObjectURL(file);
+    if(coverPreview){coverPreview.src=previewUrl;coverPreview.hidden=false;}
+  });
   eventForm.addEventListener("submit",async(event)=>{
     event.preventDefault();
+    if(!signedIn){setStatus(feedback,t.eventSignIn);return;}
     let payload;
     try{payload=formPayload();}catch{setStatus(feedback,t.eventRequired||"Check the event date and required fields.");return;}
     if(!payload.creatorName||!payload.title){setStatus(feedback,t.eventRequired||"Complete the required fields.");return;}
     submit.disabled=true;submit.textContent=t.eventCreating||"Publishing…";
     try{
+      const imageFile=coverFile?.files?.[0];
+      if(imageFile){
+        setStatus(feedback,pt?"A carregar a capa para o ImageKit…":"Uploading the cover to ImageKit…");
+        const asset=await uploadImageFile(imageFile,"event-cover");
+        payload.coverUrl=asset.url;setCoverPreview(asset.url);
+      }
       if(editingSlug){
-        const current=getOwned().find(x=>x.slug===editingSlug);
-        if(!current)throw new Error("Management key missing on this device.");
-        const response=await fetch("/api/events/"+encodeURIComponent(editingSlug),{
-          method:"PATCH",headers:{"content-type":"application/json",Authorization:"Bearer "+current.ownerToken},body:JSON.stringify(payload)
-        });
-        const data=await response.json();if(!response.ok)throw new Error(data.error||"update_failed");
-        const next=getOwned().map(x=>x.slug===editingSlug?{...x,...payload,shareUrl:data.shareUrl}:x);
-        saveOwned(next);renderOwned();shareInput.value=data.shareUrl;result.hidden=false;
+        const data=await accountRequest("/api/events/"+encodeURIComponent(editingSlug),{method:"PATCH",body:payload});
+        shareInput.value=data.shareUrl||location.origin+"/e/"+editingSlug;result.hidden=false;
         setStatus(feedback,t.eventUpdated||"Event updated.");resetEditor();
       }else{
-        const response=await fetch("/api/events",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
-        const data=await response.json();if(!response.ok)throw new Error(data.message||data.error||"create_failed");
-        const item={...payload,slug:data.event.slug,ownerToken:data.ownerToken,shareUrl:data.shareUrl,createdAt:new Date().toISOString()};
-        const saved=saveOwned([item,...getOwned()]);
-        renderOwned();shareInput.value=data.shareUrl;result.hidden=false;
-        eventForm.reset();
-        setStatus(feedback,saved?(t.eventCreated||"Your event is ready to share."):(t.eventOwnerLost||"Keep the share link, but this browser could not save the management key."));
+        const data=await accountRequest("/api/events",{method:"POST",body:payload});
+        shareInput.value=data.shareUrl;result.hidden=false;
+        eventForm.reset();editingSlug=null;setCoverPreview("");
+        setStatus(feedback,t.eventCreated||"Your event is ready to share.");
       }
+      await loadOwned();
     }catch(error){
-      console.error("Event creation/management error",error);
-      let message=error.message;
-      if(message==="rate_limit")message=t.eventRateLimit||message;
-      setStatus(feedback,message||t.eventError||"Could not save event.");
+      console.error("Event save failed",error);
+      setStatus(feedback,accountErrorMessage(error));
       submit.textContent=editingSlug?(t.eventUpdateButton||"Save changes"):(t.eventCreateButton||"Publish");
-    }finally{submit.disabled=false;}
+    }finally{submit.disabled=!signedIn;}
   });
   byId("event-reset")?.addEventListener("click",resetEditor);
+  importButton?.addEventListener("click",importLegacyEvents);
   byId("event-copy-share")?.addEventListener("click",async()=>{
     const ok=await copyText(shareInput.value);setStatus(feedback,ok?(t.copied||"Copied"):"Copy unavailable.");
   });
-  renderOwned();
+  window.addEventListener("nexauren:auth-state",(event)=>{
+    signedIn=Boolean(event.detail?.user);
+    submit.disabled=!signedIn;
+    if(!signedIn){events=[];editingSlug=null;resetEditor();setStatus(feedback,t.eventSignIn);}
+    loadOwned();
+  });
+  signedIn=Boolean(window.NEXAUREN_AUTH?.currentUser);
+  submit.disabled=!signedIn;
+  if(signedIn)loadOwned();else renderOwned();
+  if(importButton)importButton.hidden=localReadLegacy(LEGACY_STORE).length===0;
 }
 
 /* Audio Converter: trim, fades, normalize, mono/stereo WAV output. */
