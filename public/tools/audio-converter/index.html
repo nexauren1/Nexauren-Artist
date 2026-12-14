@@ -49,7 +49,18 @@
   <main class="detail-main shell"><div class="breadcrumbs"><a href="/" data-i18n="homeCrumb"></a><span>/</span><a href="/tools/audio-converter/" data-i18n="navTools"></a><span>/</span><b data-i18n="audioTitle"></b></div>
     <section class="detail-hero"><div class="detail-copy reveal"><span class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="audioEyebrow"></span></span><span class="detail-number">AUDIO / CONVERSION</span><h1 data-i18n="audioTitle"></h1><p data-i18n="audioDesc"></p>
       <div class="detail-actions"><a class="button button-primary" href="#workspace"><span data-i18n="openTool"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="button button-ghost" href="/"><span data-i18n="back"></span></a></div></div><div class="detail-visual audio-visual"><div class="visual-wave"><i style="--bar:12px;--delay:0s"></i><i style="--bar:24px;--delay:0.04s"></i><i style="--bar:38px;--delay:0.08s"></i><i style="--bar:20px;--delay:0.12s"></i><i style="--bar:48px;--delay:0.16s"></i><i style="--bar:30px;--delay:0.2s"></i><i style="--bar:58px;--delay:0.24s"></i><i style="--bar:34px;--delay:0.28s"></i><i style="--bar:22px;--delay:0.32s"></i><i style="--bar:46px;--delay:0.36s"></i><i style="--bar:28px;--delay:0.4s"></i><i style="--bar:54px;--delay:0.44s"></i><i style="--bar:18px;--delay:0.48s"></i><i style="--bar:40px;--delay:0.52s"></i><i style="--bar:24px;--delay:0.56s"></i><i style="--bar:48px;--delay:0.6s"></i><i style="--bar:16px;--delay:0.64s"></i><i style="--bar:36px;--delay:0.68s"></i><i style="--bar:22px;--delay:0.72s"></i><i style="--bar:42px;--delay:0.76s"></i></div><span class="visual-orbit-text">SOUND / SIGNAL / WAV</span><div class="visual-disc"><span>WAV</span></div></div></section>
-    <section id="workspace" class="workspace-card reveal"><div class="workspace-card-head"><div><span class="eyebrow"><span class="eyebrow-line"></span>01 / AUDIO</span><h2 data-i18n="audioEyebrow"></h2><p data-i18n="audioPrivacy"></p></div><span class="workspace-state"><i></i> LOCAL TOOL</span></div>
+<section class="tool-guide" aria-labelledby="guide-audio">
+  <div class="tool-guide-heading">
+    <span class="eyebrow"><span class="eyebrow-line"></span>QUICK START</span>
+    <h2 id="guide-audio" data-i18n="guideAudioTitle">Converte o teu áudio em três passos</h2>
+  </div>
+  <ol class="tool-guide-steps">
+    <li><span>01</span><p data-i18n="guideAudio1"></p></li>
+    <li><span>02</span><p data-i18n="guideAudio2"></p></li>
+    <li><span>03</span><p data-i18n="guideAudio3"></p></li>
+  </ol>
+</section>
+        <section id="workspace" class="workspace-card reveal"><div class="workspace-card-head"><div><span class="eyebrow"><span class="eyebrow-line"></span>01 / AUDIO</span><h2 data-i18n="audioEyebrow"></h2><p data-i18n="audioPrivacy"></p></div><span class="workspace-state"><i></i> LOCAL TOOL</span></div>
     <div class="audio-converter"><label class="upload-zone" for="audio-file"><span class="upload-icon">↑</span><strong data-i18n="chooseFile"></strong><small data-i18n="dropHint"></small><em data-i18n="formatHint"></em><input id="audio-file" type="file" accept="audio/*"></label>
     <div class="audio-file-card" id="audio-file-card" hidden><span class="file-wave"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 25h4l4-12 6 24 6-30 6 25 5-15 4 8h4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="file-info"><b id="audio-file-name"></b><small id="audio-file-info">—</small></span><button class="quiet-button" id="remove-audio" type="button" aria-label="Remove file" data-i18n="remove">×</button></div>
     <div class="audio-preview-wrap" id="audio-preview-wrap" hidden><audio id="audio-preview" controls preload="metadata"></audio></div>
