@@ -107,6 +107,11 @@ for (const requiredPath of ["/", "/tools/*", "/events/*", "/robots.txt", "/sitem
 assert.equal(wrangler.d1_databases[0].database_name, "artist-test-db");
 
 const authJs = read("public/auth.js");
+assert.ok(authJs.includes("firebasejs/13.4.0"), "Firebase SDK CDN version missing");
+assert.ok(!lyricsJs.includes("localStorage.setItem("), "Lyrics must never be newly saved in local storage");
+assert.ok(!creatorToolsCode.includes("localStorage.setItem("), "New events and setlists must never be written to local storage");
+assert.ok(worker.includes('"image/jpeg"') && worker.includes('"image/png"') && worker.includes('"image/webp"'), "ImageKit upload must accept only JPEG, PNG and WebP");
+assert.ok(worker.includes("file.size>10*1024*1024"), "ImageKit upload size limit missing");
 const lyricsJs = read("public/lyrics.js");
 const firebaseConfig = read("public/firebase-config.js");
 const creatorToolsCode = read("public/creator-tools.js");
@@ -116,7 +121,6 @@ const productionConfig = JSON.parse(read("wrangler.production.jsonc"));
 const productionPreflight = read("scripts/prepare-production.mjs");
 const devVarsExample = read(".dev.vars.example");
 
-assert.match(authJs, /firebasejs\\/13\\.4\\.0/);
 assert.match(authJs, /indexedDBLocalPersistence/);
 assert.match(authJs, /signInWithEmailAndPassword/);
 assert.match(authJs, /GoogleAuthProvider/);
@@ -126,7 +130,6 @@ assert.match(lyricsJs, /import "\.\/auth\.js"/);
 assert.match(lyricsJs, /\/api\/lyrics/);
 assert.match(lyricsJs, /method:"PUT"/);
 assert.match(lyricsJs, /method:"DELETE"/);
-assert.doesNotMatch(lyricsJs, /localStorage\\.setItem/, "Lyrics must never be newly saved in local storage");
 assert.match(lyricsJs, /nexauren-artist-lyrics-v1/, "Legacy lyrics import support missing");
 assert.doesNotMatch(appJs, /nexauren-artist-lyrics-v1/, "Old local lyrics editor must not be active in app.js");
 assert.doesNotMatch(appJs, /\/api\/events\?limit/, "Home page must not request a public event listing");
@@ -137,7 +140,6 @@ assert.match(creatorToolsCode, /\/api\/media\/upload/);
 assert.match(creatorToolsCode, /uploadImageFile/);
 assert.match(creatorToolsCode, /nexauren-artist-managed-events-v1/);
 assert.match(creatorToolsCode, /nexauren-artist-setlist-v1/);
-assert.doesNotMatch(creatorToolsCode, /localStorage\\.setItem/, "New event and setlist data must never be written to local storage");
 assert.doesNotMatch(creatorToolsCode, /function localStore/, "Local persistence helper must be removed");
 
 assert.match(worker, /accounts:lookup/);
@@ -147,10 +149,6 @@ assert.match(worker, /\/api\/setlist/);
 assert.match(worker, /\/api\/media\/upload/);
 assert.match(worker, /upload\.imagekit\.io\/api\/v1\/files\/upload/);
 assert.match(worker, /IMAGEKIT_PRIVATE_KEY/);
-assert.match(worker, /image\\/jpeg/);
-assert.match(worker, /image\\/png/);
-assert.match(worker, /image\\/webp/);
-assert.match(worker, /file\\.size>10\\*1024\\*1024/);
 assert.doesNotMatch(worker, /\/api\/(audio|midi)(\/|["])/i, "Audio and MIDI upload endpoints must not exist");
 assert.doesNotMatch(worker, /localStorage/, "Worker must not use browser storage");
 assert.match(migration, /CREATE TABLE IF NOT EXISTS setlists/);
