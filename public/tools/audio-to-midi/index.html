@@ -30,12 +30,11 @@
   <meta name="twitter:description" content="Convert a clean melody into an editable MIDI file in your browser.">
   <title>Audio to MIDI — Nexauren Artist</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=20261214-3">
+  <link rel="stylesheet" href="/styles.css?v=20261214-4">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Audio to MIDI — Nexauren Artist","description":"Convert audio into editable polyphonic MIDI with Spotify Basic Pitch in the browser.","url":"https://artist.nexaurenstory.com/tools/audio-to-midi/","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Nexauren Artist","url":"https://artist.nexaurenstory.com"}}</script>
   <script src="/translations.js" defer></script>
-  <script src="/creator-translations.js" defer></script>
-  <script src="/app.js" defer></script>
-  <script src="/audio-midi.js?v=20261214-3" defer></script>
+    <script src="/app.js" defer></script>
+  <script src="/audio-midi.js?v=20261214-4" defer></script>
 </head>
 <body class="page-midi" data-page="midi">
   <div class="site-grain" aria-hidden="true"></div>
@@ -110,7 +109,7 @@
             <label class="midi-field"><span data-midi-copy="engine">Transcription engine</span><select id="midi-engine"><option value="auto" selected data-midi-copy="engineAuto">Auto · Spotify + melody backup</option><option value="spotify" data-midi-copy="engineSpotify">Spotify Basic Pitch only</option><option value="yin" data-midi-copy="engineYin">Melody backup · YIN</option></select></label>
             <label class="midi-field"><span data-midi-copy="a4">Frequency display reference</span><select id="midi-a4"><option value="440">A4 · 440 Hz</option><option value="432">A4 · 432 Hz</option><option value="442">A4 · 442 Hz</option></select></label>
             <label class="midi-field"><span data-midi-copy="low">Lowest note</span><select id="midi-low"><option value="27.5" selected>A0 · 27.5 Hz</option><option value="41.2">E1 · 41 Hz</option><option value="55">A1 · 55 Hz</option><option value="65.4">C2 · 65 Hz</option><option value="82.4">E2 · 82 Hz</option><option value="98">G2 · 98 Hz</option><option value="110">A2 · 110 Hz</option><option value="130.8">C3 · 131 Hz</option></select></label>
-            <label class="midi-field"><span data-midi-copy="high">Highest note</span><select id="midi-high"><option value="440">A4 · 440 Hz</option><option value="659">E5 · 659 Hz</option><option value="880" selected>A5 · 880 Hz</option><option value="1108">C♯6 · 1108 Hz</option><option value="1400">F6 · 1400 Hz</option><option value="1760">A6 · 1760 Hz</option><option value="2093">C7 · 2093 Hz</option><option value="4186">C8 · 4186 Hz</option></select></label>
+            <label class="midi-field"><span data-midi-copy="high">Highest note</span><select id="midi-high"><option value="440">A4 · 440 Hz</option><option value="659">E5 · 659 Hz</option><option value="880" selected>A5 · 880 Hz</option><option value="1108">C♯6 · 1108 Hz</option><option value="1400">F6 · 1400 Hz</option><option value="1760">A6 · 1760 Hz</option><option value="2093" selected>C7 · 2093 Hz</option><option value="4186">C8 · 4186 Hz</option></select></label>
             <label class="midi-field"><span data-midi-copy="tempo">MIDI tempo (BPM)</span><input id="midi-bpm" type="number" min="40" max="240" value="120" inputmode="numeric"></label>
             <label class="midi-field"><span data-midi-copy="quantize">Timing grid</span><select id="midi-quantize"><option value="0" data-midi-copy="quantizeOff">Free timing</option><option value="120" data-midi-copy="sixteenth">1/16 note</option><option value="240" data-midi-copy="eighth">1/8 note</option><option value="480" data-midi-copy="quarter">1/4 note</option></select></label>
             <label class="midi-field"><span data-midi-copy="minLength">Minimum note length</span><select id="midi-min-duration"><option value="0.07">0.07 s</option><option value="0.10" selected>0.10 s</option><option value="0.15">0.15 s</option><option value="0.20">0.20 s</option><option value="0.30">0.30 s</option></select></label>
