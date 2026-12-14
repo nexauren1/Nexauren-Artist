@@ -196,6 +196,7 @@
       return;
     }
     selectedStemFiles = selected;
+    outputBaseName = getStemDisplayName(selected[0]).toLowerCase().replace(/[^a-z0-9-_]+/g, "-") || "nexauren-stems";
     stemStatus.textContent = selected.length + " separated track(s): " + selected.map((file) => file.name).join(", ");
     stemClearButton.disabled = false;
     updateConvertAvailability();
@@ -822,6 +823,7 @@
     $("midi-download").disabled = true;
     $("midi-csv").disabled = true;
     $("midi-remove").disabled = true;
+    stemClearButton.disabled = true;
     fileInput.disabled = true;
     stemFileInput.disabled = true;
     dropzone.classList.add("is-processing");
@@ -885,8 +887,10 @@
           }
         }
 
-        trackNotes.forEach((note) => { note.trackName = trackName; });
-        allNotes.push(...trackNotes);
+        for (const note of trackNotes) {
+          note.trackName = trackName;
+          allNotes.push(note);
+        }
         if (!trackNotes.length) {
           setStatus("No stable notes found in " + trackName + ". It will be omitted from the MIDI.", "busy");
         }
@@ -919,6 +923,7 @@
       }
       convertButton.disabled = !selectedFile && selectedStemFiles.length === 0;
       $("midi-remove").disabled = !selectedFile;
+      stemClearButton.disabled = selectedStemFiles.length === 0;
       fileInput.disabled = false;
       stemFileInput.disabled = false;
       dropzone.classList.remove("is-processing");
