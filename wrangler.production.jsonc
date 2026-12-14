@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "artist",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-13",
+  "routes": [
+    { "pattern": "artist.nexaurenstory.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/tools/*", "/community/*", "/events/*", "/robots.txt", "/sitemap.xml", "/api/*", "/e/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "artist-db",
+      "database_id": "REPLACE_WITH_PRODUCTION_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "IMAGEKIT_CDN_HOST": "ik.imagekit.io"
+  },
+  "observability": { "enabled": true }
+}
