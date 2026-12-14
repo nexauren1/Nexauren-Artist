@@ -1,9 +1,106 @@
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
-  "x-content-type-options": "nosniff"
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin"
 };
 
+const PRODUCTION_HOST = "artist.nexaurenstory.com";
+const PRODUCTION_ORIGIN = "https://" + PRODUCTION_HOST;
+const INDEXABLE_PATHS = new Set([
+  "/",
+  "/tools/audio-converter/",
+  "/tools/audio-to-midi/",
+  "/tools/lyrics-studio/",
+  "/tools/cover-maker/",
+  "/tools/qr-code-generator/",
+  "/tools/setlist-builder/",
+  "/events/"
+]);
+const SITEMAP_PATHS = [
+  "/",
+  "/tools/audio-converter/",
+  "/tools/audio-to-midi/",
+  "/tools/lyrics-studio/",
+  "/tools/cover-maker/",
+  "/tools/qr-code-generator/",
+  "/tools/setlist-builder/",
+  "/events/"
+];
+
+function withSecurityHeaders(response) {
+  const headers = new Headers(response.headers);
+  headers.set("x-content-type-options", "nosniff");
+  headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  headers.set("x-frame-options", "SAMEORIGIN");
+  headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
+function robotsResponse(isProduction) {
+  const body = isProduction
+    ? "User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: " + PRODUCTION_ORIGIN + "/sitemap.xml\n"
+    : "User-agent: *\nDisallow: /\n";
+  return new Response(body, {
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "public, max-age=300",
+      "x-content-type-options": "nosniff"
+    }
+  });
+}
+
+function sitemapResponse(isProduction) {
+  if (!isProduction) return new Response("Not found", { status: 404 });
+  const urls = SITEMAP_PATHS.map((path) =>
+    "<url><loc>" + PRODUCTION_ORIGIN + path + "</loc></url>"
+  ).join("");
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>";
+  return new Response(xml, {
+    headers: {
+      "content-type": "application/xml; charset=utf-8",
+      "cache-control": "public, max-age=3600",
+      "x-content-type-options": "nosniff"
+    }
+  });
+}
+
+function prepareProductionHtml(response, pathname) {
+  const indexable = INDEXABLE_PATHS.has(pathname);
+  return new HTMLRewriter()
+    .on('meta[name="robots"]', {
+      element(element) {
+        element.setAttribute("content", indexable ? "index,follow" : "noindex,follow");
+      }
+    })
+    .on('meta[property="og:image"]', {
+      element(element) {
+        element.setAttribute("content", PRODUCTION_ORIGIN + "/social-preview.svg");
+      }
+    })
+    .on('meta[name="twitter:image"]', {
+      element(element) {
+        element.setAttribute("content", PRODUCTION_ORIGIN + "/social-preview.svg");
+      }
+    })
+    .on(".test-ribbon", {
+      element(element) {
+        element.remove();
+      }
+    })
+    .on(".footer-note", {
+      text(text) {
+        const next = text.text.replace(/\s*[·•]\s*TEST\b/g, " · 2026");
+        if (next !== text.text) text.replace(next);
+      }
+    })
+    .transform(response);
+}
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...extraHeaders } });
 }
@@ -202,8 +299,9 @@ async function handleApi(request,env) {
       const result=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('artists','artist_links','events','lyrics','event_creation_limits')").all();
       const found=new Set((result.results||[]).map(row=>row.name));
       const missing=["artists","artist_links","events","lyrics","event_creation_limits"].filter(name=>!found.has(name));
+      const service = new URL(request.url).hostname === PRODUCTION_HOST ? "nexauren-artist" : "nexauren-artist-test";
       return missing.length?json({ok:false,database:"connected",schema:"pending_migrations",missing_tables:missing},503)
-        :json({ok:true,service:"nexauren-artist-test",database:"connected",schema:"ready",eventMode:"creator-share-only"});
+        :json({ok:true,service,database:"connected",schema:"ready",eventMode:"creator-share-only"});
     } catch(error) { console.error("D1 health check failed:",error); return json({ok:false,database:"unavailable"},503); }
   }
   if(path==="/api/events"||path.startsWith("/api/events/")) return eventApi(request,env,url);
@@ -222,16 +320,41 @@ async function handleApi(request,env) {
 
 export default {
   async fetch(request,env) {
-    const url=new URL(request.url);
-    if(url.pathname==="/api"||url.pathname.startsWith("/api/")) return handleApi(request,env);
+    const url = new URL(request.url);
+    const isProduction = url.hostname === PRODUCTION_HOST;
+
+    if (url.pathname === "/robots.txt" && (request.method === "GET" || request.method === "HEAD")) {
+      return withSecurityHeaders(robotsResponse(isProduction));
+    }
+    if (url.pathname === "/sitemap.xml" && (request.method === "GET" || request.method === "HEAD")) {
+      return withSecurityHeaders(sitemapResponse(isProduction));
+    }
+
+    if(url.pathname==="/api"||url.pathname.startsWith("/api/")) {
+      return withSecurityHeaders(await handleApi(request,env));
+    }
+
     const eventMatch=url.pathname.match(/^\/e\/([a-z0-9-]+)\/?$/i);
     if(eventMatch) {
-      if(request.method!=="GET"&&request.method!=="HEAD") return new Response("Method not allowed",{status:405,headers:{allow:"GET, HEAD"}});
+      if(request.method!=="GET"&&request.method!=="HEAD") {
+        return withSecurityHeaders(new Response("Method not allowed",{status:405,headers:{allow:"GET, HEAD"}}));
+      }
       try {
         const event=await getPublicEvent(env,eventMatch[1]);
-        return event?renderEventPage(event,url.origin):new Response("Event not found",{status:404,headers:{"content-type":"text/plain; charset=utf-8"}});
-      } catch(error) { console.error("Shared event page failed:",error); return new Response("Event page temporarily unavailable",{status:503}); }
+        const response = event
+          ? renderEventPage(event,url.origin)
+          : new Response("Event not found",{status:404,headers:{"content-type":"text/plain; charset=utf-8"}});
+        return withSecurityHeaders(response);
+      } catch(error) {
+        console.error("Shared event page failed:",error);
+        return withSecurityHeaders(new Response("Event page temporarily unavailable",{status:503}));
+      }
     }
-    return env.ASSETS.fetch(request);
+
+    let response = await env.ASSETS.fetch(request);
+    if (isProduction && response.headers.get("content-type")?.includes("text/html")) {
+      response = prepareProductionHtml(response, url.pathname);
+    }
+    return withSecurityHeaders(response);
   }
 };
