@@ -148,7 +148,7 @@ assert.match(worker, /\/api\/lyrics/);
 assert.match(worker, /\/api\/setlist/);
 assert.match(worker, /\/api\/media\/upload/);
 assert.match(worker, /async function mediaListApi/);
-assert.match(worker, /\/api\/media\") return mediaListApi/);
+assert.ok(worker.includes('if(path==="/api/media") return mediaListApi'), "Account media listing route missing");
 assert.match(worker, /FROM media_assets WHERE artist_id/);
 assert.match(worker, /upload\.imagekit\.io\/api\/v1\/files\/upload/);
 assert.match(worker, /IMAGEKIT_PRIVATE_KEY/);
