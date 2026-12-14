@@ -221,8 +221,11 @@ assert.match(setlistCode, /text\.match\(\/\^\(\\d\{1,3\}\):\(\[0-5\]\\d\)\$\//, 
 assert.match(setlistCode, /duration\.type="text"/, "Setlist duration should use a controlled text field");
 assert.match(setlistCode, /setlist-export.*setlistDurationInvalid/s, "Setlist export should reject invalid durations");
 assert.match(setlistCode, /aria-invalid/, "Setlist duration errors must be exposed to assistive technology");
-assert.match(setlistCode, /Move song up/);
-assert.match(setlistCode, /Move song down/);
+assert.match(setlistCode, /setlist-track-title/);
+assert.match(setlistCode, /setlist-track-duration/);
+assert.match(setlistCode, /setlist-row-number/);
+assert.match(setlistCode, /setAttribute\("aria-label"/);
+assert.match(setlistCode, /queueSave\(false\)/);
 
 const workerModule = await import("data:text/javascript;base64," + Buffer.from(worker).toString("base64"));
 const handler = workerModule.default;
