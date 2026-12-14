@@ -156,14 +156,13 @@ body:before,body:after{position:fixed;z-index:-2;width:580px;height:580px;border
 .midi-stem-picker input::file-selector-button{margin-inline-end:9px;padding:8px 10px;border:1px solid rgba(147,228,201,.25);border-radius:7px;background:rgba(147,228,201,.08);color:#b4ecd9;font:inherit;cursor:pointer}
 .midi-stem-picker small{color:#948a9d;font-size:8px;font-weight:500;line-height:1.6;overflow-wrap:anywhere}
 .midi-note-table{min-width:500px}
+body.page-midi .site-grain{display:none}
+body.page-midi:before,body.page-midi:after{display:none}
+body.page-midi .site-header{backdrop-filter:none;background:rgba(16,16,25,.97)}
 @media(max-width:700px){
   .midi-stem-helper{grid-template-columns:1fr;gap:12px;padding:14px}
-  .site-grain{display:none}
-  body:before,body:after{display:none}
-  .site-header{backdrop-filter:none;background:rgba(16,16,25,.97)}
-  .art-vinyl,.art-cover,.ticker-track{animation:none!important}
-  .midi-panel,.midi-side-card,.midi-results-panel{box-shadow:0 8px 24px rgba(0,0,0,.14)}
-  .midi-hero-art{box-shadow:none}
+  body.page-midi .midi-panel,body.page-midi .midi-side-card,body.page-midi .midi-results-panel{box-shadow:0 8px 24px rgba(0,0,0,.14)}
+  body.page-midi .midi-hero-art{box-shadow:none}
 }
 .midi-stem-picker button{justify-self:start;padding:7px 9px;border:1px solid rgba(255,255,255,.11);border-radius:7px;background:rgba(255,255,255,.035);color:#aaa1b1;font:inherit;font-size:8px;cursor:pointer}
 .midi-stem-picker button:disabled{opacity:.4;cursor:not-allowed}
