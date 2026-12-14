@@ -170,7 +170,7 @@ if(eventForm){
       const payload=await accountRequest("/api/events",{method:"GET"});
       events=(Array.isArray(payload.events)?payload.events:[]).map((item)=>({...item,shareUrl:location.origin+"/e/"+item.slug}));
       renderOwned();
-      if(importButton)importButton.hidden=localReadLegacy(LEGACY_STORE).length===0;
+      if(importButton)importButton.hidden=!signedIn||localReadLegacy(LEGACY_STORE).length===0;
     }catch(error){setStatus(feedback,accountErrorMessage(error));renderOwned();}
   }
   async function cancelEvent(item){
@@ -255,7 +255,7 @@ if(eventForm){
   signedIn=Boolean(window.NEXAUREN_AUTH?.currentUser);
   submit.disabled=!signedIn;
   if(signedIn)loadOwned();else renderOwned();
-  if(importButton)importButton.hidden=localReadLegacy(LEGACY_STORE).length===0;
+  if(importButton)importButton.hidden=!signedIn||localReadLegacy(LEGACY_STORE).length===0;
 }
 
 /* Audio Converter: trim, fades, normalize, mono/stereo WAV output. */
