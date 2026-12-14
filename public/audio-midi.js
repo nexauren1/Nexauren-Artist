@@ -10,7 +10,7 @@
       settings:"Transcription settings", a4:"Frequency display reference", low:"Lowest note", high:"Highest note",
       tempo:"MIDI tempo (BPM)", quantize:"Timing grid", quantizeOff:"Free timing", sixteenth:"1/16 note", eighth:"1/8 note", quarter:"1/4 note",
       sensitivity:"Onset threshold", gate:"Note activation threshold", minLength:"Minimum note length",
-      convert:"Detect notes and create MIDI", processing:"Analysing audio…", modelLoading:"Loading Spotify Basic Pitch model…", preparing:"Preparing audio at 22.05 kHz…", modelError:"Could not load the AI model. Check your internet connection and try again.", analysing:"Detecting simultaneous notes", results:"Transcription results",
+      convert:"Detect notes and create MIDI", processing:"Analysing audio…", modelLoading:"Loading Spotify Basic Pitch model…", preparing:"Preparing audio at 22.05 kHz…", modelError:"Could not load the AI model. Check your internet connection and try again.", engine:"Transcription engine", engineAuto:"Auto · Spotify + melody backup", engineSpotify:"Spotify Basic Pitch only", engineYin:"Melody backup · YIN", fallbackProcessing:"Using melody backup", fallbackUsed:"Spotify did not detect notes. The melody backup found results.", analysing:"Detecting simultaneous notes", results:"Transcription results",
       downloadMidi:"Download MIDI", downloadCsv:"Export note list (CSV)", preview:"Audio preview", waveform:"Waveform",
       notesDetected:"Notes detected", duration:"Audio duration", pitchRange:"Pitch range", noteTable:"Detected notes",
       note:"Note", start:"Start (s)", length:"Length (s)", frequency:"Frequency", activation:"Activation", noNotes:"No notes passed the current thresholds. Try lowering the thresholds or adjusting the note range.",
@@ -29,7 +29,7 @@
       settings:"Definições da transcrição", a4:"Referência de frequência", low:"Nota mais grave", high:"Nota mais aguda",
       tempo:"Tempo MIDI (BPM)", quantize:"Grelha rítmica", quantizeOff:"Tempo livre", sixteenth:"Semicolcheia (1/16)", eighth:"Colcheia (1/8)", quarter:"Semínima (1/4)",
       sensitivity:"Limiar de início da nota", gate:"Limiar de ativação da nota", minLength:"Duração mínima da nota",
-      convert:"Detetar notas e criar MIDI", processing:"A analisar o áudio…", modelLoading:"A carregar o modelo Spotify Basic Pitch…", preparing:"A preparar o áudio a 22,05 kHz…", modelError:"Não foi possível carregar o modelo de IA. Verifica a ligação à internet e tenta novamente.", analysing:"A detetar várias notas ao mesmo tempo", results:"Resultados da transcrição",
+      convert:"Detetar notas e criar MIDI", processing:"A analisar o áudio…", modelLoading:"A carregar o modelo Spotify Basic Pitch…", preparing:"A preparar o áudio a 22,05 kHz…", modelError:"Não foi possível carregar o modelo de IA. Verifica a ligação à internet e tenta novamente.", engine:"Motor de transcrição", engineAuto:"Automático · Spotify + alternativa de melodia", engineSpotify:"Apenas Spotify Basic Pitch", engineYin:"Alternativa para melodia · YIN", fallbackProcessing:"A utilizar o detetor alternativo", fallbackUsed:"O Spotify não detetou notas. A alternativa de melodia encontrou resultados." analysing:"A detetar várias notas ao mesmo tempo", results:"Resultados da transcrição",
       downloadMidi:"Descarregar MIDI", downloadCsv:"Exportar lista de notas (CSV)", preview:"Pré-visualização do áudio", waveform:"Forma de onda",
       notesDetected:"Notas detetadas", duration:"Duração do áudio", pitchRange:"Extensão das notas", noteTable:"Notas detetadas",
       note:"Nota", start:"Início (s)", length:"Duração (s)", frequency:"Frequência", activation:"Ativação", noNotes:"Não foram detetadas notas com estes limiares. Experimenta reduzi-los ou ajustar o intervalo de notas.",
@@ -55,7 +55,7 @@
       ready:"Listo. Elige una grabación de melodía para comenzar.", tooLarge:"El archivo supera 25 MB.", badFile:"Elige un archivo de audio compatible.",
       tooLong:"Esta versión admite grabaciones de hasta 2 minutos.", decodeError:"El navegador no pudo decodificar el audio. Prueba WAV o MP3.",
       noSupport:"Este navegador no admite el procesamiento de audio.", invalidRange:"La nota más aguda debe ser superior a la más grave.",
-      error:"No se pudo analizar el audio.", done:"Archivo MIDI creado. Revisa las notas y expórtalo.",
+      error:"No se pudo analizar el audio.", engine:"Motor de transcripción", engineAuto:"Automático · Spotify + alternativa", engineSpotify:"Solo Spotify Basic Pitch", engineYin:"Alternativa de melodía · YIN", fallbackProcessing:"Usando el detector alternativo", fallbackUsed:"Spotify no detectó notas. El detector alternativo encontró resultados." done:"Archivo MIDI creado. Revisa las notas y expórtalo.",
       privacy:"Privacidad desde el diseño", privacyText:"El audio se analiza en el navegador. No se sube ningún archivo a Nexauren.",
       limits:"Transcripción polifónica", limitsText:"Spotify Basic Pitch detecta varias notas simultáneas. Funciona mejor con un instrumento a la vez; las mezclas completas aún pueden generar notas adicionales o perder algunas.",
       steps:"Cómo usarlo", step1:"1. Elige una grabación breve y limpia.", step2:"2. Ajusta el rango y el tempo.", step3:"3. Analiza y exporta el MIDI.",
@@ -73,7 +73,7 @@
       note:"Note", start:"Début (s)", length:"Durée (s)", frequency:"Fréquence", activation:"Activation", ready:"Prêt. Choisis un enregistrement mélodique.",
       tooLarge:"Le fichier dépasse 25 Mo.", badFile:"Choisis un fichier audio compatible.", tooLong:"Cette version accepte les enregistrements de 2 minutes maximum.",
       decodeError:"Le navigateur ne peut pas décoder cet audio. Essaie WAV ou MP3.", noSupport:"Ce navigateur ne prend pas en charge le traitement audio.",
-      invalidRange:"La note la plus haute doit dépasser la plus basse.", error:"Impossible d’analyser l’audio.", done:"Fichier MIDI créé. Vérifie les notes avant l’export.",
+      invalidRange:"La note la plus haute doit dépasser la plus basse.", error:"Impossible d’analyser l’audio.", engine:"Moteur de transcription", engineAuto:"Automatique · Spotify + solution de secours", engineSpotify:"Spotify Basic Pitch uniquement", engineYin:"Solution mélodie · YIN", fallbackProcessing:"Utilisation du détecteur de secours", fallbackUsed:"Spotify n’a détecté aucune note. Le détecteur de secours a trouvé des résultats." done:"Fichier MIDI créé. Vérifie les notes avant l’export.",
       noNotes:"Aucune note stable détectée. Essaie un enregistrement plus propre ou ajuste la plage.", privacy:"Conçu pour la confidentialité",
       privacyText:"L’audio est analysé dans ton navigateur. Aucun fichier n’est envoyé à Nexauren.",
       limits:"Transcription polyphonique", limitsText:"Spotify Basic Pitch détecte plusieurs notes simultanées. Il fonctionne mieux avec un instrument à la fois ; les mixages complets peuvent encore produire des notes en trop ou en manquer.",
@@ -92,7 +92,7 @@
       note:"Nada", start:"Mulai (d)", length:"Durasi (d)", frequency:"Frekuensi", activation:"Aktivasi", ready:"Siap. Pilih rekaman melodi untuk memulai.",
       tooLarge:"File melebihi 25 MB.", badFile:"Pilih file audio yang didukung.", tooLong:"Versi ini mendukung rekaman hingga 2 menit.",
       decodeError:"Browser tidak dapat membaca audio ini. Coba WAV atau MP3.", noSupport:"Browser ini tidak mendukung pemrosesan audio.",
-      invalidRange:"Nada tertinggi harus lebih tinggi dari nada terendah.", error:"Audio tidak dapat dianalisis.", done:"File MIDI dibuat. Periksa nada lalu ekspor.",
+      invalidRange:"Nada tertinggi harus lebih tinggi dari nada terendah.", error:"Audio tidak dapat dianalisis.", engine:"Mesin transkripsi", engineAuto:"Otomatis · Spotify + cadangan melodi", engineSpotify:"Hanya Spotify Basic Pitch", engineYin:"Cadangan melodi · YIN", fallbackProcessing:"Menggunakan detektor cadangan", fallbackUsed:"Spotify tidak mendeteksi nada. Detektor cadangan menemukan hasil." done:"File MIDI dibuat. Periksa nada lalu ekspor.",
       noNotes:"Tidak ada nada stabil yang terdeteksi. Coba rekaman yang lebih bersih atau ubah rentangnya.",
       privacy:"Privasi sejak awal", privacyText:"Audio dianalisis di browser. Tidak ada file yang diunggah ke Nexauren.",
       limits:"Transkripsi polifonik", limitsText:"Spotify Basic Pitch dapat mendeteksi beberapa nada sekaligus. Hasil terbaik biasanya dengan satu instrumen; campuran penuh masih dapat menghasilkan nada tambahan atau melewatkan nada.",
@@ -309,6 +309,139 @@
     return names[number % 12] + (Math.floor(number / 12) - 1);
   }
 
+  // Legacy YIN fallback retained for clean, monophonic melody recordings.
+  function detectPitch(frame, sampleRate, minimumFrequency, maximumFrequency, threshold, gate) {
+    const halfLength = frame.length >> 1;
+    let sumSquares = 0;
+    for (let i = 0; i < frame.length; i += 2) sumSquares += frame[i] * frame[i];
+    const rms = Math.sqrt(sumSquares / halfLength);
+    if (rms < gate) return null;
+
+    const effectiveRate = sampleRate / 2;
+    const minTau = Math.max(2, Math.floor(effectiveRate / maximumFrequency));
+    const maxTau = Math.min(240, Math.floor(effectiveRate / minimumFrequency), halfLength - 8);
+    if (maxTau <= minTau + 2) return null;
+
+    const difference = new Float32Array(maxTau + 1);
+    const normalized = new Float32Array(maxTau + 1);
+    for (let tau = 1; tau <= maxTau; tau++) {
+      let delta = 0;
+      const limit = halfLength - tau;
+      for (let i = 0; i < limit; i++) {
+        const d = frame[i * 2] - frame[(i + tau) * 2];
+        delta += d * d;
+      }
+      difference[tau] = delta;
+    }
+
+    let running = 0;
+    let bestTau = 0;
+    let bestValue = Infinity;
+    for (let tau = 1; tau <= maxTau; tau++) {
+      running += difference[tau];
+      if (tau < minTau) continue;
+      const value = running > 0 ? difference[tau] * tau / running : 1;
+      normalized[tau] = value;
+      if (value < bestValue) { bestValue = value; bestTau = tau; }
+    }
+
+    let selectedTau = 0;
+    for (let tau = minTau; tau < maxTau; tau++) {
+      if (normalized[tau] < threshold && normalized[tau] <= normalized[tau + 1]) {
+        selectedTau = tau;
+        while (selectedTau + 1 <= maxTau && normalized[selectedTau + 1] < normalized[selectedTau]) selectedTau++;
+        break;
+      }
+    }
+    if (!selectedTau && bestValue < threshold * 1.5) selectedTau = bestTau;
+    if (!selectedTau) return null;
+
+    const left = normalized[selectedTau - 1] || normalized[selectedTau];
+    const centre = normalized[selectedTau];
+    const right = normalized[selectedTau + 1] || centre;
+    const denominator = left - 2 * centre + right;
+    const adjustment = denominator ? 0.5 * (left - right) / denominator : 0;
+    const refinedTau = selectedTau + Math.max(-0.5, Math.min(0.5, adjustment));
+    const frequency = effectiveRate / refinedTau;
+    if (!Number.isFinite(frequency) || frequency < minimumFrequency || frequency > maximumFrequency) return null;
+    return frequency;
+  }
+
+  function smoothPitches(values) {
+    const output = values.slice();
+    for (let i = 1; i < values.length - 1; i++) {
+      if (values[i - 1] !== null && values[i - 1] === values[i + 1] && values[i] !== values[i - 1]) output[i] = values[i - 1];
+      if (values[i] === null && values[i - 1] !== null && values[i - 1] === values[i + 1]) output[i] = values[i - 1];
+    }
+    return output;
+  }
+
+  function segmentPitches(pitches, sampleRate, hopSize, minimumDuration, tuning) {
+    const values = smoothPitches(pitches);
+    const notes = [];
+    let active = null;
+    let startFrame = 0;
+    function finish(endFrame) {
+      if (active === null) return;
+      const start = startFrame * hopSize / sampleRate;
+      const end = endFrame * hopSize / sampleRate;
+      const duration = end - start;
+      if (duration >= minimumDuration) {
+        notes.push({
+          pitch: active,
+          name: getNoteName(active),
+          start,
+          end,
+          duration,
+          frequency: tuning * Math.pow(2, (active - 69) / 12),
+          amplitude: 0.75
+        });
+      }
+      active = null;
+    }
+    for (let i = 0; i <= values.length; i++) {
+      const next = i < values.length ? values[i] : null;
+      if (next === active) continue;
+      finish(i);
+      if (next !== null) { active = next; startFrame = i; }
+    }
+    return notes;
+  }
+
+  async function runYinFallback(samples, sampleRate, minimumFrequency, maximumFrequency, tuning, minimumDuration) {
+    const windowSize = 2048;
+    const hopSize = 1024;
+    const frameCount = Math.max(0, Math.floor((samples.length - windowSize) / hopSize) + 1);
+    const pitches = new Array(frameCount).fill(null);
+    let frameIndex = 0;
+    const chunkSize = 12;
+
+    await new Promise((resolve, reject) => {
+      const processChunk = () => {
+        try {
+          const stop = Math.min(frameCount, frameIndex + chunkSize);
+          for (; frameIndex < stop; frameIndex++) {
+            const offset = frameIndex * hopSize;
+            const frame = samples.subarray(offset, offset + windowSize);
+            const frequency = detectPitch(frame, sampleRate, minimumFrequency, maximumFrequency, 0.16, 0.006);
+            if (frequency) {
+              const midiNumber = Math.round(69 + 12 * Math.log2(frequency / tuning));
+              if (midiNumber >= 0 && midiNumber <= 127) pitches[frameIndex] = midiNumber;
+            }
+          }
+          const percent = frameCount ? Math.round(frameIndex / frameCount * 100) : 100;
+          setProgress(10 + percent * 0.85);
+          setStatus(message("fallbackProcessing") + " · " + percent + "%", "busy");
+          if (frameIndex < frameCount) window.setTimeout(processChunk, 0);
+          else resolve();
+        } catch (error) { reject(error); }
+      };
+      processChunk();
+    });
+
+    return segmentPitches(pitches, sampleRate, hopSize, minimumDuration, tuning);
+  }
+
   function encodeVariableLength(value) {
     let buffer = value & 0x7f;
     const bytes = [];
@@ -486,7 +619,7 @@
     const onsetThreshold = Math.max(0.05, Math.min(0.9, Number($("midi-sensitivity").value) || 0.25));
     const frameThreshold = Math.max(0.05, Math.min(0.9, Number($("midi-gate").value) || 0.25));
     const minimumDuration = Number($("midi-min-duration").value) || 0.1;
-    const quantize = $("midi-quantize").value;
+    const engineMode = $("midi-engine")?.value || "auto";
 
     if (maximumFrequency <= minimumFrequency) {
       setStatus(message("invalidRange"), "error");
@@ -501,7 +634,7 @@
     dropzone.classList.add("is-processing");
     results.hidden = true;
     setProgress(3);
-    setStatus(message("modelLoading"), "busy");
+    setStatus(engineMode === "yin" ? message("fallbackProcessing") : message("modelLoading"), "busy");
     const originalButtonText = convertButton.textContent;
     convertButton.textContent = message("processing");
     let context = null;
@@ -518,55 +651,84 @@
 
       const prepared = await decodeAndPrepareAudio(buffer);
       drawWaveform(prepared.samples, prepared.sampleRate);
-      setProgress(20);
+      let notes = [];
+      let source = "Spotify Basic Pitch";
+      let spotifyError = null;
+      const useYin = engineMode === "yin";
+      let shouldFallback = useYin;
 
-      const { module, engine } = await getBasicPitchEngine();
-      const frames = [];
-      const onsets = [];
+      if (!useYin) {
+        try {
+          setProgress(20);
+          const { module, engine } = await getBasicPitchEngine();
+          const frames = [];
+          const onsets = [];
+          setStatus(message("analysing") + " · 0%", "busy");
+          await engine.evaluateModel(
+            prepared.samples,
+            (frameBatch, onsetBatch) => {
+              frames.push(...frameBatch);
+              onsets.push(...onsetBatch);
+            },
+            (percent) => {
+              const complete = Math.max(0, Math.min(100, Math.round(percent * 100)));
+              setProgress(20 + complete * 0.72);
+              setStatus(message("analysing") + " · " + complete + "%", "busy");
+            }
+          );
 
-      setStatus(message("analysing") + " · 0%", "busy");
-      await engine.evaluateModel(
-        prepared.samples,
-        (frameBatch, onsetBatch) => {
-          frames.push(...frameBatch);
-          onsets.push(...onsetBatch);
-        },
-        (percent) => {
-          const complete = Math.max(0, Math.min(100, Math.round(percent * 100)));
-          setProgress(20 + complete * 0.72);
-          setStatus(message("analysing") + " · " + complete + "%", "busy");
+          setStatus(message("analysing") + " · 95%", "busy");
+          setProgress(95);
+          const minimumNoteFrames = Math.max(3, Math.round(minimumDuration * (MODEL_SAMPLE_RATE / 256)));
+          const noteFrames = module.outputToNotesPoly(
+            frames,
+            onsets,
+            onsetThreshold,
+            frameThreshold,
+            minimumNoteFrames,
+            true,
+            maximumFrequency,
+            minimumFrequency
+          );
+          const timedNotes = module.noteFramesToTime(noteFrames);
+          notes = timedNotes.map((note) => {
+            const pitch = Number(note.pitchMidi);
+            const start = Math.max(0, Number(note.startTimeSeconds) || 0);
+            const duration = Math.max(0, Number(note.durationSeconds) || 0);
+            return {
+              pitch,
+              name: getNoteName(pitch),
+              start,
+              end: start + duration,
+              duration,
+              frequency: tuning * Math.pow(2, (pitch - 69) / 12),
+              amplitude: Math.max(0, Math.min(1, Number(note.amplitude) || 0))
+            };
+          }).filter((note) => Number.isInteger(note.pitch) && note.pitch >= 0 && note.pitch <= 127 && note.duration >= minimumDuration * 0.65)
+            .sort((a, b) => a.start - b.start || a.pitch - b.pitch);
+
+          shouldFallback = notes.length === 0;
+        } catch (error) {
+          spotifyError = error;
+          shouldFallback = engineMode === "auto";
+          if (!shouldFallback) throw error;
         }
-      );
+      }
 
-      setStatus(message("analysing") + " · 95%", "busy");
-      setProgress(95);
-      const minimumNoteFrames = Math.max(3, Math.round(minimumDuration * (MODEL_SAMPLE_RATE / 256)));
-      const noteFrames = module.outputToNotesPoly(
-        frames,
-        onsets,
-        onsetThreshold,
-        frameThreshold,
-        minimumNoteFrames,
-        true,
-        maximumFrequency,
-        minimumFrequency
-      );
-      const timedNotes = module.noteFramesToTime(noteFrames);
-      const notes = timedNotes.map((note) => {
-        const pitch = Number(note.pitchMidi);
-        const start = Math.max(0, Number(note.startTimeSeconds) || 0);
-        const duration = Math.max(0, Number(note.durationSeconds) || 0);
-        return {
-          pitch,
-          name: getNoteName(pitch),
-          start,
-          end: start + duration,
-          duration,
-          frequency: tuning * Math.pow(2, (pitch - 69) / 12),
-          amplitude: Math.max(0, Math.min(1, Number(note.amplitude) || 0))
-        };
-      }).filter((note) => Number.isInteger(note.pitch) && note.pitch >= 0 && note.pitch <= 127 && note.duration >= minimumDuration * 0.65)
-        .sort((a, b) => a.start - b.start || a.pitch - b.pitch);
+      if (shouldFallback) {
+        source = "YIN melody backup";
+        setProgress(8);
+        setStatus(spotifyError ? message("modelError") + " · " + message("fallbackProcessing") : message("fallbackProcessing"), "busy");
+        notes = await runYinFallback(
+          prepared.samples,
+          prepared.sampleRate,
+          minimumFrequency,
+          maximumFrequency,
+          tuning,
+          minimumDuration
+        );
+        if (notes.length && !spotifyError) setStatus(message("fallbackUsed"), "busy");
+      }
 
       if (!notes.length) {
         setStatus(message("noNotes"), "error");
@@ -574,7 +736,8 @@
       }
 
       fillResults(notes, buffer.duration, bpm);
-      setStatus(message("done") + " · Spotify Basic Pitch", "success");
+      const suffix = source === "Spotify Basic Pitch" ? "Spotify Basic Pitch" : "YIN melody backup";
+      setStatus(message("done") + " · " + suffix, "success");
     } catch (error) {
       if (error && error.message === "too_long") setStatus(message("tooLong"), "error");
       else if (error && error.message === "unsupported") setStatus(message("noSupport"), "error");
@@ -583,7 +746,7 @@
         console.error("Spotify Basic Pitch could not be loaded", error);
         setStatus(message("modelError"), "error");
       } else {
-        console.error("Spotify Basic Pitch transcription failed", error);
+        console.error("Audio-to-MIDI transcription failed", error);
         setStatus(message("error"), "error");
       }
     } finally {
