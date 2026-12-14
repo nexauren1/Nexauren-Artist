@@ -30,13 +30,12 @@
   <meta name="twitter:description" content="Convert a clean melody into an editable MIDI file in your browser.">
   <title>Audio to MIDI — Nexauren Artist</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=20261214-3">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Audio to MIDI — Nexauren Artist","description":"Convert audio into editable polyphonic MIDI with Spotify Basic Pitch in the browser.","url":"https://artist.nexaurenstory.com/tools/audio-to-midi/","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Nexauren Artist","url":"https://artist.nexaurenstory.com"}}</script>
   <script src="/translations.js" defer></script>
   <script src="/creator-translations.js" defer></script>
   <script src="/app.js" defer></script>
-  <script src="/creator-tools.js" defer></script>
-  <script src="/audio-midi.js?v=20261214-2" defer></script>
+  <script src="/audio-midi.js?v=20261214-3" defer></script>
 </head>
 <body class="page-midi" data-page="midi">
   <div class="site-grain" aria-hidden="true"></div>
@@ -90,6 +89,20 @@
             <audio id="midi-preview" controls preload="metadata"></audio>
           </div>
 
+          <section class="midi-stem-helper" aria-label="Import separated music tracks">
+            <div class="midi-stem-copy">
+              <span class="midi-overline">BETTER FULL-SONG WORKFLOW</span>
+              <h3 data-midi-copy="stemTitle">Better results with separated tracks</h3>
+              <p data-midi-copy="stemText">For a full song, separate it first. Basic Pitch works best on one instrument at a time.</p>
+              <a class="midi-stem-link" href="https://www.bandlab.com/splitter/" target="_blank" rel="noopener noreferrer"><span data-midi-copy="stemAction">Open BandLab Splitter</span><b>↗</b></a>
+            </div>
+            <label class="midi-stem-picker">
+              <span data-midi-copy="stemUpload">Choose separated tracks (up to 4)</span>
+              <input id="midi-stems-files" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm" multiple>
+              <small id="midi-stems-status" data-midi-copy="stemHint">Select exported vocals, bass, guitar, piano or other stems.</small>
+            </label>
+          </section>
+
           <div class="midi-divider"></div>
           <div class="midi-panel-heading midi-settings-heading"><div><span class="midi-overline">02 / DETECTION</span><h2 data-midi-copy="settings">Transcription settings</h2></div></div>
           <div class="midi-controls-grid">
@@ -126,7 +139,7 @@
         <div class="midi-roll-heading"><h3>NOTE MAP</h3><span>Pitch × time</span></div>
         <canvas id="midi-roll" aria-label="Detected MIDI notes over time"></canvas>
         <div class="midi-panel-heading midi-table-heading"><div><span class="midi-overline">NOTE DATA</span><h3 data-midi-copy="noteTable">Detected notes</h3></div></div>
-        <div class="midi-table-wrap"><table class="midi-note-table"><thead><tr><th data-midi-copy="note">Note</th><th data-midi-copy="start">Start (s)</th><th data-midi-copy="length">Length (s)</th><th data-midi-copy="frequency">Frequency</th><th data-midi-copy="activation">Activation</th></tr></thead><tbody id="midi-note-rows"></tbody></table></div>
+        <div class="midi-table-wrap"><table class="midi-note-table"><thead><tr><th data-midi-copy="stemSource">Track</th><th data-midi-copy="note">Note</th><th data-midi-copy="start">Start (s)</th><th data-midi-copy="length">Length (s)</th><th data-midi-copy="frequency">Frequency</th><th data-midi-copy="activation">Activation</th></tr></thead><tbody id="midi-note-rows"></tbody></table></div>
         <div class="midi-export-actions"><button type="button" id="midi-download" class="midi-primary-button" disabled><span data-midi-copy="downloadMidi">Download MIDI</span><b>↓</b></button><button type="button" id="midi-csv" class="midi-secondary-button" disabled><span data-midi-copy="downloadCsv">Export note list (CSV)</span></button></div>
       </section>
     </section>
