@@ -229,7 +229,7 @@ function validateEvent(body) {
   if(!body.startsAt||Number.isNaN(starts.getTime())) throw new Error("invalid_start_date");
   const ends=body.endsAt?new Date(body.endsAt):null;
   if(ends&&(Number.isNaN(ends.getTime())||ends<=starts)) throw new Error("invalid_end_date");
-  return {title,creatorName,description,venue,city,country,startsAt:starts.toISOString(),endsAt:ends?ends.toISOString():null,ticketUrl:safeHttpsUrl(text(body.ticketUrl,500),"ticket_url"),coverUrl:""};
+  return {title,creatorName,description,venue,city,country,startsAt:starts.toISOString(),endsAt:ends?ends.toISOString():null,ticketUrl:safeHttpsUrl(text(body.ticketUrl,500),"ticket_url")};
 }
 
 async function checkEventCreateLimit(request,env) {
@@ -249,7 +249,7 @@ async function checkEventCreateLimit(request,env) {
 }
 async function getPublicEvent(env,slug) {
   return env.DB.prepare(
-    "SELECT e.id,e.slug,e.title,e.description,e.cover_url,e.venue,e.city,e.country,e.starts_at,e.ends_at,e.ticket_url,e.status,e.created_at,e.updated_at,a.display_name AS artist_name "+
+    "SELECT e.id,e.slug,e.title,e.description,e.venue,e.city,e.country,e.starts_at,e.ends_at,e.ticket_url,e.status,e.created_at,e.updated_at,a.display_name AS artist_name "+
     "FROM events e JOIN artists a ON a.id=e.artist_id WHERE e.slug=? AND e.status='published' AND a.is_public=1 LIMIT 1"
   ).bind(slug).first();
 }
@@ -263,16 +263,14 @@ function renderEventPage(event,origin) {
   const canonical=origin+"/e/"+encodeURIComponent(event.slug);
   const shareImage=origin+"/social-preview.svg";
   const ticket=event.ticket_url?'<a class="event-button" href="'+escapeHtml(event.ticket_url)+'" target="_blank" rel="noopener noreferrer">Tickets / more information ↗</a>':"";
-  const cover=event.cover_url
-    ? '<div class="event-cover"><img class="event-cover-image" src="' + escapeHtml(event.cover_url) + '" alt="Event cover" loading="eager"></div>'
-    : '<div class="event-cover event-cover-art"><span>NA</span><b>NEXAUREN<br>ARTIST</b></div>';
+  const cover='<div class="event-cover event-cover-art"><span>NA</span><b>NEXAUREN<br>ARTIST</b></div>';
   const jsonLd=JSON.stringify({
     "@context":"https://schema.org","@type":"Event","name":event.title,
     "description":event.description||"","startDate":event.starts_at,"endDate":event.ends_at||undefined,
     "eventStatus":"https://schema.org/EventScheduled",
     "eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode",
     "location":event.venue||event.city?{"@type":"Place","name":event.venue||event.city,"address":{"@type":"PostalAddress","addressLocality":event.city||undefined,"addressCountry":event.country||undefined}}:undefined,
-    "organizer":{"@type":"Person","name":event.artist_name},"url":canonical,"image":event.cover_url||shareImage
+    "organizer":{"@type":"Person","name":event.artist_name},"url":canonical
   }).replace(/</g,"\\u003c");
   const html=[
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
@@ -280,10 +278,10 @@ function renderEventPage(event,origin) {
     '<title>',title,' — shared event | Nexauren Artist</title><meta name="description" content="',description.slice(0,300),'">',
     '<link rel="canonical" href="',canonical,'"><meta property="og:type" content="event"><meta property="og:site_name" content="Nexauren Artist">',
     '<meta property="og:title" content="',title,' — ',artist,'"><meta property="og:description" content="',description.slice(0,300),'">',
-    '<meta property="og:url" content="',canonical,'"><meta property="og:image" content="',escapeHtml(event.cover_url||shareImage),'">',
+    '<meta property="og:url" content="',canonical,'"><meta property="og:image" content="',escapeHtml(shareImage),'">',
     '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="',title,' — ',artist,'">',
-    '<meta name="twitter:description" content="',description.slice(0,300),'"><meta name="twitter:image" content="',escapeHtml(event.cover_url||shareImage),'">',
+    '<meta name="twitter:description" content="',description.slice(0,300),'"><meta name="twitter:image" content="',escapeHtml(shareImage),'">',
     '<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css">',
     '<script type="application/ld+json">',jsonLd,'</script></head><body class="shared-event-page">',
     '<header class="site-header"><a class="brand" href="/"><span class="brand-symbol">N</span><span class="brand-name"><b>NEXAUREN</b><small>ARTIST</small></span></a><span class="shared-label">EVENT SHARED BY AN ARTIST</span></header>',
@@ -331,10 +329,10 @@ async function eventApi(request,env,url) {
     if(account.response) return account.response;
     try {
       const result=await env.DB.prepare(
-        "SELECT e.id,e.slug,e.title,e.description,e.cover_url,e.venue,e.city,e.country,e.starts_at,e.ends_at,e.ticket_url,e.status,e.created_at,e.updated_at,a.display_name AS creator_name "+
+        "SELECT e.id,e.slug,e.title,e.description,e.venue,e.city,e.country,e.starts_at,e.ends_at,e.ticket_url,e.status,e.created_at,e.updated_at,a.display_name AS creator_name "+
         "FROM events e JOIN artists a ON a.id=e.artist_id WHERE a.firebase_uid=? AND e.status!='cancelled' ORDER BY e.starts_at DESC LIMIT 100"
       ).bind(account.user.uid).all();
-      const events=(result.results||[]).map((item)=>({...item,creatorName:item.creator_name,startsAt:item.starts_at,endsAt:item.ends_at,coverUrl:item.cover_url,ticketUrl:item.ticket_url}));
+      const events=(result.results||[]).map((item)=>({...item,creatorName:item.creator_name,startsAt:item.starts_at,endsAt:item.ends_at,ticketUrl:item.ticket_url}));
       return json({events});
     } catch(error) {
       console.error("Owned event list failed:",error);
@@ -355,8 +353,8 @@ async function eventApi(request,env,url) {
       await env.DB.batch([
         env.DB.prepare("UPDATE artists SET display_name=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?")
           .bind(event.creatorName,account.artist.id),
-        env.DB.prepare("INSERT INTO events (id,artist_id,title,slug,description,cover_url,venue,city,country,starts_at,ends_at,ticket_url,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'published')")
-          .bind(id,account.artist.id,event.title,slug,event.description,event.coverUrl,event.venue,event.city,event.country,event.startsAt,event.endsAt,event.ticketUrl)
+        env.DB.prepare("INSERT INTO events (id,artist_id,title,slug,description,venue,city,country,starts_at,ends_at,ticket_url,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,'published')")
+          .bind(id,account.artist.id,event.title,slug,event.description,event.venue,event.city,event.country,event.startsAt,event.endsAt,event.ticketUrl)
       ]);
       return json({ok:true,event:{id,slug,title:event.title,artistName:event.creatorName,startsAt:event.startsAt},shareUrl:url.origin+"/e/"+slug},201);
     } catch(error) {
@@ -391,8 +389,8 @@ async function eventApi(request,env,url) {
       const event=validateEvent(await request.json(),env);
       await env.DB.batch([
         env.DB.prepare("UPDATE artists SET display_name=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(event.creatorName,owned.artist_id),
-        env.DB.prepare("UPDATE events SET title=?,description=?,cover_url=?,venue=?,city=?,country=?,starts_at=?,ends_at=?,ticket_url=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?")
-          .bind(event.title,event.description,event.coverUrl,event.venue,event.city,event.country,event.startsAt,event.endsAt,event.ticketUrl,owned.id)
+        env.DB.prepare("UPDATE events SET title=?,description=?,venue=?,city=?,country=?,starts_at=?,ends_at=?,ticket_url=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?")
+          .bind(event.title,event.description,event.venue,event.city,event.country,event.startsAt,event.endsAt,event.ticketUrl,owned.id)
       ]);
       return json({ok:true,updated:true,shareUrl:url.origin+"/e/"+slug});
     } catch(error) {
