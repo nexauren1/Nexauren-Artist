@@ -6,7 +6,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Nexauren Artist"><meta property="og:title" content="Create and Share Music Events | Nexauren Artist"><meta property="og:description" content="Create an event and share its direct link. No public event directory."><meta property="og:image" content="https://artist-test.nexaurenstory.com/social-preview.svg"><meta property="og:url" content="https://artist.nexaurenstory.com/events/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://artist-test.nexaurenstory.com/social-preview.svg">
 <title>Create and Share Music Events | Nexauren Artist</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css?v=20261214-7">
-<script src="/translations.js?v=20261214-3" defer></script><script src="/creator-translations.js?v=20261214-2" defer></script><script src="/app.js?v=20261214-2" defer></script><script src="/creator-tools.js?v=20261214-4" defer></script>
+<script src="/translations.js?v=20261214-3" defer></script><script src="/creator-translations.js?v=20261214-2" defer></script><script src="/app.js?v=20261214-2" defer></script><script src="/creator-tools.js?v=20261214-5" defer></script><script type="module" src="/auth.js?v=20261214-1"></script>
 </head><body class="page-events" data-page="events">
 <a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
 <div class="site-grain" aria-hidden="true"></div>
@@ -41,7 +41,7 @@
 <div class="form-field"><label for="event-venue" data-i18n="eventVenueLabel"></label><input id="event-venue" name="venue" maxlength="120"></div>
 <div class="form-field"><label for="event-city" data-i18n="eventCityLabel"></label><input id="event-city" name="city" maxlength="80"></div>
 <div class="form-field"><label for="event-country" data-i18n="eventCountryLabel"></label><input id="event-country" name="country" maxlength="80"></div>
-<div class="form-field"><label for="event-cover" data-i18n="eventCoverLabel"></label><input id="event-cover" name="coverUrl" type="url" placeholder="https://"></div>
+<div class="form-field"><label for="event-cover" data-i18n="eventCoverLabel"></label><input id="event-cover" name="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="event-cover-preview" class="event-cover-upload-preview" alt="" hidden></div>
 <div class="form-field full"><label for="event-ticket" data-i18n="eventTicketLabel"></label><input id="event-ticket" name="ticketUrl" type="url" placeholder="https://"></div>
 </div>
 <div class="creator-note" data-i18n="eventOwnerLost"></div>
@@ -49,7 +49,7 @@
 <p class="tool-feedback" id="event-feedback" role="status"></p>
 </form>
 <div class="creator-result" id="event-result" hidden><h3 data-i18n="eventCreated"></h3><p data-i18n="eventCreatedDesc"></p><label class="form-field"><span data-i18n="eventShareLink"></span><span class="share-link-row"><input id="event-share-url" readonly><button class="button button-primary" id="event-copy-share" type="button" data-i18n="copyLink"></button></span></label></div>
-<div class="managed-events"><div class="workspace-card-head"><div><span class="eyebrow"><span class="eyebrow-line"></span>02 / PRIVATE TO THIS DEVICE</span><h2 data-i18n="myEvents"></h2></div></div><div id="managed-events-list"><p class="tool-feedback" data-i18n="noMyEvents"></p></div></div>
+<div class="managed-events"><button class="button button-ghost" id="event-import-legacy" type="button" data-i18n="eventImportLegacy" hidden></button><div class="workspace-card-head"><div><span class="eyebrow"><span class="eyebrow-line"></span>02 / PRIVATE TO THIS DEVICE</span><h2 data-i18n="myEvents"></h2></div></div><div id="managed-events-list"><p class="tool-feedback" data-i18n="noMyEvents"></p></div></div>
 </section>
 </main>
 <footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-symbol">N</span><span class="brand-name"><b>NEXAUREN</b><small>ARTIST</small></span></a><p data-i18n="footer"></p><span class="footer-note">NEXAUREN ARTIST · TEST</span></footer>
