@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "artist-test",
   "main": "src/index.js",
-  "compatibility_date": "2026-12-13",
+  "compatibility_date": "2026-12-14",
   "routes": [
     { "pattern": "artist-test.nexaurenstory.com", "custom_domain": true }
   ],
