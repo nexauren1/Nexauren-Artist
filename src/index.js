@@ -395,7 +395,7 @@ async function eventApi(request,env,url) {
       return json({ok:true,updated:true,shareUrl:url.origin+"/e/"+slug});
     } catch(error) {
       if(error instanceof SyntaxError) return json({error:"invalid_json"},400);
-      if(error instanceof Error&&/_invalid|_must_use_https|required_field|field_too_long|date|imagekit/.test(error.message)) return json({error:error.message},400);
+      if(error instanceof Error&&/_invalid|_must_use_https|required_field|field_too_long|date/.test(error.message)) return json({error:error.message},400);
       console.error("Event update failed:",error);
       return json({error:"event_update_failed"},503);
     }
