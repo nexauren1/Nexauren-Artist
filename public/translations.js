@@ -31,12 +31,12 @@ window.NEXAUREN_TRANSLATIONS = (() => {
     eventsPageTitle:"Music brings us together.",eventsPageDesc:"A place for artists to share gigs, showcases, listening sessions and the moments around their music.",upcoming:"UPCOMING EVENTS",loadingEvents:"Loading community events…",unavailableEvents:"Events are not available right now. Please check again later.",
     localTag:"LOCAL PROCESSING",privateTag:"YOUR FILES STAY YOURS",mobileTag:"MADE FOR MOBILE",
     seo:{
-      home:["Creative Tools for Independent Musicians","Explore music tools for independent artists, including an audio converter, lyrics studio, artist community and events."],
+      home:["Creative Tools for Independent Musicians","Create and prepare music with browser-based tools for audio conversion, melody-to-MIDI transcription, lyrics, cover art, QR codes and live setlists."],
       audio:["Free Audio to WAV Converter Online","Convert supported audio files to PCM WAV directly in your browser. Local processing, no file upload and a simple mobile-friendly workflow."],
       lyrics:["Online Lyrics Writer & Songwriting Studio","Write song lyrics, save drafts in your browser, copy your words and export text files with a focused online lyrics studio."],
-      midi:["Audio to MIDI Tool for Musicians","Discover the Nexauren Artist audio-to-MIDI tool for turning musical ideas into editable notes in a browser-based workflow."],
-      cover:["Music Cover Art Maker for Independent Artists","Explore the Nexauren Artist cover maker for single, EP and album artwork created for independent musicians."],
-      qr:["QR Code Generator for Music and Artist Links","Share music, artist profiles, releases and events with a QR code generator designed for independent creators."],
+      midi:["Audio to MIDI Converter for Melodies","Convert a clean single-note melody into an editable MIDI file in your browser. Best for voice, bass, flute and clear melodic recordings; audio stays on your device."],
+      cover:["Free Music Cover Art Maker — PNG Export","Create 1080 × 1080 cover artwork in your browser, customize the visual style, add an optional image and export a PNG without uploading your files."],
+      qr:["Free QR Code Generator for Music Links","Create QR codes for songs, artist profiles, releases and event links. Customize the colors and export high-contrast PNG or SVG codes locally."],
       community:["Independent Artist Profiles & Community","Nexauren Artist is building a public space for independent musician profiles, links and creative tools."],
       events:["Music Events and Independent Artist Discovery","Explore the Nexauren Artist event space for gigs, showcases, listening sessions and independent music events."]
     }
