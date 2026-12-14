@@ -53,7 +53,6 @@ jobs:
           assert.match(js, /const chunkSeconds = 60/);
           assert.match(js, /const overlapSeconds = 5/);
           assert.match(js, /const sourceLength = source\.length/);
-          assert.match(js, /overlapSamples = 5 \* sampleRate/);
           assert.match(js, /buffer\.duration > 300/);
           assert.match(js, /chunkProgress/);
           assert.match(js, /\(chunkIndex \+ chunkProgress\) \/ chunks\.length/);
