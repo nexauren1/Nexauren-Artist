@@ -15,6 +15,7 @@ const INDEXABLE_PATHS = new Set([
   "/tools/cover-maker/",
   "/tools/qr-code-generator/",
   "/tools/setlist-builder/",
+  "/tools/producer-toolkit/",
   "/events/"
 ]);
 const SITEMAP_PATHS = [
@@ -25,6 +26,7 @@ const SITEMAP_PATHS = [
   "/tools/cover-maker/",
   "/tools/qr-code-generator/",
   "/tools/setlist-builder/",
+  "/tools/producer-toolkit/",
   "/events/"
 ];
 
@@ -210,8 +212,8 @@ function validateSetlist(body) {
   return {title,songs};
 }
 
-function validateEvent(body,env) {
-  const text = (value,max,required=false)=>{
+function validateEvent(body) {
+  const text=(value,max,required=false)=>{
     const result=String(value??"").trim();
     if(required&&!result) throw new Error("required_field_missing");
     if(result.length>max) throw new Error("field_too_long");
@@ -227,20 +229,7 @@ function validateEvent(body,env) {
   if(!body.startsAt||Number.isNaN(starts.getTime())) throw new Error("invalid_start_date");
   const ends=body.endsAt?new Date(body.endsAt):null;
   if(ends&&(Number.isNaN(ends.getTime())||ends<=starts)) throw new Error("invalid_end_date");
-  const coverValue=text(body.coverUrl,800);
-  const coverUrl=coverValue?safeHttpsUrl(coverValue,"cover_url"):"";
-  if(coverUrl) {
-    const host=new URL(coverUrl).hostname.toLowerCase();
-    const cdnHost=String(env.IMAGEKIT_CDN_HOST||"").toLowerCase();
-    if(host!=="imagekit.io"&&!host.endsWith(".imagekit.io")&&(!cdnHost||host!==cdnHost))
-      throw new Error("cover_url_must_use_imagekit");
-  }
-  return {
-    title,creatorName,description,venue,city,country,
-    startsAt:starts.toISOString(),endsAt:ends?ends.toISOString():null,
-    ticketUrl:safeHttpsUrl(text(body.ticketUrl,500),"ticket_url"),
-    coverUrl
-  };
+  return {title,creatorName,description,venue,city,country,startsAt:starts.toISOString(),endsAt:ends?ends.toISOString():null,ticketUrl:safeHttpsUrl(text(body.ticketUrl,500),"ticket_url"),coverUrl:""};
 }
 
 async function checkEventCreateLimit(request,env) {
@@ -520,111 +509,27 @@ async function setlistApi(request,env) {
   return json({error:"method_not_allowed"},405,{allow:"GET, PUT"});
 }
 
-async function imageUploadApi(request,env) {
-  if(request.method!=="POST") return json({error:"method_not_allowed"},405,{allow:"POST"});
-  const account=await authenticatedArtist(request,env);
-  if(account.response) return account.response;
-  if(!env.IMAGEKIT_PRIVATE_KEY) return json({error:"imagekit_not_configured"},503);
-  try {
-    const form=await request.formData();
-    const file=form.get("file");
-    const purpose=String(form.get("purpose")||"");
-    const allowedPurposes=new Set(["event-cover","release-cover","artist-avatar","artist-cover"]);
-    if(!allowedPurposes.has(purpose)) return json({error:"invalid_image_purpose"},400);
-    if(!file||typeof file.arrayBuffer!=="function"||!Number.isFinite(file.size)) return json({error:"image_required"},400);
-    if(file.size<1||file.size>10*1024*1024) return json({error:"image_size_limit"},413);
-    const mime=String(file.type||"").toLowerCase();
-    const extensionByMime={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
-    if(!extensionByMime[mime]) return json({error:"unsupported_image_type"},415);
-    const header=new Uint8Array(await file.slice(0,12).arrayBuffer());
-    const isJpeg=mime==="image/jpeg"&&header[0]===0xff&&header[1]===0xd8&&header[2]===0xff;
-    const isPng=mime==="image/png"&&header[0]===0x89&&header[1]===0x50&&header[2]===0x4e&&header[3]===0x47&&header[4]===0x0d&&header[5]===0x0a&&header[6]===0x1a&&header[7]===0x0a;
-    const isWebp=mime==="image/webp"&&String.fromCharCode(...header.slice(0,4))==="RIFF"&&String.fromCharCode(...header.slice(8,12))==="WEBP";
-    if(!isJpeg&&!isPng&&!isWebp) return json({error:"image_content_type_mismatch"},415);
-
-    const rawName=String(form.get("fileName")||file.name||"image").replace(/\.[^.]+$/,"");
-    const baseName=rawName.normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"image";
-    const fileName=baseName+"-"+randomHex(5)+"."+extensionByMime[mime];
-    const imageForm=new FormData();
-    imageForm.set("file",file,fileName);
-    imageForm.set("fileName",fileName);
-    imageForm.set("folder","/nexauren-artist/"+account.user.uid+"/"+purpose);
-    imageForm.set("useUniqueFileName","true");
-    imageForm.set("overwriteFile","false");
-
-    const upload=await fetch("https://upload.imagekit.io/api/v1/files/upload",{
-      method:"POST",
-      headers:{Authorization:"Basic "+btoa(env.IMAGEKIT_PRIVATE_KEY+":")},
-      body:imageForm
-    });
-    const uploaded=await upload.json();
-    if(!upload.ok||!uploaded.fileId||!uploaded.url) {
-      console.error("ImageKit upload failed:",uploaded.message||upload.status);
-      return json({error:"imagekit_upload_failed"},502);
-    }
-    const assetId=crypto.randomUUID();
-    await env.DB.prepare(
-      "INSERT INTO media_assets (id,artist_id,imagekit_file_id,file_name,file_path,url,mime_type,size_bytes,width,height,purpose) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
-    ).bind(assetId,account.artist.id,uploaded.fileId,uploaded.name||fileName,uploaded.filePath||"",uploaded.url,mime,file.size,Number(uploaded.width)||null,Number(uploaded.height)||null,purpose).run();
-    return json({ok:true,asset:{id:assetId,fileId:uploaded.fileId,name:uploaded.name||fileName,url:uploaded.url,width:uploaded.width||null,height:uploaded.height||null,size:file.size,mimeType:mime}});
-  } catch(error) {
-    console.error("Image upload failed:",error);
-    return json({error:"image_upload_failed"},503);
-  }
-}
-
-async function mediaListApi(request,env,url) {
-  if(request.method!=="GET") return json({error:"method_not_allowed"},405,{allow:"GET"});
-  const account=await authenticatedArtist(request,env);
-  if(account.response) return account.response;
-  const requested=String(url.searchParams.get("purpose")||"").trim();
-  const allowed=new Set(["event-cover","release-cover","artist-avatar","artist-cover"]);
-  if(requested&&!allowed.has(requested)) return json({error:"invalid_image_purpose"},400);
-  try {
-    const result=requested
-      ? await env.DB.prepare(
-          "SELECT id,file_name,file_path,url,mime_type,size_bytes,width,height,purpose,created_at FROM media_assets WHERE artist_id=? AND purpose=? ORDER BY created_at DESC LIMIT 100"
-        ).bind(account.artist.id,requested).all()
-      : await env.DB.prepare(
-          "SELECT id,file_name,file_path,url,mime_type,size_bytes,width,height,purpose,created_at FROM media_assets WHERE artist_id=? ORDER BY created_at DESC LIMIT 100"
-        ).bind(account.artist.id).all();
-    return json({assets:result.results||[]});
-  } catch(error) {
-    console.error("Media asset list failed:",error);
-    return json({error:"media_list_unavailable"},503);
-  }
-}
-
 async function handleApi(request,env) {
   const url=new URL(request.url);
   const path=url.pathname.replace(/\/+$/,"")||"/";
   const method=request.method.toUpperCase();
   if(method==="OPTIONS") return new Response(null,{status:204,headers:{allow:"GET, POST, PATCH, DELETE, HEAD, OPTIONS"}});
   if(path==="/api/health"&&(method==="GET"||method==="HEAD")) {
+    if(!env.DB) return json({ok:true,service:url.hostname===PRODUCTION_HOST?"nexauren-artist":"nexauren-artist-test",accountStorage:"not_configured",tools:"ready"});
     try {
-      const result=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('artists','artist_links','events','lyrics','event_creation_limits','setlists','media_assets')").all();
+      const result=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('artists','artist_links','events','lyrics','event_creation_limits','setlists')").all();
       const found=new Set((result.results||[]).map(row=>row.name));
-      const missing=["artists","artist_links","events","lyrics","event_creation_limits","setlists","media_assets"].filter(name=>!found.has(name));
+      const missing=["artists","artist_links","events","lyrics","event_creation_limits","setlists"].filter(name=>!found.has(name));
       const service = new URL(request.url).hostname === PRODUCTION_HOST ? "nexauren-artist" : "nexauren-artist-test";
       return missing.length?json({ok:false,database:"connected",schema:"pending_migrations",missing_tables:missing},503)
         :json({ok:true,service,database:"connected",schema:"ready",eventMode:"creator-share-only"});
     } catch(error) { console.error("D1 health check failed:",error); return json({ok:false,database:"unavailable"},503); }
   }
+  if(!env.DB) return json({error:"account_storage_unavailable"},503);
   if(path==="/api/events"||path.startsWith("/api/events/")) return eventApi(request,env,url);
   if(path==="/api/lyrics"||path.startsWith("/api/lyrics/")) return lyricsApi(request,env,url);
   if(path==="/api/setlist") return setlistApi(request,env);
-  if(path==="/api/media/upload") return imageUploadApi(request,env);
-  if(path==="/api/media") return mediaListApi(request,env,url);
-  if(path.startsWith("/api/artists/")&&(method==="GET"||method==="HEAD")) {
-    const slug=decodeURIComponent(path.slice("/api/artists/".length));
-    if(!slug||slug.includes("/")) return json({error:"invalid_artist_slug"},400);
-    try {
-      const artist=await env.DB.prepare("SELECT id,slug,display_name,bio,avatar_url,cover_url,location,website_url FROM artists WHERE slug=? AND is_public=1 LIMIT 1").bind(slug).first();
-      if(!artist) return json({error:"artist_not_found"},404);
-      const links=await env.DB.prepare("SELECT label,url,sort_order FROM artist_links WHERE artist_id=? ORDER BY sort_order ASC").bind(artist.id).all();
-      return json({artist:{...artist,links:links.results||[]}},200,{"cache-control":"public, max-age=60, s-maxage=300"});
-    } catch(error) { console.error("Artist profile query failed:",error); return json({error:"artist_profile_unavailable"},503); }
-  }
+  if(path==="/api/media/upload"||path==="/api/media") return json({error:"image_storage_disabled"},410);
   return json({error:"not_found"},404);
 }
 
