@@ -1,0 +1,49 @@
+(() => {
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+const N=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+const O={"C":0,"C♯":1,"D":2,"D♯":3,"E":4,"F":5,"F♯":6,"G":7,"G♯":8,"A":9,"A♯":10,"B":11};
+const S={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],"minor-pentatonic":[0,3,5,7,10],"major-pentatonic":[0,2,4,7,9],blues:[0,3,5,6,7,10],dorian:[0,2,3,5,7,9,10],mixolydian:[0,2,4,5,7,9,10]};
+const note=(root,off)=>N[(root+off+120)%12];
+const SCALE={major:"Major",minor:"Natural minor","minor-pentatonic":"Minor pentatonic","major-pentatonic":"Major pentatonic",blues:"Blues",dorian:"Dorian",mixolydian:"Mixolydian"};
+const results=(el,rows)=>{if(el)el.innerHTML=rows.map(r=>'<div class="producer-result-row"><span>'+r[0]+'</span><strong>'+r[1]+'</strong></div>').join("");};
+let taps=[],tapTimer;
+$("tap-button")?.addEventListener("click",()=>{
+ const now=performance.now();taps=taps.filter(t=>now-t<8000);if(taps.length&&now-taps[taps.length-1]>2200)taps=[];
+ taps.push(now);if(taps.length>9)taps.shift();
+ $("tap-count").textContent=taps.length+(taps.length===1?" tap":" taps");
+ if(taps.length>=2){const a=taps.slice(1).map((t,i)=>t-taps[i]).sort((x,y)=>x-y);const med=a[Math.floor(a.length/2)];$("tap-bpm").textContent=String(Math.round(clamp(60000/med,20,300)));$("delay-bpm").value=$("tap-bpm").textContent;delay();}
+ clearTimeout(tapTimer);tapTimer=setTimeout(()=>{taps=[];$("tap-count").textContent="Tap again to restart";},5000);
+});
+$("tap-reset")?.addEventListener("click",()=>{taps=[];clearTimeout(tapTimer);$("tap-bpm").textContent="—";$("tap-count").textContent="0 taps";});
+function delay(){const bpm=clamp(Number($("delay-bpm").value)||120,20,300);$("delay-bpm").value=bpm;const q=60000/bpm;const rows=[["1/4 note",q],["Dotted 1/8",q*.75],["1/8 note",q/2],["1/8 triplet",q/3],["1/16 note",q/4],["1/16 triplet",q/6]];$("delay-results").innerHTML=rows.map(r=>'<div class="producer-result-row"><span>'+r[0]+'</span><strong>'+r[1].toFixed(1)+' <small>ms</small></strong></div>').join("");}
+$("delay-bpm")?.addEventListener("input",delay);delay();
+function fillRoot(id){$(id).innerHTML=N.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join("");}
+fillRoot("key-root");fillRoot("progression-key");$("key-root").value="0";$("progression-key").value="0";
+const roman=["I","ii","iii","IV","V","vi","vii°"];
+function scaleChords(root,scale){const iv=S[scale];if(iv.length!==7)return [];return iv.map((v,i)=>{const third=iv[(i+2)%7]+(i+2>=7?12:0),fifth=iv[(i+4)%7]+(i+4>=7?12:0);const td=third-v,fd=fifth-v;const quality=td===3?(fd===6?"dim":"min"):(fd===7?"":"aug");return {name:note(root,v)+(quality==="min"?"m":quality==="dim"?"°":quality==="aug"?"aug":""),degree:roman[i],notes:[note(root,v),note(root,third),note(root,fifth)]};});}
+function updateKey(){const root=Number($("key-root").value),scale=$("key-scale").value,notes=S[scale].map(v=>note(root,v)),chords=scaleChords(root,scale);$("key-result").innerHTML='<div class="producer-note-chips">'+notes.map(n=>'<span class="producer-note-chip">'+n+'</span>').join("")+'</div>'+(chords.length?'<div class="producer-chord-list">'+chords.map(c=>'<div class="producer-chord"><b>'+c.name+'</b><small>'+c.degree+'</small></div>').join("")+'</div>':'')+'<p class="producer-harmony-caption">'+note(root,0)+' '+SCALE[scale]+' · '+notes.length+' notes. Diatonic triads are shown for seven-note scales.</p>';}
+$("key-root")?.addEventListener("change",updateKey);$("key-scale")?.addEventListener("change",updateKey);updateKey();
+const patterns={"1-5-6-4":[0,4,5,3],"6-4-1-5":[5,3,0,4],"1-4-5-1":[0,3,4,0],"2-5-1":[1,4,0],"1-6-2-5":[0,5,1,4],"1-3-4-4":[0,2,3,3]};
+const qualities=["","m","m","","","m","°"], intervals=[0,2,4,5,7,9,11];
+function progression(){const root=Number($("progression-key").value),degrees=patterns[$("progression-pattern").value];const chords=degrees.map(i=>{const name=note(root,intervals[i])+qualities[i],notes=[0,2,4].map(pos=>note(root,intervals[(i+pos)%7]+(i+pos>=7?12:0)));return {name,degree:roman[i],notes};});$("progression-result").innerHTML=chords.map(c=>'<div class="producer-progression-chord"><strong>'+c.name+'</strong><span>'+c.degree+' · '+c.notes.join("–")+'</span></div>').join("");$("progression-copy").dataset.copy=chords.map(c=>c.name).join(" – ");}
+$("progression-key")?.addEventListener("change",progression);$("progression-pattern")?.addEventListener("change",progression);progression();
+$("progression-copy")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("progression-copy").dataset.copy||"");$("progression-copy").textContent="Copied";}catch{$("progression-copy").textContent="Copy not available";}setTimeout(()=>$("progression-copy").textContent="Copy progression",1600);});
+function pitch(){const s=clamp(Number($("pitch-semitones").value)||0,-48,48),r=Math.pow(2,s/12),c=s*100;results($("pitch-results"),[["Frequency ratio",r.toFixed(4)+"×"],["Pitch shift",(c>0?"+":"")+c+" cents"],["Playback speed",(r*100).toFixed(2)+"%"],["Octaves",(s/12).toFixed(2)]]);}
+$("pitch-semitones")?.addEventListener("input",pitch);pitch();
+function gain(){const db=clamp(Number($("gain-db").value)||0,-120,24),a=Math.pow(10,db/20),p=Math.pow(10,db/10);results($("gain-results"),[["Linear amplitude",a.toFixed(6)+"×"],["Power ratio",p.toFixed(6)+"×"],["Amplitude",(a*100).toFixed(2)+"%"],["Change",db===0?"No change":db>0?"Boost":"Attenuation"]]);}
+$("gain-db")?.addEventListener("input",gain);gain();
+function size(){const m=clamp(Number($("size-minutes").value)||0,0,600),s=clamp(Number($("size-seconds").value)||0,0,59),bytes=(m*60+s)*Number($("size-rate").value)*(Number($("size-depth").value)/8)*Number($("size-channels").value);$("size-result").textContent=(bytes/1048576).toFixed(2)+" MB";}
+["size-minutes","size-seconds","size-rate","size-depth","size-channels"].forEach(id=>$(id)?.addEventListener("input",size));size();
+let sections=[];
+function arrangement(){const bpm=clamp(Number($("structure-bpm").value)||120,20,300),fmt=v=>{v=Math.round(v);return String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0");};if(!sections.length){$("structure-list").innerHTML='<div class="producer-empty-state">Your arrangement will appear here.</div>';$("structure-total").textContent="00:00";return;}let elapsed=0;$("structure-list").innerHTML=sections.map((s,i)=>{const duration=s.bars*4*60/bpm,start=elapsed;elapsed+=duration;return '<div class="producer-section-row"><span>'+String(i+1).padStart(2,"0")+'</span><div><strong>'+s.name+'</strong><br><small>'+s.bars+' bars · '+fmt(duration)+'</small></div><small>'+fmt(start)+'–'+fmt(elapsed)+'</small><button type="button" data-remove-section="'+i+'" aria-label="Remove '+s.name+'">Remove</button></div>';}).join("");$("structure-total").textContent=fmt(elapsed);}
+$("structure-add")?.addEventListener("click",()=>{if(sections.length>=40)return;sections.push({name:$("structure-section").value,bars:clamp(Math.round(Number($("structure-bars").value)||8),1,128)});arrangement();});
+$("structure-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove-section]");if(!b)return;sections.splice(Number(b.dataset.removeSection),1);arrangement();});
+$("structure-clear")?.addEventListener("click",()=>{sections=[];arrangement();});
+$("structure-bpm")?.addEventListener("input",arrangement);arrangement();
+$("structure-copy")?.addEventListener("click",async()=>{const bpm=clamp(Number($("structure-bpm").value)||120,20,300),lines=sections.map((s,i)=>(i+1)+". "+s.name+" — "+s.bars+" bars");lines.push("Total: "+$("structure-total").textContent+" at "+bpm+" BPM");try{await navigator.clipboard.writeText(lines.join("\\n"));$("structure-copy").textContent="Copied";}catch{$("structure-copy").textContent="Copy not available";}setTimeout(()=>$("structure-copy").textContent="Copy arrangement",1600);});
+let audioContext=null;
+$("meter-file")?.addEventListener("change",()=>{$("meter-analyze").disabled=!$("meter-file").files?.[0];$("meter-results").innerHTML='<span class="producer-result-muted">Ready to analyze locally.</span>';});
+$("meter-analyze")?.addEventListener("click",async()=>{const file=$("meter-file").files?.[0];if(!file)return;if(file.size>25*1024*1024){$("meter-results").textContent="Choose an audio file smaller than 25 MB.";return;}$("meter-analyze").disabled=true;$("meter-analyze").textContent="Analyzing…";try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("Audio analysis is not supported in this browser.");audioContext=audioContext||new AC();const buffer=await audioContext.decodeAudioData(await file.arrayBuffer());let peak=0,sum=0,count=0;for(let ch=0;ch<buffer.numberOfChannels;ch++){const data=buffer.getChannelData(ch),stride=Math.max(1,Math.floor(data.length/2000000));for(let i=0;i<data.length;i+=stride){const v=data[i];peak=Math.max(peak,Math.abs(v));sum+=v*v;count++;}}const rms=Math.sqrt(sum/Math.max(1,count)),pdb=peak?20*Math.log10(peak):-Infinity,rdb=rms?20*Math.log10(rms):-Infinity;results($("meter-results"),[["Peak level",Number.isFinite(pdb)?pdb.toFixed(2)+" dBFS":"−∞ dBFS"],["Average RMS",Number.isFinite(rdb)?rdb.toFixed(2)+" dBFS":"−∞ dBFS"],["Duration",buffer.duration.toFixed(2)+" s"],["Sample rate",buffer.sampleRate.toLocaleString()+" Hz"],["Channels",String(buffer.numberOfChannels)]]);const p=document.createElement("p");p.className="producer-harmony-caption";p.textContent="This is a simple peak/RMS check, not an EBU R128 or LUFS loudness measurement. The audio was processed in this browser and was not uploaded.";$("meter-results").append(p);}catch(e){$("meter-results").textContent=e?.message||"Could not analyze this audio file.";}finally{$("meter-analyze").disabled=false;$("meter-analyze").textContent="Analyze audio";}});
+})();
