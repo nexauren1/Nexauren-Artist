@@ -294,6 +294,7 @@ if(setlistRows){
   const artistInput=byId("setlist-artist"),total=byId("setlist-total"),feedback=byId("setlist-feedback");
   const addButton=byId("setlist-add"),saveButton=byId("setlist-save"),exportButton=byId("setlist-export");
   const pt=lang==="pt";let songs=[],saveTimer=null;
+  if(saveButton)saveButton.textContent=pt?"Guardar neste dispositivo":"Save on this device";
   t.setlistSave=pt?"Guardar neste dispositivo":"Save on this device";
   t.setlistStorageNote=pt?"O teu alinhamento fica guardado neste dispositivo.":"Your setlist is saved on this device.";
   t.setlistCloudLabel=pt?"GUARDADO LOCAL":"LOCAL SAVE";
