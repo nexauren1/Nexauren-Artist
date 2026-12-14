@@ -513,6 +513,28 @@ if(coverCanvas){
       draw();setStatus(feedback,"Background image ready. It stays on your device.");
     }catch{setStatus(feedback,"This image could not be opened.");}
   });
+
+  byId("cover-upload")?.addEventListener("click",async()=>{
+    const button=byId("cover-upload"),link=byId("cover-upload-link");
+    if(!button)return;
+    button.disabled=true;setStatus(feedback,t.coverUploading||"Uploading artwork to ImageKit…");
+    try{
+      const blob=await new Promise((resolve)=>coverCanvas.toBlob(resolve,"image/png"));
+      if(!blob)throw new Error("cover_export_failed");
+      const baseName=(title.value||"nexauren-release").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"nexauren-release";
+      const file=new File([blob],baseName+".png",{type:"image/png"});
+      const asset=await uploadImageFile(file,"release-cover");
+      if(link){link.href=asset.url;link.hidden=false;link.textContent=t.coverImageUploaded||"Open saved cover";link.dataset.imageUrl=asset.url;}
+      setStatus(feedback,(t.coverImageSaved||"Cover uploaded to ImageKit.")+" · 1080 × 1080");
+    }catch(error){setStatus(feedback,accountErrorMessage(error));}
+    finally{button.disabled=false;}
+  });
+  byId("cover-copy-image-link")?.addEventListener("click",async()=>{
+    const link=byId("cover-upload-link");
+    if(!link?.dataset.imageUrl){setStatus(feedback,t.coverUploadFirst||"Upload the cover first.");return;}
+    const ok=await copyText(link.dataset.imageUrl);
+    setStatus(feedback,ok?(t.copied||"Copied"):"Copy unavailable.");
+  });
   window.addEventListener("beforeunload",()=>{if(backgroundImage&&typeof backgroundImage.close==="function")backgroundImage.close();});
   byId("cover-export")?.addEventListener("click",()=>{
     draw();coverCanvas.toBlob((blob)=>{
