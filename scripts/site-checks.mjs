@@ -184,10 +184,10 @@ assert.match(coverPage, /id="cover-upload"/);
 assert.match(coverPage, /id="cover-saved-assets"/);
 assert.match(coverPage, /id="cover-saved-list"/);
 assert.match(coverPage, /auth\.js\?v=20261214-1/);
-assert.match(creatorTranslations, /coverSavedTitle:/);
 
 const translations = read("public/translations.js");
 const creatorTranslations = read("public/creator-translations.js");
+assert.match(creatorTranslations, /coverSavedTitle:/);
 assert.match(translations, /skipToContent:/);
 assert.match(creatorTranslations, /guideAudioTitle:/);
 assert.match(creatorTranslations, /guideMidiTitle:/);
