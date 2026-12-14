@@ -198,7 +198,7 @@ if(audioFile){
   }
   audioFile.addEventListener("change",()=>{
     const file=audioFile.files&&audioFile.files[0];if(!file)return;
-    if(!file.type.startsWith("audio/")){feedback.textContent=t.audioFail||"Choose a supported audio file.";audioFile.value="";return;}
+    if(!(file.type&&file.type.startsWith("audio/"))&&!/\.(mp3|wav|m4a|aac|ogg|oga|flac|webm)$/i.test(file.name||"")){feedback.textContent=t.audioFail||"Choose a supported audio file.";audioFile.value="";return;}
     if(file.size>50*1024*1024){feedback.textContent="Maximum file size: 50 MB.";audioFile.value="";return;}
     selected=file;if(previewUrl)URL.revokeObjectURL(previewUrl);if(outputUrl)URL.revokeObjectURL(outputUrl);
     outputUrl=null;previewUrl=URL.createObjectURL(file);preview.src=previewUrl;
@@ -291,10 +291,10 @@ if(qrCanvas){
   byId("qr-generate")?.addEventListener("click",createMatrix);
   ["qr-foreground","qr-background","qr-size"].forEach(id=>byId(id)?.addEventListener("change",()=>{if(matrix)createMatrix();}));
   byId("qr-download-png")?.addEventListener("click",()=>{
-    if(!matrix)return;qrCanvas.toBlob((blob)=>{if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="nexauren-qr.png";a.click();URL.revokeObjectURL(url);});
+    if(!matrix)return;qrCanvas.toBlob((blob)=>{if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="nexauren-qr.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);});
   });
   byId("qr-download-svg")?.addEventListener("click",()=>{
-    if(!matrix)return;const url=URL.createObjectURL(new Blob([svgString],{type:"image/svg+xml"}));const a=document.createElement("a");a.href=url;a.download="nexauren-qr.svg";a.click();URL.revokeObjectURL(url);
+    if(!matrix)return;const url=URL.createObjectURL(new Blob([svgString],{type:"image/svg+xml"}));const a=document.createElement("a");a.href=url;a.download="nexauren-qr.svg";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
   });
   byId("qr-copy")?.addEventListener("click",async()=>{
     if(!matrix)return;
@@ -317,7 +317,14 @@ if(coverCanvas){
   let palette="coral",backgroundImage=null;
   const title=byId("cover-title"),artist=byId("cover-artist"),subtitle=byId("cover-subtitle"),style=byId("cover-style"),imageInput=byId("cover-image"),feedback=byId("cover-feedback");
   function roundRect(x,y,w,h,r,fill,stroke){
-    c.beginPath();c.roundRect(x,y,w,h,r);if(fill)c.fill();if(stroke)c.stroke();
+    c.beginPath();
+    if(typeof c.roundRect==="function")c.roundRect(x,y,w,h,r);
+    else{
+      const radius=Math.max(0,Math.min(r,w/2,h/2));
+      c.moveTo(x+radius,y);c.arcTo(x+w,y,x+w,y+h,radius);c.arcTo(x+w,y+h,x,y+h,radius);
+      c.arcTo(x,y+h,x,y,radius);c.arcTo(x,y,x+w,y,radius);c.closePath();
+    }
+    if(fill)c.fill();if(stroke)c.stroke();
   }
   function fitLine(text,maxWidth,startSize,weight="800"){
     let size=startSize;c.font=weight+" "+size+"px Arial";
@@ -378,14 +385,28 @@ if(coverCanvas){
   }));
   imageInput?.addEventListener("change",async()=>{
     const file=imageInput.files&&imageInput.files[0];if(!file)return;
-    if(!file.type.startsWith("image/")){setStatus(feedback,"Choose an image file.");return;}
-    try{backgroundImage=await createImageBitmap(file);draw();}
-    catch{setStatus(feedback,"This image could not be opened.");}
+    const imageExtension=/\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name||"");
+    if(!(file.type&&file.type.startsWith("image/"))&&!imageExtension){setStatus(feedback,"Choose an image file.");return;}
+    if(file.size>12*1024*1024){setStatus(feedback,"Choose an image smaller than 12 MB.");imageInput.value="";return;}
+    try{
+      if(backgroundImage&&typeof backgroundImage.close==="function")backgroundImage.close();
+      backgroundImage=null;
+      if(typeof createImageBitmap==="function"){
+        try{backgroundImage=await createImageBitmap(file);}catch{}
+      }
+      if(!backgroundImage){
+        const url=URL.createObjectURL(file),image=new Image();
+        try{await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=url;});backgroundImage=image;}
+        finally{URL.revokeObjectURL(url);}
+      }
+      draw();setStatus(feedback,"Background image ready. It stays on your device.");
+    }catch{setStatus(feedback,"This image could not be opened.");}
   });
+  window.addEventListener("beforeunload",()=>{if(backgroundImage&&typeof backgroundImage.close==="function")backgroundImage.close();});
   byId("cover-export")?.addEventListener("click",()=>{
     draw();coverCanvas.toBlob((blob)=>{
       if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");
-      a.href=url;a.download=(title.value||"nexauren-cover").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png";a.click();URL.revokeObjectURL(url);
+      a.href=url;a.download=(title.value||"nexauren-cover").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
       setStatus(feedback,"PNG exported · 1080 × 1080. Artwork stayed on your device.");
     },"image/png");
   });
@@ -430,7 +451,7 @@ if(setlistRows){
   byId("setlist-save")?.addEventListener("click",()=>save(true));
   byId("setlist-export")?.addEventListener("click",()=>{
     const lines=[artistInput.value||"Setlist","",...songs.map((song,i)=>(i+1)+". "+(song.title||"Untitled")+" ("+(song.duration||"0:00")+")"),"", (t.setlistTotal||"Estimated set time")+": "+timeLabel(songs.reduce((sum,x)=>sum+durationSeconds(x.duration),0))];
-    const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="nexauren-setlist.txt";a.click();URL.revokeObjectURL(url);
+    const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="nexauren-setlist.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
   });
   render();
 }
