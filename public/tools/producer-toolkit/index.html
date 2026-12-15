@@ -20,7 +20,37 @@
 <section id="producer-tools" class="producer-section"><div class="producer-section-heading"><div><span class="producer-overline">01 / TEMPO & TIME</span><h2>Find your timing</h2></div><p>Get the beat right and calculate time-based effects in seconds.</p></div><div class="producer-tool-grid" id="tempo">
 <article class="producer-card producer-card-feature"><div class="producer-card-head"><span class="producer-icon">↗</span><span class="producer-card-number">01</span></div><h3>Tap Tempo</h3><p>Tap along with a beat to find its BPM. The average settles as you keep tapping.</p><div class="tempo-display"><strong id="tap-bpm">—</strong><span>BPM</span></div><button class="producer-tap-button" id="tap-button" type="button">TAP THE BEAT</button><div class="producer-inline-actions"><span id="tap-count">0 taps</span><button class="producer-text-button" id="tap-reset" type="button">Reset</button></div></article>
 <article class="producer-card"><div class="producer-card-head"><span class="producer-icon">◷</span><span class="producer-card-number">02</span></div><h3>Delay Time Calculator</h3><p>Enter your song tempo and get synced delay times for common note values.</p><label class="producer-field"><span>Song tempo</span><span class="producer-input-suffix"><input id="delay-bpm" type="number" min="20" max="300" step="1" value="120"><b>BPM</b></span></label><div class="producer-results producer-delay-results" id="delay-results" aria-live="polite"></div></article>
-<article class="producer-card"><div class="producer-card-head"><span class="producer-icon">▤</span><span class="producer-card-number">03</span></div><h3>Audio File Size Estimator</h3><p>Estimate uncompressed WAV size before recording or exporting.</p><div class="producer-two-fields"><label class="producer-field"><span>Minutes</span><input id="size-minutes" type="number" min="0" max="600" step="0.5" value="3.5"></label><label class="producer-field"><span>Seconds</span><input id="size-seconds" type="number" min="0" max="59" step="1" value="0"></label></div><div class="producer-two-fields"><label class="producer-field"><span>Sample rate</span><select id="size-rate"><option value="44100">44.1 kHz</option><option value="48000" selected>48 kHz</option><option value="88200">88.2 kHz</option><option value="96000">96 kHz</option><option value="192000">192 kHz</option></select></label><label class="producer-field"><span>Bit depth</span><select id="size-depth"><option value="16">16-bit</option><option value="24" selected>24-bit</option><option value="32">32-bit</option></select></label></div><label class="producer-field"><span>Channels</span><select id="size-channels"><option value="1">Mono</option><option value="2" selected>Stereo</option></select></label><div class="producer-big-result"><strong id="size-result">—</strong><span>Estimated WAV size</span></div></article>
+<article class="producer-card producer-size-card">
+<div class="producer-card-head"><span class="producer-icon">▤</span><span class="producer-card-number">03</span></div>
+<h3>Audio File Size Estimator</h3>
+<p>Estimate the space needed before recording, bouncing or sharing a track. Compare WAV, MP3, AAC and FLAC.</p>
+<div class="producer-three-fields">
+<label class="producer-field"><span>Hours</span><input id="size-hours" type="number" min="0" max="23" step="1" value="0" inputmode="numeric"></label>
+<label class="producer-field"><span>Minutes</span><input id="size-minutes" type="number" min="0" max="59" step="1" value="3" inputmode="numeric"></label>
+<label class="producer-field"><span>Seconds</span><input id="size-seconds" type="number" min="0" max="59" step="1" value="30" inputmode="numeric"></label>
+</div>
+<label class="producer-field"><span>Export format</span><select id="size-format"><option value="wav">WAV · Uncompressed</option><option value="mp3">MP3 · Compressed</option><option value="aac">AAC · Compressed</option><option value="flac">FLAC · Lossless</option></select></label>
+<div id="size-pcm-settings">
+<div class="producer-two-fields">
+<label class="producer-field"><span>Sample rate</span><select id="size-rate"><option value="44100">44.1 kHz</option><option value="48000" selected>48 kHz</option><option value="88200">88.2 kHz</option><option value="96000">96 kHz</option><option value="192000">192 kHz</option></select></label>
+<label class="producer-field"><span>Bit depth</span><select id="size-depth"><option value="16">16-bit</option><option value="24" selected>24-bit</option><option value="32">32-bit</option></select></label>
+</div>
+<label class="producer-field"><span>Channels</span><select id="size-channels"><option value="1">Mono</option><option value="2" selected>Stereo</option></select></label>
+</div>
+<div id="size-bitrate-settings" hidden>
+<label class="producer-field"><span>Audio bitrate</span><select id="size-bitrate"><option value="64">64 kbps · Small</option><option value="96">96 kbps</option><option value="128" selected>128 kbps · Standard</option><option value="160">160 kbps</option><option value="192">192 kbps · High</option><option value="224">224 kbps</option><option value="256">256 kbps</option><option value="320">320 kbps · Maximum</option></select></label>
+</div>
+<div id="size-flac-settings" hidden>
+<label class="producer-field"><span>Expected compression</span><select id="size-flac-ratio"><option value="45">High compression · 45% of WAV</option><option value="55" selected>Typical · 55% of WAV</option><option value="65">Lower compression · 65% of WAV</option><option value="75">Complex audio · 75% of WAV</option></select></label>
+</div>
+<div class="producer-size-result">
+<div class="producer-size-result-head"><span>Estimated file size</span><strong id="size-result">—</strong></div>
+<p id="size-unit-result">Select a format to calculate the estimate.</p>
+<div id="size-details" class="producer-results" aria-live="polite"></div>
+<p id="size-note" class="producer-harmony-caption">WAV uses the selected sample rate, bit depth and channel count.</p>
+<button class="producer-secondary-button" type="button" id="size-copy">Copy estimate</button>
+</div>
+</article>
 </div></section>
 <section class="producer-section" id="harmony"><div class="producer-section-heading"><div><span class="producer-overline">02 / NOTES & HARMONY</span><h2>Build your musical ideas</h2></div><p>Explore notes, scales and chord movements with simple musical language.</p></div><div class="producer-tool-grid">
 <article class="producer-card"><div class="producer-card-head"><span class="producer-icon">♬</span><span class="producer-card-number">04</span></div><h3>Key & Scale Finder</h3><p>Choose a root note and scale to see its notes and natural triads.</p><div class="producer-two-fields"><label class="producer-field"><span>Root note</span><select id="key-root"></select></label><label class="producer-field"><span>Scale</span><select id="key-scale"><option value="major">Major</option><option value="minor">Natural minor</option><option value="minor-pentatonic">Minor pentatonic</option><option value="major-pentatonic">Major pentatonic</option><option value="blues">Blues</option><option value="dorian">Dorian</option><option value="mixolydian">Mixolydian</option></select></label></div><div id="key-result" class="producer-harmony-result" aria-live="polite"></div></article>
