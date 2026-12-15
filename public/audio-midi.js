@@ -825,6 +825,51 @@
     ctx.fillText(totalDuration.toFixed(1) + "s", cssWidth - right, cssHeight - 6);
   }
 
+  function getMidiExportNotes() {
+    if (!detectedNotes.length) return [];
+    const transpose = Number($("midi-export-transpose")?.value) || 0;
+    const velocity = Math.max(1, Math.min(127, Number($("midi-export-velocity")?.value) || 100));
+    const confidence = Math.max(0, Math.min(60, Number($("midi-export-confidence")?.value) || 0));
+    const bpm = Math.max(40, Math.min(240, Number($("midi-output-bpm")?.value) || Number($("midi-bpm")?.value) || 120));
+    const grid = Number($("midi-export-quantize")?.value) || 0;
+    const secondsPerGrid = grid ? (grid * 60 / (bpm * 480)) : 0;
+    return detectedNotes.filter(note => {
+      const pitch = Number(note.pitch) + transpose;
+      return Number(note.amplitude || 0) * 100 >= confidence && pitch >= 0 && pitch <= 127;
+    }).map(note => {
+      const pitch = Number(note.pitch) + transpose;
+      let start = Number(note.start) || 0;
+      let end = Number(note.end) || (start + Math.max(0.02, Number(note.duration) || 0.1));
+      if (secondsPerGrid > 0) {
+        start = Math.round(start / secondsPerGrid) * secondsPerGrid;
+        end = Math.max(start + secondsPerGrid, Math.round(end / secondsPerGrid) * secondsPerGrid);
+      }
+      return {
+        ...note,
+        pitch,
+        name: getNoteName(pitch),
+        start,
+        end,
+        duration: Math.max(0.01, end - start),
+        frequency: Number(note.frequency || 0) * Math.pow(2, transpose / 12),
+        amplitude: velocity / 127
+      };
+    }).sort((a,b) => a.start - b.start || a.pitch - b.pitch);
+  }
+
+  function updateMidiExportOptions() {
+    if (!detectedNotes.length) return;
+    const velocity = Number($("midi-export-velocity")?.value) || 100;
+    const confidence = Number($("midi-export-confidence")?.value) || 0;
+    if ($("midi-export-velocity-value")) $("midi-export-velocity-value").textContent = String(velocity);
+    if ($("midi-export-confidence-value")) $("midi-export-confidence-value").textContent = confidence + "%";
+    const selected = getMidiExportNotes();
+    const count = $("midi-export-count");
+    if (count) count.textContent = message(selected.length ? "exportReady" : "exportNoNotes").replace("{count}", String(selected.length));
+    $("midi-download").disabled = selected.length === 0;
+    $("midi-csv").disabled = selected.length === 0;
+  }
+
   function fillResults(notes, duration, bpm) {
     detectedNotes = notes;
     audioDuration = duration;
@@ -837,7 +882,11 @@
       if (note.pitch > highestPitch) highestPitch = note.pitch;
     }
     $("midi-pitch-range").textContent = getNoteName(lowestPitch) + " – " + getNoteName(highestPitch);
-    drawPianoRoll(notes, duration, bpm);
+    const exportBpm = Number($("midi-output-bpm")?.value) || bpm;
+    if ($("midi-output-bpm")) $("midi-output-bpm").value = String(Math.max(40, Math.min(240, exportBpm)));
+    if ($("midi-export-quantize")) $("midi-export-quantize").value = $("midi-quantize")?.value || "0";
+    drawPianoRoll(notes, duration, exportBpm);
+    updateMidiExportOptions();
     tableBody.replaceChildren();
     notes.slice(0, 80).forEach((note) => {
       const row = document.createElement("tr");
@@ -965,6 +1014,7 @@
       }
 
       fillResults(allNotes, duration, bpm);
+      window.NEXAUREN_ANALYTICS?.track?.("midi_conversion_complete", { note_count: allNotes.length, duration_seconds: Math.round(duration) });
       const trackCount = new Set(allNotes.map((note) => note.trackName)).size;
       const summary = allNotes.length + " notes across " + trackCount + " MIDI track(s)";
       const percussionNote = skippedPercussion.length ? " · percussion skipped" : "";
@@ -994,18 +1044,34 @@
     }
   });
 
+  function updateExportPreview() {
+    updateMidiExportOptions();
+    if (!results.hidden && detectedNotes.length) {
+      const bpm = Math.max(40, Math.min(240, Number($("midi-output-bpm")?.value) || 120));
+      drawPianoRoll(detectedNotes, audioDuration, bpm);
+    }
+  }
+
+  ["midi-export-transpose","midi-export-velocity","midi-export-confidence","midi-export-quantize","midi-output-bpm"].forEach(id => {
+    $(id)?.addEventListener("input", updateExportPreview);
+    $(id)?.addEventListener("change", updateExportPreview);
+  });
+
   $("midi-download").addEventListener("click", () => {
-    if (!detectedNotes.length) return;
-    const bpm = Math.max(40, Math.min(240, Number($("midi-bpm").value) || 120));
-    const midi = makeMidi(detectedNotes, bpm, $("midi-quantize").value);
+    const exportNotes = getMidiExportNotes();
+    if (!exportNotes.length) { setStatus(message("exportNoNotes"), "error"); return; }
+    const bpm = Math.max(40, Math.min(240, Number($("midi-output-bpm")?.value) || 120));
+    const midi = makeMidi(exportNotes, bpm, 0);
     downloadBlob(midi, outputBaseName + "-nexauren.mid");
+    window.NEXAUREN_ANALYTICS?.track?.("midi_export", { note_count: exportNotes.length });
   });
 
   $("midi-csv").addEventListener("click", () => {
-    if (!detectedNotes.length) return;
-    const rows = [["Track", "Note", "MIDI number", "Start (seconds)", "Duration (seconds)", "Frequency (Hz)", "Activation"]];
-    detectedNotes.forEach((note) => rows.push([note.trackName || "Audio", note.name, note.pitch, note.start.toFixed(3), note.duration.toFixed(3), note.frequency.toFixed(2), note.amplitude.toFixed(3)]));
-    const csv = rows.map((row) => row.map((value) => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const exportNotes = getMidiExportNotes();
+    if (!exportNotes.length) { setStatus(message("exportNoNotes"), "error"); return; }
+    const rows = [["Track", "Note", "MIDI number", "Start (seconds)", "Duration (seconds)", "Frequency (Hz)", "Velocity"]];
+    exportNotes.forEach(note => rows.push([note.trackName || "Audio", note.name, note.pitch, note.start.toFixed(3), note.duration.toFixed(3), note.frequency.toFixed(2), Math.round(note.amplitude * 127)]));
+    const csv = rows.map(row => row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\r\n");
     downloadBlob(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), outputBaseName + "-notes.csv");
   });
 
@@ -1018,7 +1084,7 @@
 
   window.addEventListener("resize", () => {
     if (!results.hidden && detectedNotes.length) {
-      const bpm = Math.max(40, Math.min(240, Number($("midi-bpm").value) || 120));
+      const bpm = Math.max(40, Math.min(240, Number($("midi-output-bpm")?.value) || Number($("midi-bpm").value) || 120));
       drawPianoRoll(detectedNotes, audioDuration, bpm);
     }
   });
