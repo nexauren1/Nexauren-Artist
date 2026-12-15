@@ -1048,7 +1048,8 @@
     updateMidiExportOptions();
     if (!results.hidden && detectedNotes.length) {
       const bpm = Math.max(40, Math.min(240, Number($("midi-output-bpm")?.value) || 120));
-      drawPianoRoll(detectedNotes, audioDuration, bpm);
+      const exportNotes = getMidiExportNotes();
+      drawPianoRoll(exportNotes.length ? exportNotes : detectedNotes, audioDuration, bpm);
     }
   }
 
@@ -1085,7 +1086,8 @@
   window.addEventListener("resize", () => {
     if (!results.hidden && detectedNotes.length) {
       const bpm = Math.max(40, Math.min(240, Number($("midi-output-bpm")?.value) || Number($("midi-bpm").value) || 120));
-      drawPianoRoll(detectedNotes, audioDuration, bpm);
+      const exportNotes = getMidiExportNotes();
+      drawPianoRoll(exportNotes.length ? exportNotes : detectedNotes, audioDuration, bpm);
     }
   });
   window.addEventListener("beforeunload", () => revoke(previewUrl));
