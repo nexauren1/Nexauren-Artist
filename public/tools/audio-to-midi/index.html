@@ -30,11 +30,12 @@
   <meta name="twitter:description" content="Convert a clean melody into an editable MIDI file in your browser.">
   <title>Free Audio to MIDI Converter — Turn a Melody into MIDI | Nexauren Artist</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=20261214-12">
+  <link rel="stylesheet" href="/styles.css?v=20261215-1">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Audio to MIDI — Nexauren Artist","description":"Convert audio into editable polyphonic MIDI with Spotify Basic Pitch in the browser.","url":"https://artist.nexaurenstory.com/tools/audio-to-midi/","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Nexauren Artist","url":"https://artist.nexaurenstory.com"}}</script>
   <script src="/translations.js?v=20261214-5" defer></script>
     <script src="/app.js?v=20261214-5" defer></script>
-  <script src="/audio-midi.js?v=20261214-10" defer></script>
+  <script type="module" src="/auth.js?v=20261215-1"></script>
+  <script src="/audio-midi.js?v=20261215-1" defer></script>
 </head>
 <body class="page-midi" data-page="midi">
 <a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
@@ -79,7 +80,7 @@
             <input id="midi-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm">
             <span class="midi-upload-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V8m0 0-9 9m9-9 9 9M9 29v9a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3v-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <strong data-midi-copy="uploadTitle">Drop an audio file here</strong>
-            <span data-midi-copy="uploadHint">MP3, WAV, M4A, OGG or FLAC · up to 25 MB</span>
+            <span data-midi-copy="uploadHint">MP3, WAV, M4A, OGG or FLAC · 25 MB · 5 minutes</span>
             <span class="midi-browse-link" data-midi-copy="browse">Choose audio</span>
           </label>
           <div class="midi-selected" id="midi-selected" hidden>
@@ -129,6 +130,17 @@
         <canvas id="midi-roll" aria-label="Detected MIDI notes over time"></canvas>
         <div class="midi-panel-heading midi-table-heading"><div><span class="midi-overline">NOTE DATA</span><h3 data-midi-copy="noteTable">Detected notes</h3></div></div>
         <div class="midi-table-wrap"><table class="midi-note-table"><thead><tr><th data-midi-copy="stemSource">Track</th><th data-midi-copy="note">Note</th><th data-midi-copy="start">Start (s)</th><th data-midi-copy="length">Length (s)</th><th data-midi-copy="frequency">Frequency</th><th data-midi-copy="activation">Activation</th></tr></thead><tbody id="midi-note-rows"></tbody></table></div>
+        <section class="midi-export-options" aria-label="MIDI export adjustments">
+          <div class="midi-panel-heading"><div><span class="midi-overline">04 / CUSTOMISE YOUR MIDI</span><h3 data-midi-copy="exportOptions">Make it fit your track</h3></div></div>
+          <div class="midi-export-control-grid">
+            <label class="midi-field"><span data-midi-copy="exportTempo">MIDI tempo</span><span class="midi-export-input"><input id="midi-output-bpm" type="number" min="40" max="240" value="120" inputmode="numeric"><small>BPM</small></span></label>
+            <label class="midi-field"><span data-midi-copy="transpose">Transpose</span><select id="midi-export-transpose"><option value="-12">−12 semitones</option><option value="-7">−7 semitones</option><option value="-5">−5 semitones</option><option value="-2">−2 semitones</option><option value="-1">−1 semitone</option><option value="0" selected>No change</option><option value="1">+1 semitone</option><option value="2">+2 semitones</option><option value="5">+5 semitones</option><option value="7">+7 semitones</option><option value="12">+12 semitones</option></select></label>
+            <label class="midi-range-field"><span><span data-midi-copy="exportVelocity">MIDI note strength</span><b id="midi-export-velocity-value">100</b></span><input id="midi-export-velocity" type="range" min="40" max="127" step="1" value="100"></label>
+            <label class="midi-range-field"><span><span data-midi-copy="exportConfidence">Ignore weak notes below</span><b id="midi-export-confidence-value">0%</b></span><input id="midi-export-confidence" type="range" min="0" max="60" step="5" value="0"></label>
+            <label class="midi-field"><span data-midi-copy="exportGrid">Export timing</span><select id="midi-export-quantize"><option value="0">Free timing</option><option value="120">1/16 note</option><option value="240">1/8 note</option><option value="480">1/4 note</option></select></label>
+          </div>
+          <p class="midi-export-count" id="midi-export-count" aria-live="polite">All detected notes are ready to export.</p>
+        </section>
         <div class="midi-export-actions"><button type="button" id="midi-download" class="midi-primary-button" disabled><span data-midi-copy="downloadMidi">Download MIDI</span><b>↓</b></button><button type="button" id="midi-csv" class="midi-secondary-button" disabled><span data-midi-copy="downloadCsv">Export note list (CSV)</span></button></div>
       </section>
     </section>

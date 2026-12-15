@@ -34,8 +34,76 @@ function pitch(){const s=clamp(Number($("pitch-semitones").value)||0,-48,48),r=M
 $("pitch-semitones")?.addEventListener("input",pitch);pitch();
 function gain(){const db=clamp(Number($("gain-db").value)||0,-120,24),a=Math.pow(10,db/20),p=Math.pow(10,db/10);results($("gain-results"),[["Linear amplitude",a.toFixed(6)+"×"],["Power ratio",p.toFixed(6)+"×"],["Amplitude",(a*100).toFixed(2)+"%"],["Change",db===0?"No change":db>0?"Boost":"Attenuation"]]);}
 $("gain-db")?.addEventListener("input",gain);gain();
-function size(){const m=clamp(Number($("size-minutes").value)||0,0,600),s=clamp(Number($("size-seconds").value)||0,0,59),bytes=(m*60+s)*Number($("size-rate").value)*(Number($("size-depth").value)/8)*Number($("size-channels").value);$("size-result").textContent=(bytes/1048576).toFixed(2)+" MB";}
-["size-minutes","size-seconds","size-rate","size-depth","size-channels"].forEach(id=>$(id)?.addEventListener("input",size));size();
+const sizeFields=["size-hours","size-minutes","size-seconds","size-format","size-rate","size-depth","size-channels","size-bitrate","size-flac-ratio"];
+const sizeCopyText={};
+function formatFileSize(bytes){
+ const mb=bytes/1000000,gb=bytes/1000000000;
+ return gb>=1?gb.toFixed(2)+" GB":mb.toFixed(2)+" MB";
+}
+function formatDuration(totalSeconds){
+ const total=Math.max(0,Math.round(totalSeconds));
+ const hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),seconds=total%60;
+ return hours?String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0"):String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+}
+function updateSizeVisibility(){
+ const format=$("size-format")?.value||"wav";
+ $("size-pcm-settings").hidden=format!=="wav";
+ $("size-bitrate-settings").hidden=format!=="mp3"&&format!=="aac";
+ $("size-flac-settings").hidden=format!=="flac";
+}
+function size(){
+ const number=(id,fallback=0)=>{const value=Number($(id)?.value);return Number.isFinite(value)?value:fallback;};
+ const hours=clamp(Math.round(number("size-hours")),0,23);
+ const minutes=clamp(Math.round(number("size-minutes")),0,59);
+ const seconds=clamp(Math.round(number("size-seconds")),0,59);
+ $("size-hours").value=hours;$("size-minutes").value=minutes;$("size-seconds").value=seconds;
+ const duration=hours*3600+minutes*60+seconds;
+ const format=$("size-format").value;
+ const sampleRate=number("size-rate",48000),bitDepth=number("size-depth",24),channels=number("size-channels",2);
+ const wavBytes=duration*sampleRate*(bitDepth/8)*channels+44;
+ const wavBitrate=sampleRate*bitDepth*channels/1000;
+ let bytes=0,bitrate=0,detail="",note="",formatName="";
+ if(format==="wav"){
+   bytes=wavBytes;bitrate=wavBitrate;formatName="WAV PCM";
+   detail=sampleRate.toLocaleString()+" Hz · "+bitDepth+"-bit · "+(channels===1?"Mono":"Stereo");
+   note="Uncompressed PCM estimate. Actual WAV headers can vary slightly by encoder and metadata.";
+ }else if(format==="mp3"||format==="aac"){
+   const selectedBitrate=number("size-bitrate",128);
+   bitrate=selectedBitrate;bytes=duration*selectedBitrate*1000/8;formatName=format.toUpperCase()+" · "+selectedBitrate+" kbps";
+   detail="Bitrate-based estimate · "+(channels===1?"Mono":"Stereo");
+   note="Estimated from the selected nominal bitrate. Variable-bitrate encoding, tags and container metadata can change the final file size.";
+ }else{
+   const ratio=clamp(number("size-flac-ratio",55),35,80)/100;
+   bytes=wavBytes*ratio;bitrate=wavBitrate*ratio;formatName="FLAC · lossless";
+   detail=Math.round(ratio*100)+"% of the WAV reference";
+   note="FLAC is lossless, but its size depends on the audio content. This is an adjustable estimate, not an exact prediction.";
+ }
+ const mb=bytes/1000000,mib=bytes/1048576;
+ const perMinute=duration>0?bytes/duration*60:0;
+ const rows=[
+   ["Duration",formatDuration(duration)],
+   ["Average data rate",Math.round(bitrate).toLocaleString()+" kbps"],
+   ["Per minute",formatFileSize(perMinute)],
+   ["WAV PCM reference",formatFileSize(wavBytes)]
+ ];
+ if(format==="flac")rows.push(["Likely FLAC range",formatFileSize(wavBytes*.40)+" – "+formatFileSize(wavBytes*.70)]);
+ $("size-result").textContent=formatFileSize(bytes);
+ $("size-unit-result").textContent=mib.toFixed(2)+" MiB · "+mb.toFixed(2)+" MB · "+formatName;
+ $("size-details").innerHTML=rows.map(r=>'<div class="producer-result-row"><span>'+r[0]+'</span><strong>'+r[1]+'</strong></div>').join("");
+ $("size-note").textContent=note+(format==="wav"?" · "+detail: " · "+detail);
+ sizeCopyText.value="Nexauren Audio File Size Estimate\nFormat: "+formatName+"\nDuration: "+formatDuration(duration)+"\nEstimated size: "+formatFileSize(bytes)+" ("+mib.toFixed(2)+" MiB)\nData rate: "+Math.round(bitrate)+" kbps\nWAV reference: "+formatFileSize(wavBytes)+"\n"+note;
+}
+let sizeEventTracked=false;
+function onSizeChange(){size();if(!sizeEventTracked){window.NEXAUREN_ANALYTICS?.track?.("audio_size_estimate",{format:$("size-format").value});sizeEventTracked=true;}}
+$("size-format")?.addEventListener("change",()=>{updateSizeVisibility();onSizeChange();});
+sizeFields.forEach(id=>$(id)?.addEventListener("input",onSizeChange));
+$("size-copy")?.addEventListener("click",async()=>{
+ window.NEXAUREN_ANALYTICS?.track?.("audio_size_copy",{format:$("size-format").value});
+ try{await navigator.clipboard.writeText(sizeCopyText.value||"");$("size-copy").textContent="Copied";}
+ catch{$("size-copy").textContent="Copy unavailable";}
+ setTimeout(()=>$("size-copy").textContent="Copy estimate",1600);
+});
+updateSizeVisibility();size();
 let sections=[];
 function arrangement(){const bpm=clamp(Number($("structure-bpm").value)||120,20,300),fmt=v=>{v=Math.round(v);return String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0");};if(!sections.length){$("structure-list").innerHTML='<div class="producer-empty-state">Your arrangement will appear here.</div>';$("structure-total").textContent="00:00";return;}let elapsed=0;$("structure-list").innerHTML=sections.map((s,i)=>{const duration=s.bars*4*60/bpm,start=elapsed;elapsed+=duration;return '<div class="producer-section-row"><span>'+String(i+1).padStart(2,"0")+'</span><div><strong>'+s.name+'</strong><br><small>'+s.bars+' bars · '+fmt(duration)+'</small></div><small>'+fmt(start)+'–'+fmt(elapsed)+'</small><button type="button" data-remove-section="'+i+'" aria-label="Remove '+s.name+'">Remove</button></div>';}).join("");$("structure-total").textContent=fmt(elapsed);}
 $("structure-add")?.addEventListener("click",()=>{if(sections.length>=40)return;sections.push({name:$("structure-section").value,bars:clamp(Math.round(Number($("structure-bars").value)||8),1,128)});arrangement();});
@@ -45,5 +113,5 @@ $("structure-bpm")?.addEventListener("input",arrangement);arrangement();
 $("structure-copy")?.addEventListener("click",async()=>{const bpm=clamp(Number($("structure-bpm").value)||120,20,300),lines=sections.map((s,i)=>(i+1)+". "+s.name+" — "+s.bars+" bars");lines.push("Total: "+$("structure-total").textContent+" at "+bpm+" BPM");try{await navigator.clipboard.writeText(lines.join("\\n"));$("structure-copy").textContent="Copied";}catch{$("structure-copy").textContent="Copy not available";}setTimeout(()=>$("structure-copy").textContent="Copy arrangement",1600);});
 let audioContext=null;
 $("meter-file")?.addEventListener("change",()=>{$("meter-analyze").disabled=!$("meter-file").files?.[0];$("meter-results").innerHTML='<span class="producer-result-muted">Ready to analyze locally.</span>';});
-$("meter-analyze")?.addEventListener("click",async()=>{const file=$("meter-file").files?.[0];if(!file)return;if(file.size>25*1024*1024){$("meter-results").textContent="Choose an audio file smaller than 25 MB.";return;}$("meter-analyze").disabled=true;$("meter-analyze").textContent="Analyzing…";try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("Audio analysis is not supported in this browser.");audioContext=audioContext||new AC();const buffer=await audioContext.decodeAudioData(await file.arrayBuffer());let peak=0,sum=0,count=0;for(let ch=0;ch<buffer.numberOfChannels;ch++){const data=buffer.getChannelData(ch),stride=Math.max(1,Math.floor(data.length/2000000));for(let i=0;i<data.length;i+=stride){const v=data[i];peak=Math.max(peak,Math.abs(v));sum+=v*v;count++;}}const rms=Math.sqrt(sum/Math.max(1,count)),pdb=peak?20*Math.log10(peak):-Infinity,rdb=rms?20*Math.log10(rms):-Infinity;results($("meter-results"),[["Peak level",Number.isFinite(pdb)?pdb.toFixed(2)+" dBFS":"−∞ dBFS"],["Average RMS",Number.isFinite(rdb)?rdb.toFixed(2)+" dBFS":"−∞ dBFS"],["Duration",buffer.duration.toFixed(2)+" s"],["Sample rate",buffer.sampleRate.toLocaleString()+" Hz"],["Channels",String(buffer.numberOfChannels)]]);const p=document.createElement("p");p.className="producer-harmony-caption";p.textContent="This is a simple peak/RMS check, not an EBU R128 or LUFS loudness measurement. The audio was processed in this browser and was not uploaded.";$("meter-results").append(p);}catch(e){$("meter-results").textContent=e?.message||"Could not analyze this audio file.";}finally{$("meter-analyze").disabled=false;$("meter-analyze").textContent="Analyze audio";}});
+$("meter-analyze")?.addEventListener("click",async()=>{const file=$("meter-file").files?.[0];if(!file)return;if(file.size>25*1024*1024){$("meter-results").textContent="Choose an audio file smaller than 25 MB.";return;}$("meter-analyze").disabled=true;$("meter-analyze").textContent="Analyzing…";try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("Audio analysis is not supported in this browser.");audioContext=audioContext||new AC();const buffer=await audioContext.decodeAudioData(await file.arrayBuffer());let peak=0,sum=0,dc=0,count=0;for(let ch=0;ch<buffer.numberOfChannels;ch++){const data=buffer.getChannelData(ch),stride=Math.max(1,Math.floor(data.length/2000000));for(let i=0;i<data.length;i+=stride){const v=data[i];peak=Math.max(peak,Math.abs(v));sum+=v*v;dc+=v;count++;}}const rms=Math.sqrt(sum/Math.max(1,count)),dcOffset=dc/Math.max(1,count),pdb=peak?20*Math.log10(peak):-Infinity,rdb=rms?20*Math.log10(rms):-Infinity,crest=rms>0?20*Math.log10(peak/rms):0;results($("meter-results"),[["Peak level",Number.isFinite(pdb)?pdb.toFixed(2)+" dBFS":"−∞ dBFS"],["Average RMS",Number.isFinite(rdb)?rdb.toFixed(2)+" dBFS":"−∞ dBFS"],["Crest factor",crest.toFixed(2)+" dB"],["DC offset",dcOffset.toFixed(5)],["Duration",buffer.duration.toFixed(2)+" s"],["Sample rate",buffer.sampleRate.toLocaleString()+" Hz"],["Channels",String(buffer.numberOfChannels)]]);window.NEXAUREN_ANALYTICS?.track?.("audio_level_analysis",{duration_seconds:Math.round(buffer.duration),channels:buffer.numberOfChannels});const p=document.createElement("p");p.className="producer-harmony-caption";p.textContent="This is a sample-based peak/RMS check, not an EBU R128 or LUFS loudness measurement. The audio was processed in this browser and was not uploaded.";$("meter-results").append(p);}catch(e){$("meter-results").textContent=e?.message||"Could not analyze this audio file.";}finally{$("meter-analyze").disabled=false;$("meter-analyze").textContent="Analyze audio";}});
 })();

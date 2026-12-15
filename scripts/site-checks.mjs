@@ -72,6 +72,9 @@ assert.match(home, /Music Producer Toolkit/, "Home page must describe the new pr
 const midiHtml = pageContents.get("/tools/audio-to-midi/");
 const midiJs = read("public/audio-midi.js");
 assert.match(midiHtml, /midi-simple-tip/, "MIDI page must explain the easiest workflow");
+for (const id of ["midi-output-bpm","midi-export-transpose","midi-export-velocity","midi-export-confidence","midi-export-quantize"]) {
+  assert.ok(midiHtml.includes('id="' + id + '"'), "MIDI export option missing: " + id);
+}
 assert.match(midiHtml, /<details class="midi-advanced"/, "Advanced MIDI controls must stay optional");
 assert.match(midiHtml, /id="midi-stems-files"/, "Hidden compatibility input required by the converter is missing");
 assert.doesNotMatch(midiHtml, /moises\.ai|stemconsole\.ai|midi-stem-privacy/i, "The simple MIDI page must not send users to external stem services");
@@ -81,16 +84,21 @@ assert.match(midiJs, /const chunkSeconds = 60/, "Chunked model inference missing
 assert.match(midiJs, /buffer\.duration > 300/, "Five-minute safety limit missing");
 assert.match(midiJs, /function detectPitch/, "Melody detection fallback missing");
 assert.match(midiJs, /function makeMidi/, "MIDI writer missing");
+assert.match(midiJs, /function getMidiExportNotes/, "MIDI export adjustments missing");
+assert.match(midiJs, /midi_conversion_complete/, "MIDI completion analytics missing");
 
 const producerHtml = pageContents.get("/tools/producer-toolkit/");
 const producerJs = read("public/producer-toolkit.js");
-for (const id of ["tap-button", "delay-bpm", "size-minutes", "key-root", "key-scale", "progression-pattern", "pitch-semitones", "gain-db", "meter-file", "structure-add"]) {
+for (const id of ["tap-button", "delay-bpm", "size-hours", "size-minutes", "size-seconds", "size-format", "size-rate", "size-depth", "size-channels", "size-bitrate", "size-flac-ratio", "size-copy", "key-root", "key-scale", "progression-pattern", "pitch-semitones", "gain-db", "meter-file", "structure-add"]) {
   assert.ok(producerHtml.includes('id="' + id + '"'), "Producer Toolkit control missing: " + id);
 }
 assert.match(producerJs, /60000\/bpm/, "Delay calculator formula missing");
 assert.match(producerJs, /Math\.pow\(2,s\/12\)/, "Pitch transposition formula missing");
 assert.match(producerJs, /Math\.pow\(10,db\/20\)/, "Gain converter formula missing");
 assert.match(producerJs, /decodeAudioData/, "Local audio analysis missing");
+assert.match(producerJs, /size-flac-ratio/, "FLAC size estimate missing");
+assert.match(producerJs, /audio_size_estimate/, "Audio size analytics event missing");
+assert.match(producerJs, /Crest factor/, "Audio analysis must include crest factor");
 assert.match(producerJs, /createObjectURL|navigator\.clipboard/, "Expected local export/copy features missing");
 assert.doesNotMatch(producerJs, /fetch\(|XMLHttpRequest|\/api\//, "Producer tools must not call a server");
 
@@ -133,13 +141,20 @@ assert.match(setlistHtml, /application\/ld\+json/);
 
 const authJs = read("public/auth.js");
 const firebaseConfig = read("public/firebase-config.js");
-assert.match(authJs, /firebasejs\/13\.4\.0/);
+assert.match(authJs, /firebasejs\/13\.5\.0/);
 assert.match(authJs, /GoogleAuthProvider/);
 assert.match(authJs, /signInWithEmailAndPassword/);
 assert.match(authJs, /createUserWithEmailAndPassword/);
-assert.match(authJs, /Account sign-in will be available soon/);
-assert.match(firebaseConfig, /REPLACE_WITH_FIREBASE_WEB_API_KEY/);
-assert.match(firebaseConfig, /REPLACE_WITH_FIREBASE_PROJECT_ID/);
+assert.match(authJs, /sendPasswordResetEmail/);
+assert.match(authJs, /isSupported/);
+assert.match(authJs, /tool_open/);
+assert.doesNotMatch(authJs, /Account sign-in will be available soon/);
+assert.match(firebaseConfig, /paper-plane-6b350/);
+assert.match(firebaseConfig, /G-R5WJ6VT5L4/);
+assert.doesNotMatch(firebaseConfig, /REPLACE_WITH/);
+for (const [, html] of pageContents) {
+  assert.match(html, /auth\.js\?v=20261215-1/, "Every public page must load Firebase account and Analytics support");
+}
 
 const worker = read("src/index.js");
 assert.match(worker, /PRODUCTION_HOST = "artist\.nexaurenstory\.com"/);

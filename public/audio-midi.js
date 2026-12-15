@@ -5,7 +5,7 @@
   const language = document.documentElement.lang || "en";
   const translations = {
     en: {
-      uploadTitle:"Drop an audio file here", uploadHint:"MP3, WAV, M4A, OGG or FLAC · up to 25 MB", browse:"Choose audio", stemTitle:"Better results with separated tracks", stemText:"Choose one clear melody, voice or instrument at a time. Full songs with many layers may need a little editing after conversion.", stemAction:"Open Moises Web App", stemActionAlt:"Try StemConsole", stemPrivacy:"These are external services: your audio is uploaded to their servers for separation. Only upload music you own or have permission to process.", advancedSummary:"Optional settings — most people can leave these as they are", advancedHint:"Only change these if you understand note range, tuning or timing. The default settings are a good starting point.", stemUpload:"Choose separated tracks (up to 4)", stemHint:"Select the exported vocals, bass, guitar, piano or other stems. WAV is recommended.", stemSource:"Track", stemClear:"Clear separated tracks", stemSelected:"{count} separated track(s) selected: {files}", stemUse:"Separated tracks selected. The full-mix file will be ignored during conversion.", stemRemoved:"Separated tracks cleared.", stemMax:"Choose no more than four separated tracks at a time.", stemLimit:"Each stem must be 25 MB or less and the combined selection must be 60 MB or less.", stemNoPitch:"No pitched tracks selected. Choose vocals, bass, guitar, piano or other melodic stems; drums are not converted to pitched notes.", stemAnalysing:"Analysing separated track", stemNoNotes:"No stable notes found in {track}. It will be omitted from the MIDI.",
+      uploadTitle:"Drop an audio file here", uploadHint:"MP3, WAV, M4A, OGG or FLAC · 25 MB · 5 minutes", browse:"Choose audio", stemTitle:"Better results with separated tracks", stemText:"Choose one clear melody, voice or instrument at a time. Full songs with many layers may need a little editing after conversion.", stemAction:"Open Moises Web App", stemActionAlt:"Try StemConsole", stemPrivacy:"These are external services: your audio is uploaded to their servers for separation. Only upload music you own or have permission to process.", advancedSummary:"Optional settings — most people can leave these as they are", advancedHint:"Only change these if you understand note range, tuning or timing. The default settings are a good starting point.", stemUpload:"Choose separated tracks (up to 4)", stemHint:"Select the exported vocals, bass, guitar, piano or other stems. WAV is recommended.", stemSource:"Track", stemClear:"Clear separated tracks", stemSelected:"{count} separated track(s) selected: {files}", stemUse:"Separated tracks selected. The full-mix file will be ignored during conversion.", stemRemoved:"Separated tracks cleared.", stemMax:"Choose no more than four separated tracks at a time.", stemLimit:"Each stem must be 25 MB or less and the combined selection must be 60 MB or less.", stemNoPitch:"No pitched tracks selected. Choose vocals, bass, guitar, piano or other melodic stems; drums are not converted to pitched notes.", stemAnalysing:"Analysing separated track", stemNoNotes:"No stable notes found in {track}. It will be omitted from the MIDI.",
       localFile:"Your file stays on this device.", selected:"Selected audio", remove:"Remove file",
       settings:"Transcription settings", a4:"Tuning reference", low:"Lowest pitch to detect", high:"Highest pitch to detect",
       tempo:"MIDI tempo (BPM)", quantize:"Timing grid", quantizeOff:"Free timing", sixteenth:"1/16 note", eighth:"1/8 note", quarter:"1/4 note",
@@ -19,12 +19,12 @@
       decodeError:"The browser could not decode this audio. Try WAV or MP3.", noSupport:"Audio processing is not supported by this browser.",
       invalidRange:"The highest note must be above the lowest note.", error:"The audio could not be analysed. Try another file.",
       done:"MIDI file created. Review the detected notes, then export.", privacy:"Private by design", privacyText:"Audio is analysed on this device and is never uploaded. The AI model and runtime download on first use.",
-      limits:"Works best with clear audio", limitsText:"Spotify Basic Pitch can detect several notes at once. It works best with one instrument at a time; full mixes with vocals, drums and many instruments can still produce extra or missed notes.",
+      limits:"Best with a clear melody", limitsText:"A single voice or instrument gives the cleanest result. Full songs can contain overlapping notes that need a quick review after conversion.",
       steps:"How to use it", step1:"For a complete song, split the instruments with Moises Web or StemConsole first.", step2:"Upload up to four separated tracks (vocals, bass, guitar, piano or other).", step3:"Create and download one MIDI file with a separate track for each input.",
-      emptyTable:"No notes to show yet.", tuning:"A4 reference pitch", noteCount:"notes"
+      emptyTable:"No notes to show yet.", tuning:"A4 reference pitch", noteCount:"notes", exportOptions:"Make it fit your track", exportTempo:"MIDI tempo", transpose:"Transpose", exportVelocity:"MIDI note strength", exportConfidence:"Ignore weak notes below", exportGrid:"Export timing", exportReady:"{count} notes ready for export.", exportNoNotes:"No notes remain with these export settings."
     },
     pt: {
-      uploadTitle:"Arrasta um áudio para aqui", uploadHint:"MP3, WAV, M4A, OGG ou FLAC · até 25 MB", browse:"Escolher áudio", stemTitle:"Melhores resultados com pistas separadas", stemText:"Para uma música completa, separa primeiro as pistas. O Basic Pitch funciona melhor com um instrumento de cada vez. Usa o Moises Web ou o StemConsole para criar pistas separadas e depois escolhe aqui voz, baixo, guitarra, piano ou outras pistas melódicas. Não incluas a bateria.", stemAction:"Abrir Moises Web App", stemActionAlt:"Experimentar o StemConsole", stemPrivacy:"Estes serviços são externos: o áudio é enviado para os servidores deles para ser separado. Carrega apenas músicas tuas ou que tenhas autorização para utilizar.", advancedSummary:"Definições opcionais — a maioria das pessoas pode deixar como está", advancedHint:"Altera apenas se perceberes o intervalo das notas, a afinação ou o ritmo. As opções iniciais são um bom ponto de partida.", stemUpload:"Escolher pistas separadas (até 4)", stemHint:"Seleciona as pistas exportadas de voz, baixo, guitarra, piano ou outros instrumentos. Recomendamos WAV.", stemSource:"Pista", stemClear:"Limpar pistas separadas", stemSelected:"{count} pista(s) separada(s) selecionada(s): {files}", stemUse:"Pistas separadas selecionadas. O ficheiro da mistura completa será ignorado na conversão.", stemRemoved:"Pistas separadas removidas.", stemMax:"Escolhe no máximo quatro pistas separadas de cada vez.", stemLimit:"Cada pista deve ter até 25 MB e a seleção total não pode ultrapassar 60 MB.", stemNoPitch:"Não selecionaste pistas melódicas. Escolhe voz, baixo, guitarra, piano ou outros instrumentos melódicos; a bateria não é convertida em notas.", stemAnalysing:"A analisar a pista separada", stemNoNotes:"Não foram encontradas notas estáveis em {track}. Esta pista será excluída do MIDI.",
+      uploadTitle:"Arrasta um áudio para aqui", uploadHint:"MP3, WAV, M4A, OGG ou FLAC · 25 MB · 5 minutos", browse:"Escolher áudio", stemTitle:"Melhores resultados com pistas separadas", stemText:"Para uma música completa, separa primeiro as pistas. O Basic Pitch funciona melhor com um instrumento de cada vez. Usa o Moises Web ou o StemConsole para criar pistas separadas e depois escolhe aqui voz, baixo, guitarra, piano ou outras pistas melódicas. Não incluas a bateria.", stemAction:"Abrir Moises Web App", stemActionAlt:"Experimentar o StemConsole", stemPrivacy:"Estes serviços são externos: o áudio é enviado para os servidores deles para ser separado. Carrega apenas músicas tuas ou que tenhas autorização para utilizar.", advancedSummary:"Definições opcionais — a maioria das pessoas pode deixar como está", advancedHint:"Altera apenas se perceberes o intervalo das notas, a afinação ou o ritmo. As opções iniciais são um bom ponto de partida.", stemUpload:"Escolher pistas separadas (até 4)", stemHint:"Seleciona as pistas exportadas de voz, baixo, guitarra, piano ou outros instrumentos. Recomendamos WAV.", stemSource:"Pista", stemClear:"Limpar pistas separadas", stemSelected:"{count} pista(s) separada(s) selecionada(s): {files}", stemUse:"Pistas separadas selecionadas. O ficheiro da mistura completa será ignorado na conversão.", stemRemoved:"Pistas separadas removidas.", stemMax:"Escolhe no máximo quatro pistas separadas de cada vez.", stemLimit:"Cada pista deve ter até 25 MB e a seleção total não pode ultrapassar 60 MB.", stemNoPitch:"Não selecionaste pistas melódicas. Escolhe voz, baixo, guitarra, piano ou outros instrumentos melódicos; a bateria não é convertida em notas.", stemAnalysing:"A analisar a pista separada", stemNoNotes:"Não foram encontradas notas estáveis em {track}. Esta pista será excluída do MIDI.",
       localFile:"O ficheiro permanece neste dispositivo.", selected:"Áudio selecionado", remove:"Remover ficheiro",
       settings:"Definições da transcrição", a4:"Referência de afinação", low:"Nota mais grave a detetar", high:"Nota mais aguda a detetar",
       tempo:"Tempo MIDI (BPM)", quantize:"Grelha rítmica", quantizeOff:"Tempo livre", sixteenth:"Semicolcheia (1/16)", eighth:"Colcheia (1/8)", quarter:"Semínima (1/4)",
@@ -38,9 +38,9 @@
       decodeError:"O navegador não conseguiu descodificar este áudio. Experimenta WAV ou MP3.", noSupport:"Este navegador não suporta o processamento de áudio.",
       invalidRange:"A nota mais aguda tem de ser superior à nota mais grave.", error:"Não foi possível analisar o áudio. Experimenta outro ficheiro.",
       done:"Ficheiro MIDI criado. Revê as notas detetadas e exporta.", privacy:"Privacidade desde o início", privacyText:"O áudio é analisado neste dispositivo e nunca é enviado para a Nexauren. O modelo e o motor de IA são descarregados na primeira utilização.",
-      limits:"Transcrição polifónica", limitsText:"O Spotify Basic Pitch consegue detetar várias notas ao mesmo tempo. Funciona melhor com um instrumento de cada vez; músicas completas com voz, bateria e muitos instrumentos ainda podem gerar notas a mais ou falhar algumas.",
+      limits:"Melhores resultados com uma melodia clara", limitsText:"Uma voz ou um instrumento de cada vez costuma dar um resultado mais limpo. Músicas completas podem ter notas sobrepostas que precisam de uma revisão rápida.",
       steps:"Como utilizar", step1:"Para uma música completa, separa primeiro os instrumentos no Moises Web ou no StemConsole.", step2:"Carrega até quatro pistas separadas (voz, baixo, guitarra, piano ou outras).", step3:"Cria e descarrega um MIDI com uma faixa separada para cada pista.",
-      emptyTable:"Ainda não existem notas para mostrar.", tuning:"Afinação de referência A4", noteCount:"notas"
+      emptyTable:"Ainda não existem notas para mostrar.", tuning:"Afinação de referência A4", noteCount:"notas", exportOptions:"Ajusta o MIDI à tua música", exportTempo:"Tempo do MIDI", transpose:"Transposição", exportVelocity:"Intensidade das notas", exportConfidence:"Ignorar notas fracas abaixo de", exportGrid:"Grelha de exportação", exportReady:"{count} notas prontas para exportar.", exportNoNotes:"Não restaram notas com estas definições de exportação."
     },
     es: {
       uploadTitle:"Suelta un archivo de audio aquí", uploadHint:"MP3, WAV, M4A, OGG o FLAC · hasta 25 MB", browse:"Elegir audio",
@@ -825,6 +825,51 @@
     ctx.fillText(totalDuration.toFixed(1) + "s", cssWidth - right, cssHeight - 6);
   }
 
+  function getMidiExportNotes() {
+    if (!detectedNotes.length) return [];
+    const transpose = Number($("midi-export-transpose")?.value) || 0;
+    const velocity = Math.max(1, Math.min(127, Number($("midi-export-velocity")?.value) || 100));
+    const confidence = Math.max(0, Math.min(60, Number($("midi-export-confidence")?.value) || 0));
+    const bpm = Math.max(40, Math.min(240, Number($("midi-output-bpm")?.value) || Number($("midi-bpm")?.value) || 120));
+    const grid = Number($("midi-export-quantize")?.value) || 0;
+    const secondsPerGrid = grid ? (grid * 60 / (bpm * 480)) : 0;
+    return detectedNotes.filter(note => {
+      const pitch = Number(note.pitch) + transpose;
+      return Number(note.amplitude || 0) * 100 >= confidence && pitch >= 0 && pitch <= 127;
+    }).map(note => {
+      const pitch = Number(note.pitch) + transpose;
+      let start = Number(note.start) || 0;
+      let end = Number(note.end) || (start + Math.max(0.02, Number(note.duration) || 0.1));
+      if (secondsPerGrid > 0) {
+        start = Math.round(start / secondsPerGrid) * secondsPerGrid;
+        end = Math.max(start + secondsPerGrid, Math.round(end / secondsPerGrid) * secondsPerGrid);
+      }
+      return {
+        ...note,
+        pitch,
+        name: getNoteName(pitch),
+        start,
+        end,
+        duration: Math.max(0.01, end - start),
+        frequency: Number(note.frequency || 0) * Math.pow(2, transpose / 12),
+        amplitude: velocity / 127
+      };
+    }).sort((a,b) => a.start - b.start || a.pitch - b.pitch);
+  }
+
+  function updateMidiExportOptions() {
+    if (!detectedNotes.length) return;
+    const velocity = Number($("midi-export-velocity")?.value) || 100;
+    const confidence = Number($("midi-export-confidence")?.value) || 0;
+    if ($("midi-export-velocity-value")) $("midi-export-velocity-value").textContent = String(velocity);
+    if ($("midi-export-confidence-value")) $("midi-export-confidence-value").textContent = confidence + "%";
+    const selected = getMidiExportNotes();
+    const count = $("midi-export-count");
+    if (count) count.textContent = message(selected.length ? "exportReady" : "exportNoNotes").replace("{count}", String(selected.length));
+    $("midi-download").disabled = selected.length === 0;
+    $("midi-csv").disabled = selected.length === 0;
+  }
+
   function fillResults(notes, duration, bpm) {
     detectedNotes = notes;
     audioDuration = duration;
@@ -837,7 +882,11 @@
       if (note.pitch > highestPitch) highestPitch = note.pitch;
     }
     $("midi-pitch-range").textContent = getNoteName(lowestPitch) + " – " + getNoteName(highestPitch);
-    drawPianoRoll(notes, duration, bpm);
+    const exportBpm = Number($("midi-output-bpm")?.value) || bpm;
+    if ($("midi-output-bpm")) $("midi-output-bpm").value = String(Math.max(40, Math.min(240, exportBpm)));
+    if ($("midi-export-quantize")) $("midi-export-quantize").value = $("midi-quantize")?.value || "0";
+    drawPianoRoll(notes, duration, exportBpm);
+    updateMidiExportOptions();
     tableBody.replaceChildren();
     notes.slice(0, 80).forEach((note) => {
       const row = document.createElement("tr");
@@ -965,6 +1014,7 @@
       }
 
       fillResults(allNotes, duration, bpm);
+      window.NEXAUREN_ANALYTICS?.track?.("midi_conversion_complete", { note_count: allNotes.length, duration_seconds: Math.round(duration) });
       const trackCount = new Set(allNotes.map((note) => note.trackName)).size;
       const summary = allNotes.length + " notes across " + trackCount + " MIDI track(s)";
       const percussionNote = skippedPercussion.length ? " · percussion skipped" : "";
@@ -994,18 +1044,35 @@
     }
   });
 
+  function updateExportPreview() {
+    updateMidiExportOptions();
+    if (!results.hidden && detectedNotes.length) {
+      const bpm = Math.max(40, Math.min(240, Number($("midi-output-bpm")?.value) || 120));
+      const exportNotes = getMidiExportNotes();
+      drawPianoRoll(exportNotes.length ? exportNotes : detectedNotes, audioDuration, bpm);
+    }
+  }
+
+  ["midi-export-transpose","midi-export-velocity","midi-export-confidence","midi-export-quantize","midi-output-bpm"].forEach(id => {
+    $(id)?.addEventListener("input", updateExportPreview);
+    $(id)?.addEventListener("change", updateExportPreview);
+  });
+
   $("midi-download").addEventListener("click", () => {
-    if (!detectedNotes.length) return;
-    const bpm = Math.max(40, Math.min(240, Number($("midi-bpm").value) || 120));
-    const midi = makeMidi(detectedNotes, bpm, $("midi-quantize").value);
+    const exportNotes = getMidiExportNotes();
+    if (!exportNotes.length) { setStatus(message("exportNoNotes"), "error"); return; }
+    const bpm = Math.max(40, Math.min(240, Number($("midi-output-bpm")?.value) || 120));
+    const midi = makeMidi(exportNotes, bpm, 0);
     downloadBlob(midi, outputBaseName + "-nexauren.mid");
+    window.NEXAUREN_ANALYTICS?.track?.("midi_export", { note_count: exportNotes.length });
   });
 
   $("midi-csv").addEventListener("click", () => {
-    if (!detectedNotes.length) return;
-    const rows = [["Track", "Note", "MIDI number", "Start (seconds)", "Duration (seconds)", "Frequency (Hz)", "Activation"]];
-    detectedNotes.forEach((note) => rows.push([note.trackName || "Audio", note.name, note.pitch, note.start.toFixed(3), note.duration.toFixed(3), note.frequency.toFixed(2), note.amplitude.toFixed(3)]));
-    const csv = rows.map((row) => row.map((value) => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const exportNotes = getMidiExportNotes();
+    if (!exportNotes.length) { setStatus(message("exportNoNotes"), "error"); return; }
+    const rows = [["Track", "Note", "MIDI number", "Start (seconds)", "Duration (seconds)", "Frequency (Hz)", "Velocity"]];
+    exportNotes.forEach(note => rows.push([note.trackName || "Audio", note.name, note.pitch, note.start.toFixed(3), note.duration.toFixed(3), note.frequency.toFixed(2), Math.round(note.amplitude * 127)]));
+    const csv = rows.map(row => row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\r\n");
     downloadBlob(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), outputBaseName + "-notes.csv");
   });
 
@@ -1018,8 +1085,9 @@
 
   window.addEventListener("resize", () => {
     if (!results.hidden && detectedNotes.length) {
-      const bpm = Math.max(40, Math.min(240, Number($("midi-bpm").value) || 120));
-      drawPianoRoll(detectedNotes, audioDuration, bpm);
+      const bpm = Math.max(40, Math.min(240, Number($("midi-output-bpm")?.value) || Number($("midi-bpm").value) || 120));
+      const exportNotes = getMidiExportNotes();
+      drawPianoRoll(exportNotes.length ? exportNotes : detectedNotes, audioDuration, bpm);
     }
   });
   window.addEventListener("beforeunload", () => revoke(previewUrl));
