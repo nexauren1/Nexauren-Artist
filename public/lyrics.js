@@ -7,7 +7,6 @@
   const pt=lang==="pt";
   t.lyricsPrivacy=pt?"Os teus rascunhos ficam guardados apenas neste dispositivo.":"Your drafts are saved only on this device.";
   t.lyricsSignIn=pt?"Escreve, guarda e exporta as tuas letras neste dispositivo.":"Write, save and export your lyrics on this device.";
-  t.firebaseSetup=t.lyricsSignIn;
   t.lyricsSaveError=pt?"Não foi possível guardar este rascunho neste dispositivo.":"Could not save this draft on this device.";
   t.lyricsDeleteConfirm=pt?"Eliminar este rascunho?":"Delete this draft?";
   t.lyricsDeleted=pt?"Rascunho eliminado.":"Draft deleted.";
