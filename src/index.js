@@ -84,12 +84,12 @@ function prepareProductionHtml(response, pathname) {
     })
     .on('meta[property="og:image"]', {
       element(element) {
-        element.setAttribute("content", PRODUCTION_ORIGIN + "/social-preview.jpg");
+        element.setAttribute("content", PRODUCTION_ORIGIN + "/social-preview.png");
       }
     })
     .on('meta[name="twitter:image"]', {
       element(element) {
-        element.setAttribute("content", PRODUCTION_ORIGIN + "/social-preview.jpg");
+        element.setAttribute("content", PRODUCTION_ORIGIN + "/social-preview.png");
       }
     })
     .on(".test-ribbon", {
@@ -261,7 +261,7 @@ function renderEventPage(event,origin) {
   const start=new Date(event.starts_at);
   const date=Number.isNaN(start.getTime())?escapeHtml(event.starts_at):escapeHtml(start.toLocaleString("en",{dateStyle:"long",timeStyle:"short",timeZone:"UTC"})+" UTC");
   const canonical=origin+"/e/"+encodeURIComponent(event.slug);
-  const shareImage=origin+"/social-preview.jpg";
+  const shareImage=origin+"/social-preview.png";
   const ticket=event.ticket_url?'<a class="event-button" href="'+escapeHtml(event.ticket_url)+'" target="_blank" rel="noopener noreferrer">Tickets / more information ↗</a>':"";
   const cover='<div class="event-cover event-cover-art"><span>NA</span><b>NEXAUREN<br>ARTIST</b></div>';
   const jsonLd=JSON.stringify({
