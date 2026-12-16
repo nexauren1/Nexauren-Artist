@@ -139,30 +139,43 @@ assert.match(setlistHtml, /setlistStorageNote/);
 assert.match(setlistHtml, /id="setlist-count"/);
 assert.match(setlistHtml, /application\/ld\+json/);
 
-const authJs = read("public/auth.js");
+const analyticsJs = read("public/analytics.js");
 const firebaseConfig = read("public/firebase-config.js");
-assert.match(authJs, /firebasejs\/13\.5\.0/);
-assert.match(authJs, /GoogleAuthProvider/);
-assert.match(authJs, /signInWithEmailAndPassword/);
-assert.match(authJs, /createUserWithEmailAndPassword/);
-assert.match(authJs, /sendPasswordResetEmail/);
-assert.match(authJs, /isSupported/);
-assert.match(authJs, /tool_open/);
-assert.doesNotMatch(authJs, /Account sign-in will be available soon/);
+assert.match(analyticsJs, /firebase-analytics\.js/);
+assert.match(analyticsJs, /isSupported/);
+assert.match(analyticsJs, /tool_open/);
+assert.doesNotMatch(analyticsJs, /firebase-auth|GoogleAuthProvider|signInWith|createUserWithEmailAndPassword/);
 assert.match(firebaseConfig, /paper-plane-6b350/);
 assert.match(firebaseConfig, /G-R5WJ6VT5L4/);
-assert.doesNotMatch(firebaseConfig, /REPLACE_WITH/);
+assert.doesNotMatch(firebaseConfig, /authDomain|storageBucket|messagingSenderId|REPLACE_WITH/);
 for (const [, html] of pageContents) {
-  assert.match(html, /auth\.js\?v=20261215-1/, "Every public page must load Firebase account and Analytics support");
+  assert.match(html, /analytics\.js\?v=20261216-1/, "Every public page must load optional analytics");
+  assert.doesNotMatch(html, /auth\.js|firebase-auth|nexauren-account-button|account-dialog/i, "Public pages must not expose sign-in UI");
+  assert.match(html, /social-preview\.png/, "Social previews must use the production PNG asset");
+  assert.match(html, /twitter:card" content="summary_large_image"/);
+  assert.equal((html.match(/name="twitter:card"/g) || []).length, 1, "Each page must declare one Twitter card type");
+  assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg/);
+  assert.match(html, /manifest\.webmanifest/);
+  assert.match(html, /manifest\.webmanifest/);
 }
-
+const previewBytes = fs.readFileSync(path.join(root, "public/social-preview.png"));
+assert.equal(previewBytes[0], 0x89, "Social preview must be a PNG");
+assert.equal(previewBytes[1], 0x50, "Social preview must be a PNG");
+assert.ok(previewBytes.length > 10000, "Social preview image should not be an empty placeholder");
+const favicon = read("public/favicon.svg");
+assert.match(favicon, /Nexauren Artist/);
+assert.match(favicon, /linearGradient/);
+const creatorTranslations = read("public/creator-translations.js");
+assert.doesNotMatch(creatorTranslations, /setlistSave:"Save to your account"|setlistSave:"Guardar na tua conta"|saved to your Nexauren account in D1|guardado na tua conta Nexauren, no D1/i);
+assert.match(creatorTranslations, /setlistSave:"Save on this device"/);
+assert.match(creatorTranslations, /setlistSave:"Guardar neste dispositivo"/);
 const worker = read("src/index.js");
 assert.match(worker, /PRODUCTION_HOST = "artist\.nexaurenstory\.com"/);
 assert.match(worker, /function robotsResponse\(isProduction\)/);
 assert.match(worker, /function sitemapResponse\(isProduction\)/);
 assert.match(worker, /function prepareProductionHtml/);
 assert.match(worker, /indexable \? "index,follow" : "noindex,follow"/);
-assert.match(worker, /PRODUCTION_ORIGIN \+ "\/social-preview\.svg"/);
+assert.match(worker, /PRODUCTION_ORIGIN \+ "\/social-preview\.png"/);
 assert.match(worker, /image_storage_disabled/);
 assert.match(worker, /account_storage_unavailable/);
 assert.match(worker, /url\.pathname === "\/community"/);
@@ -245,4 +258,4 @@ for (const response of [testRobotsResponse, productionRobotsResponse, testSitema
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
 }
 
-console.log("Site checks passed for " + pages.length + " pages, SEO, local-only tools, account readiness and production routing.");
+console.log("Site checks passed for " + pages.length + " pages, SEO, account-free local tools, social assets and production routing.");
