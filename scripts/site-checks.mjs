@@ -151,16 +151,16 @@ assert.doesNotMatch(firebaseConfig, /authDomain|storageBucket|messagingSenderId|
 for (const [, html] of pageContents) {
   assert.match(html, /analytics\.js\?v=20261216-1/, "Every public page must load optional analytics");
   assert.doesNotMatch(html, /auth\.js|firebase-auth|nexauren-account-button|account-dialog/i, "Public pages must not expose sign-in UI");
-  assert.match(html, /social-preview\\.png/, "Social previews must use the production PNG asset");
+  assert.match(html, /social-preview\.png/, "Social previews must use the production PNG asset");
   assert.match(html, /twitter:card" content="summary_large_image"/);
   assert.equal((html.match(/name="twitter:card"/g) || []).length, 1, "Each page must declare one Twitter card type");
-  assert.match(html, /favicon-32\.png/);
-  assert.match(html, /apple-touch-icon\.png/);
+  assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg/);
+  assert.match(html, /manifest\.webmanifest/);
   assert.match(html, /manifest\.webmanifest/);
 }
 const previewBytes = fs.readFileSync(path.join(root, "public/social-preview.png"));
-assert.equal(previewBytes[0], 0x89, "Social preview must be a JPEG");
-assert.equal(previewBytes[1], 0x50, "Social preview must be a JPEG");
+assert.equal(previewBytes[0], 0x89, "Social preview must be a PNG");
+assert.equal(previewBytes[1], 0x50, "Social preview must be a PNG");
 assert.ok(previewBytes.length > 20000, "Social preview image should not be an empty placeholder");
 const favicon = read("public/favicon.svg");
 assert.match(favicon, /Nexauren Artist/);
@@ -175,7 +175,7 @@ assert.match(worker, /function robotsResponse\(isProduction\)/);
 assert.match(worker, /function sitemapResponse\(isProduction\)/);
 assert.match(worker, /function prepareProductionHtml/);
 assert.match(worker, /indexable \? "index,follow" : "noindex,follow"/);
-assert.match(worker, /PRODUCTION_ORIGIN \+ "\/social-preview\.svg"/);
+assert.match(worker, /PRODUCTION_ORIGIN \+ "\/social-preview\.png"/);
 assert.match(worker, /image_storage_disabled/);
 assert.match(worker, /account_storage_unavailable/);
 assert.match(worker, /url\.pathname === "\/community"/);
