@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://artist.nexaurenstory.com/sitemap.xml
+# Public pages are available for search indexing.
