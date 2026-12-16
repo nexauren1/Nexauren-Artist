@@ -47,7 +47,7 @@ jobs:
           node --check public/producer-toolkit.js
           node --check public/event-planner.js
           node --check public/creator-tools.js
-          node --input-type=module --check < public/auth.js
+          node --input-type=module --check < public/analytics.js
           node --input-type=module --check < public/lyrics.js
           node --input-type=module --check < public/firebase-config.js
           node --input-type=module --check < scripts/prepare-production.mjs
