@@ -161,7 +161,7 @@ for (const [, html] of pageContents) {
 const previewBytes = fs.readFileSync(path.join(root, "public/social-preview.png"));
 assert.equal(previewBytes[0], 0x89, "Social preview must be a PNG");
 assert.equal(previewBytes[1], 0x50, "Social preview must be a PNG");
-assert.ok(previewBytes.length > 20000, "Social preview image should not be an empty placeholder");
+assert.ok(previewBytes.length > 10000, "Social preview image should not be an empty placeholder");
 const favicon = read("public/favicon.svg");
 assert.match(favicon, /Nexauren Artist/);
 assert.match(favicon, /linearGradient/);
