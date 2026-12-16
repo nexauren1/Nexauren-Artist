@@ -37,7 +37,7 @@ for (const [file, route] of pages) {
   assert.match(html, /class="skip-link"/, file + ": missing keyboard skip link");
   assert.equal((html.match(/<h1\b/gi) || []).length, 1, file + ": expected exactly one H1");
   assert.match(html, /<meta name="description" content="[^"]+"/i, file + ": missing description");
-  assert.match(html, /<meta name="robots" content="noindex,follow"/i, file + ": test pages must remain noindex");
+  assert.match(html, /<meta name="robots" content="index,follow"/i, file + ": public pages must be indexable");
   assert.match(html, /<link rel="canonical" href="https:\/\/artist\.nexaurenstory\.com\//i, file + ": missing production canonical");
   assert.match(html, /property="og:title"/i, file + ": missing Open Graph title");
   assert.match(html, /property="og:description"/i, file + ": missing Open Graph description");
