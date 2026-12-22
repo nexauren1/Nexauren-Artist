@@ -76,7 +76,21 @@ function prepareProductionHtml(response, pathname) {
   const trimmedPath = pathname.replace(/\/+$/, "") || "/";
   const normalizedPath = trimmedPath === "/" || /\\.[a-z0-9]+$/i.test(trimmedPath) ? trimmedPath : trimmedPath + "/";
   const indexable = INDEXABLE_PATHS.has(normalizedPath);
+  const networkMenu = '<details class="nx-ecosystem-nav"><summary>NEXAUREN SITES ▾</summary><div class="nx-ecosystem-nav-panel">' +
+    '<a href="https://nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Nexauren Hub ↗</a>' +
+    '<a href="https://tools.nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Online Tools ↗</a>' +
+    '<a href="https://business.nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Business Studio ↗</a>' +
+    '<a href="https://discover.nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Discover (paused) ↗</a>' +
+    '<a href="https://marketplace.nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Marketplace ↗</a>' +
+    '<a href="https://en.nexaurenstory.com/" target="_blank" rel="noopener noreferrer">English Blog ↗</a>' +
+    '<a href="https://pt.nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Portuguese Blog ↗</a>' +
+    '</div></details>';
   return new HTMLRewriter()
+    .on(".site-nav", {
+      element(element) {
+        element.append(networkMenu, { html: true });
+      }
+    })
     .on('meta[name="robots"]', {
       element(element) {
         element.setAttribute("content", indexable ? "index,follow" : "noindex,follow");
