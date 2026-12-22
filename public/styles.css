@@ -335,3 +335,19 @@ body.page-midi .midi-roll-heading span{font-size:10px}
 .account-reset-button{justify-self:start;border:0;background:transparent;color:#ffb19d;font:inherit;font-size:10px;font-weight:750;cursor:pointer;padding:2px 0}.account-reset-button:hover{text-decoration:underline}.account-local-note{margin:0;color:#9e95a6;font-size:9px;line-height:1.6}.account-feedback[data-state="error"]{color:#ff9b94}.account-feedback[data-state="success"]{color:#9de7cb}
 .midi-export-options{display:grid;gap:16px;margin:22px 0;padding:19px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.025)}.midi-export-options .midi-panel-heading{margin:0}.midi-export-options .midi-panel-heading h3{margin:6px 0 0;font-size:16px}.midi-export-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.midi-export-control-grid .midi-field{min-width:0}.midi-export-control-grid .midi-field select,.midi-export-input{width:100%;min-height:42px;border:1px solid rgba(255,255,255,.11);border-radius:9px;background:rgba(7,7,14,.38);color:#eee6f0;padding:0 11px;font:inherit;font-size:11px}.midi-export-input{display:flex;align-items:center;gap:8px;padding-right:11px}.midi-export-input input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:inherit}.midi-export-input small{color:#9d94a6;font-size:9px}.midi-export-control-grid .midi-range-field{grid-column:auto}.midi-export-control-grid .midi-range-field>span{display:flex;justify-content:space-between;gap:8px;color:#b7aebc;font-size:10px}.midi-export-control-grid .midi-range-field b{color:#ffb09d;font-variant-numeric:tabular-nums}.midi-export-control-grid input[type="range"]{width:100%;accent-color:#ff947f}.midi-export-count{margin:0;color:#a9a0b0;font-size:10px;line-height:1.6}.midi-export-actions{margin-top:16px}
 @media(max-width:600px){.midi-export-control-grid{grid-template-columns:1fr}.midi-export-options{padding:14px}.midi-export-control-grid .midi-range-field{grid-column:auto}}
+
+
+/* Cross-site Nexauren navigation */
+.nx-ecosystem-nav{position:relative;display:inline-block;flex:0 0 auto}
+.nx-ecosystem-nav>summary{list-style:none;cursor:pointer;padding:30px 0 28px;color:#b5acbb;font-size:10px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
+.nx-ecosystem-nav>summary::-webkit-details-marker{display:none}
+.nx-ecosystem-nav[open]>summary,.nx-ecosystem-nav>summary:hover{color:var(--coral,#ff806d)}
+.nx-ecosystem-nav-panel{position:absolute;top:calc(100% + 8px);left:0;z-index:90;min-width:225px;padding:8px;border:1px solid var(--line);border-radius:13px;background:rgba(25,23,35,.99);box-shadow:0 20px 50px rgba(0,0,0,.42);display:grid;gap:3px}
+.nx-ecosystem-nav-panel a{display:block!important;padding:9px 10px!important;border-radius:8px;color:#e9e0e8!important;font-size:11px!important;white-space:nowrap}
+.nx-ecosystem-nav-panel a:after{display:none!important}
+.nx-ecosystem-nav-panel a:hover{background:rgba(255,128,109,.11);color:#ffb09d!important}
+@media(max-width:680px){
+ .nx-ecosystem-nav{width:100%}
+ .nx-ecosystem-nav>summary{padding:14px 3px;border-bottom:1px solid rgba(255,255,255,.06)}
+ .nx-ecosystem-nav-panel{position:static;min-width:0;margin:0 0 8px;box-shadow:none;background:rgba(12,12,20,.7)}
+}
