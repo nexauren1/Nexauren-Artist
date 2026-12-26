@@ -12,7 +12,8 @@ const pages = [
   ["public/tools/lyrics-studio/index.html", "/tools/lyrics-studio/"],
   ["public/tools/qr-code-generator/index.html", "/tools/qr-code-generator/"],
   ["public/tools/setlist-builder/index.html", "/tools/setlist-builder/"],
-  ["public/tools/producer-toolkit/index.html", "/tools/producer-toolkit/"]
+  ["public/tools/producer-toolkit/index.html", "/tools/producer-toolkit/"],
+  ["public/tools/drum-pattern-studio/index.html", "/tools/drum-pattern-studio/"]
 ];
 
 function read(file) {
@@ -68,6 +69,7 @@ assert.match(appJs, /Ferramentas de produção/);
 assert.match(appJs, /制作工具/);
 assert.match(home, /href="\/tools\/producer-toolkit\/"/, "Home page must feature the Producer Toolkit");
 assert.match(home, /Music Producer Toolkit/, "Home page must describe the new producer tools");
+assert.match(home, /href="\\/tools\\/drum-pattern-studio\\/"/, "Home page must feature Drum Pattern Studio");
 
 const midiHtml = pageContents.get("/tools/audio-to-midi/");
 const midiJs = read("public/audio-midi.js");
@@ -86,6 +88,17 @@ assert.match(midiJs, /function detectPitch/, "Melody detection fallback missing"
 assert.match(midiJs, /function makeMidi/, "MIDI writer missing");
 assert.match(midiJs, /function getMidiExportNotes/, "MIDI export adjustments missing");
 assert.match(midiJs, /midi_conversion_complete/, "MIDI completion analytics missing");
+
+const drumHtml = pageContents.get("/tools/drum-pattern-studio/");
+const drumJs = read("public/drum-pattern-studio.js");
+assert.match(drumHtml, /id="drum-grid"/, "Drum Pattern Studio grid is missing");
+assert.match(drumHtml, /id="drum-play"/, "Drum Pattern Studio playback controls are missing");
+assert.match(drumHtml, /id="drum-export-midi"/, "Drum Pattern Studio MIDI export is missing");
+assert.match(drumJs, /new AudioCtx\(\)/, "Drum playback must use the browser audio engine");
+assert.match(drumJs, /function makeMidi/ , "Drum Pattern Studio MIDI writer is missing");
+assert.match(drumJs, /localStorage\.setItem/, "Drum patterns should save locally");
+assert.match(drumJs, /0x99/, "MIDI drums should use the General MIDI percussion channel");
+assert.doesNotMatch(drumJs, /fetch\(|XMLHttpRequest|\/api\//, "Drum Pattern Studio must not upload audio or call a server");
 
 const producerHtml = pageContents.get("/tools/producer-toolkit/");
 const producerJs = read("public/producer-toolkit.js");
