@@ -716,7 +716,10 @@
       }
     }
     const parts=[],trackCount=groups.size+1;
-    parts.push(new Uint8Array([0x4d,0x54,0x68,0x64,0,0,0,6,0,1,(trackCount>>8)&255,trackCount&255,1,0xe0]));
+    parts.push(new Uint8Array([
+      0x4d, 0x54, 0x68, 0x64, 0x00, 0x00, 0x00, 0x06,
+      0x00, 0x01, (trackCount >> 8) & 255, trackCount & 255, 0x01, 0xe0
+    ]));
     function appendTrack(bytes){const length=bytes.length;parts.push(new Uint8Array([0x4d,0x54,0x72,0x6b,(length>>>24)&255,(length>>>16)&255,(length>>>8)&255,length&255]));parts.push(new Uint8Array(bytes));}
     const conductor=[],conductorName=Array.from("Nexauren Artist").map((character)=>character.charCodeAt(0));
     conductor.push(0,0xff,0x03,...encodeVariableLength(conductorName.length),...conductorName);
