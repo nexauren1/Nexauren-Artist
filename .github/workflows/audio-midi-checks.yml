@@ -95,8 +95,8 @@ jobs:
           }
           assert.match(html, /spotify-basic-pitch-apache-2\.0\.txt/);
           const encodeVariableLengthSource = js.match(/function encodeVariableLength\(value\) \{[\s\S]*?\n  \}(?=\n\n  function makeMidi)/)?.[0];
-          assert.ok(midiWriterSource, 'Missing MPE-aware MIDI writer');
           const midiWriterSource = js.match(/function hasPitchBend\(note\) \{[\s\S]*?(?=\n\n  function downloadBlob)/)?.[0];
+          assert.ok(midiWriterSource, 'Missing MPE-aware MIDI writer');
           assert.ok(encodeVariableLengthSource, 'Missing MIDI variable-length encoder');
           assert.ok(midiWriterSource, 'Missing MPE-aware MIDI writer');
           (async () => {
