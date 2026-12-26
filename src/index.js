@@ -16,6 +16,7 @@ const INDEXABLE_PATHS = new Set([
   "/tools/qr-code-generator/",
   "/tools/setlist-builder/",
   "/tools/producer-toolkit/",
+  "/tools/drum-pattern-studio/",
   "/events/"
 ]);
 const SITEMAP_PATHS = [
@@ -27,6 +28,7 @@ const SITEMAP_PATHS = [
   "/tools/qr-code-generator/",
   "/tools/setlist-builder/",
   "/tools/producer-toolkit/",
+  "/tools/drum-pattern-studio/",
   "/events/"
 ];
 
