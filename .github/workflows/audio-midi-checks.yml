@@ -42,6 +42,9 @@ jobs:
           const html = fs.readFileSync('public/tools/audio-to-midi/index.html', 'utf8');
           assert.match(js, /@spotify\/basic-pitch@1\.0\.1/);
           assert.match(js, /outputToNotesPoly/);
+          assert.match(js, /addPitchBendsToNoteEvents/);
+          assert.match(js, /contourBatch/);
+          assert.match(js, /pitchBends/);
           assert.match(js, /noteFramesToTime/);
           assert.match(js, /Avoid destructive phase cancellation in stereo files/);
           assert.match(js, /Number\.isFinite\(localStart\)/);
@@ -67,7 +70,8 @@ jobs:
           assert.match(js, /selectedStemFiles/);
           assert.match(js, /trackName/);
           assert.match(js, /0x00, 0x01, \(trackCount >> 8\)/);
-          assert.match(html, /audio-midi\.js\?v=20261215-1/);
+          assert.match(html, /audio-midi\.js\?v=20261226-mpe-1/);
+          assert.match(html, /midi-expression-summary/);
           assert.match(html, /styles\.css\?v=20261215-1/);
           assert.ok(!html.includes("creator-tools.js"));
           assert.ok(!html.includes("creator-translations.js"));
@@ -91,14 +95,15 @@ jobs:
           }
           assert.match(html, /spotify-basic-pitch-apache-2\.0\.txt/);
           const encodeVariableLengthSource = js.match(/function encodeVariableLength\(value\) \{[\s\S]*?\n  \}(?=\n\n  function makeMidi)/)?.[0];
-          const makeMidiSource = js.match(/function makeMidi\(notes, bpm, quantize\) \{[\s\S]*?\n  \}(?=\n\n  function downloadBlob)/)?.[0];
+          assert.ok(midiWriterSource, 'Missing MPE-aware MIDI writer');
+          const midiWriterSource = js.match(/function hasPitchBend\(note\) \{[\s\S]*?(?=\n\n  function downloadBlob)/)?.[0];
           assert.ok(encodeVariableLengthSource, 'Missing MIDI variable-length encoder');
-          assert.ok(makeMidiSource, 'Missing MIDI writer');
+          assert.ok(midiWriterSource, 'Missing MPE-aware MIDI writer');
           (async () => {
-            const makeMidi = new Function(encodeVariableLengthSource + '\n' + makeMidiSource + '\nreturn makeMidi;')();
+            const makeMidi = new Function(encodeVariableLengthSource + '\n' + midiWriterSource + '\nreturn makeMidi;')();
             const midiBlob = makeMidi([
-              { trackName: 'Vocals', pitch: 60, start: 0, end: 0.5, amplitude: 0.9 },
-              { trackName: 'Bass', pitch: 36, start: 0.25, end: 0.75, amplitude: 0.8 }
+              { trackName: 'Vocals', pitch: 60, start: 0, end: 0.5, amplitude: 0.9, pitchBends: [-3, 0, 2, 0] },
+              { trackName: 'Bass', pitch: 36, start: 0.25, end: 0.75, amplitude: 0.8, pitchBends: [0, -2, 0, 3] }
             ], 120, 0);
             const bytes = new Uint8Array(await midiBlob.arrayBuffer());
             const text = Buffer.from(bytes).toString('latin1');
@@ -107,6 +112,9 @@ jobs:
             assert.equal(bytes[11], 3, 'MIDI must contain conductor + two instrument tracks');
             assert.ok(text.includes('Vocals'), 'Vocals track name missing');
             assert.ok(text.includes('Bass'), 'Bass track name missing');
+            assert.ok(bytes.includes(0xB0) && bytes.includes(101) && bytes.includes(100), 'MPE Lower Zone RPN configuration missing');
+            assert.ok(bytes.includes(0xE1) && bytes.includes(0xE2), 'Independent MPE pitch-bend messages missing');
+            assert.ok(bytes.indexOf(0xE1) < bytes.indexOf(0x91), 'Pitch bend must be set before the first note-on');
             console.log('Multi-track MIDI export test passed.');
           })().catch((error) => {
             console.error(error);
