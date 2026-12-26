@@ -36,6 +36,8 @@ for (const [file, route] of pages) {
   assert.match(html, /<main\b[^>]*id="main-content"/i, file + ": missing main landmark");
   assert.match(html, /class="skip-link"/, file + ": missing keyboard skip link");
   assert.equal((html.match(/<h1\b/gi) || []).length, 1, file + ": expected exactly one H1");
+  const h1Html = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || "";
+  assert.ok(h1Html.replace(/<[^>]*>/g, "").trim().length > 0, file + ": H1 must include static fallback text");
   assert.match(html, /<meta name="description" content="[^"]+"/i, file + ": missing description");
   assert.match(html, /<meta name="robots" content="index,follow"/i, file + ": public pages must be indexable");
   assert.match(html, /<link rel="canonical" href="https:\/\/artist\.nexaurenstory\.com\//i, file + ": missing production canonical");
@@ -142,6 +144,9 @@ assert.match(setlistHtml, /application\/ld\+json/);
 const analyticsJs = read("public/analytics.js");
 const firebaseConfig = read("public/firebase-config.js");
 assert.match(analyticsJs, /firebase-analytics\.js/);
+assert.match(analyticsJs, /requestIdleCallback/);
+assert.match(analyticsJs, /pendingEvents/);
+assert.doesNotMatch(analyticsJs, /from\s+["\x27]https:\/\/www\.gstatic\.com\/firebasejs/);
 assert.match(analyticsJs, /isSupported/);
 assert.match(analyticsJs, /tool_open/);
 assert.doesNotMatch(analyticsJs, /firebase-auth|GoogleAuthProvider|signInWith|createUserWithEmailAndPassword/);
@@ -149,7 +154,7 @@ assert.match(firebaseConfig, /paper-plane-6b350/);
 assert.match(firebaseConfig, /G-R5WJ6VT5L4/);
 assert.doesNotMatch(firebaseConfig, /authDomain|storageBucket|messagingSenderId|REPLACE_WITH/);
 for (const [, html] of pageContents) {
-  assert.match(html, /analytics\.js\?v=20261216-1/, "Every public page must load optional analytics");
+  assert.match(html, /analytics\.js\?v=20261226-1/, "Every public page must load optional analytics");
   assert.doesNotMatch(html, /auth\.js|firebase-auth|nexauren-account-button|account-dialog/i, "Public pages must not expose sign-in UI");
   assert.match(html, /social-preview\.png/, "Social previews must use the production PNG asset");
   assert.match(html, /twitter:card" content="summary_large_image"/);
