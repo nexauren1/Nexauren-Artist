@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0d16">
+<meta name="description" content="Build drum patterns with a 16-step sequencer, swing, velocity accents and browser playback. Export standard MIDI locally.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://artist.nexaurenstory.com/tools/drum-pattern-studio/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nexauren Artist">
+<meta property="og:title" content="Drum Pattern Studio | Nexauren Artist">
+<meta property="og:description" content="Create, audition and export drum patterns with a browser-based step sequencer and MIDI export.">
+<meta property="og:url" content="https://artist.nexaurenstory.com/tools/drum-pattern-studio/">
+<meta property="og:image" content="https://artist.nexaurenstory.com/social-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nexauren Artist — creative tools for independent musicians.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Drum Pattern Studio | Nexauren Artist">
+<meta name="twitter:description" content="A local 16-step drum sequencer with swing, accents, playback and MIDI export.">
+<meta name="twitter:image" content="https://artist.nexaurenstory.com/social-preview.png">
+<title>Drum Pattern Studio | Nexauren Artist</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261216-1">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/styles.css?v=20261215-1">
+<link rel="stylesheet" href="/drum-pattern-studio.css?v=20261226-1">
+<script src="/translations.js?v=20261214-5" defer></script>
+<script src="/creator-translations.js?v=20261214-5" defer></script>
+<script src="/app.js?v=20261214-5" defer></script>
+<script src="/drum-pattern-studio.js?v=20261226-1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Drum Pattern Studio","description":"Create drum patterns with a 16-step sequencer, swing, accents and browser playback, then export standard MIDI locally.","url":"https://artist.nexaurenstory.com/tools/drum-pattern-studio/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"A modern browser with Web Audio API support","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="module" src="/analytics.js?v=20261216-1"></script>
+</head>
+<body class="page-drum-studio" data-page="drums">
+<a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
+<div class="site-grain" aria-hidden="true"></div>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="Nexauren home"><span class="brand-symbol">N</span><span class="brand-name"><b>NEXAUREN</b><small>ARTIST</small></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation"><span></span><span></span></button>
+  <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+    <a href="/" data-i18n="navHome">Home</a><a href="/#creative-tools" class="is-active" data-i18n="navTools">Tools</a><a href="/events/" data-i18n="navEvents">Events</a>
+  </nav>
+  <div class="header-actions">
+    <label class="language-control"><span class="language-globe">◎</span><select id="language-switcher" aria-label="Choose language">
+      <option value="en">English</option><option value="pt">Português</option><option value="es">Español</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="ar">العربية</option><option value="fr">Français</option><option value="bn">বাংলা</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option>
+    </select></label>
+    <a class="header-cta" href="/tools/audio-to-midi/"><span data-drum-copy="audioToMidi">Audio to MIDI</span><b>↗</b></a>
+  </div>
+</header>
+<div class="test-ribbon"><i></i><span data-i18n="ribbon">TEST ENVIRONMENT</span><i></i></div>
+<main id="main-content" class="drum-shell">
+  <div class="drum-breadcrumb"><a href="/" data-i18n="homeCrumb">Home</a><span>/</span><a href="/#creative-tools" data-i18n="navTools">Tools</a><span>/</span><b data-i18n="drumsTitle">Drum Pattern Studio</b></div>
+  <section class="drum-hero">
+    <div class="drum-hero-copy">
+      <span class="drum-eyebrow"><i></i><span data-drum-copy="eyebrow">RHYTHM / SEQUENCE / EXPORT</span></span>
+      <h1 data-i18n="drumsTitle">Drum Pattern Studio</h1>
+      <p data-i18n="drumsDesc">Build a groove with a 16-step sequencer, shape the feel with swing and velocity accents, audition it in your browser and export a standard MIDI drum track.</p>
+      <div class="drum-hero-tags"><span>16-STEP GRID</span><span>WEB AUDIO</span><span>MIDI EXPORT</span><span>LOCAL ONLY</span></div>
+    </div>
+    <div class="drum-hero-art" aria-hidden="true">
+      <div class="drum-orbit drum-orbit-a"></div><div class="drum-orbit drum-orbit-b"></div>
+      <div class="drum-disc"><span>DRUMS</span><i></i></div>
+      <div class="drum-art-wave"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+      <small>GROOVE ENGINE / 001</small>
+    </div>
+  </section>
+
+  <section class="drum-workspace" aria-labelledby="drum-workspace-title">
+    <div class="drum-workspace-head">
+      <div><span class="drum-overline">NEXAUREN / PATTERN WORKSPACE</span><h2 id="drum-workspace-title" data-drum-copy="workspace">Build your groove</h2><p data-drum-copy="workspaceHint">Tap a step to cycle through off, soft and accented hits.</p></div>
+      <div class="drum-transport">
+        <button class="drum-play" id="drum-play" type="button"><span aria-hidden="true">▶</span><span data-drum-copy="play">Play</span></button>
+        <button class="drum-transport-secondary" id="drum-stop" type="button" disabled><span aria-hidden="true">■</span><span data-drum-copy="stop">Stop</span></button>
+      </div>
+    </div>
+
+    <div class="drum-control-row">
+      <label class="drum-control drum-preset"><span data-drum-copy="preset">Preset</span><select id="drum-preset">
+        <option value="blank">Blank pattern</option><option value="rock">Classic Rock</option><option value="house">House</option><option value="trap">Trap</option><option value="funk">Funk</option>
+      </select></label>
+      <label class="drum-control drum-bpm"><span data-drum-copy="tempo">Tempo</span><span class="drum-bpm-input"><input id="drum-bpm" type="number" min="60" max="200" value="120" inputmode="numeric"><small>BPM</small></span></label>
+      <label class="drum-control drum-swing"><span><span data-drum-copy="swing">Swing</span><b id="drum-swing-value">0%</b></span><input id="drum-swing" type="range" min="0" max="50" step="1" value="0"></label>
+      <label class="drum-control drum-name"><span data-drum-copy="patternName">Pattern name</span><input id="drum-name" type="text" maxlength="48" value="Nexauren Groove" autocomplete="off"></label>
+    </div>
+
+    <div class="drum-grid-heading"><div><span class="drum-overline">01 / STEP SEQUENCER</span><h3 data-drum-copy="stepGrid">Step grid</h3></div><div class="drum-legend"><span><i class="legend-soft"></i><span data-drum-copy="soft">Soft hit</span></span><span><i class="legend-accent"></i><span data-drum-copy="accent">Accent</span></span></div></div>
+    <div class="drum-grid-scroll"><div id="drum-grid" class="drum-grid" role="grid" aria-label="Sixteen step drum sequencer"></div></div>
+    <div class="drum-grid-foot"><span data-drum-copy="stepHint">Tap once for a soft hit, twice for an accent, and again to clear.</span><span id="drum-hit-count">0 HITS</span></div>
+
+    <div class="drum-actions">
+      <div class="drum-edit-actions"><button id="drum-clear" type="button" class="drum-button-quiet" data-drum-copy="clear">Clear</button><button id="drum-randomize" type="button" class="drum-button-quiet" data-drum-copy="randomize">Randomize</button><button id="drum-save-json" type="button" class="drum-button-quiet" data-drum-copy="savePattern">Save pattern</button><button id="drum-load-json" type="button" class="drum-button-quiet" data-drum-copy="loadPattern">Load pattern</button><input id="drum-json-file" type="file" accept="application/json,.json" hidden></div>
+      <button id="drum-export-midi" type="button" class="drum-export"><span aria-hidden="true">↓</span><span data-drum-copy="exportMidi">Export MIDI</span></button>
+    </div>
+    <p class="drum-status" id="drum-status" role="status" aria-live="polite" data-drum-copy="ready">Ready. Choose a preset or build your own beat.</p>
+  </section>
+
+  <section class="drum-lower-grid">
+    <article class="drum-info-card"><span class="drum-overline">02 / VELOCITY</span><h3 data-drum-copy="velocityTitle">Humanize the groove</h3><p data-drum-copy="velocityDesc">Each step has three states: off, soft and accent. Velocity differences are exported into the MIDI file.</p></article>
+    <article class="drum-info-card"><span class="drum-overline">03 / EXPORT</span><h3 data-drum-copy="exportTitle">Ready for your DAW</h3><p data-drum-copy="exportDesc">Export a standard MIDI Type 0 drum pattern on General MIDI percussion notes. Import it into your DAW or sampler.</p></article>
+    <article class="drum-info-card"><span class="drum-overline">04 / PRIVACY</span><h3 data-drum-copy="privacyTitle">Everything stays local</h3><p data-drum-copy="privacyDesc">Playback is synthesized in your browser. Patterns are stored on this device only; no audio is uploaded.</p></article>
+  </section>
+</main>
+<footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-symbol">N</span><span class="brand-name"><b>NEXAUREN</b><small>ARTIST</small></span></a><p data-i18n="footer">Independent music deserves its own space.</p><span class="footer-note">NEXAUREN ARTIST <i>·</i> 2026</span></footer>
+</body>
+</html>

@@ -69,6 +69,7 @@
     cover: t.coverTitle,
     qr: t.qrTitle,
     producer: "Music Producer Toolkit — BPM, Keys, Chords and Audio Calculators",
+    drums: t.drumsTitle || "Drum Pattern Studio",
     community: t.communityTitle,
     events: "Music Event Planner & Calendar Invite Generator"
   };
@@ -81,6 +82,7 @@
     cover: t.coverDesc,
     qr: t.qrDesc,
     producer: "Free online music production tools for tempo, scales, chord progressions, pitch, gain, audio analysis and song structure.",
+    drums: t.drumsDesc || "Create drum patterns with a 16-step sequencer, swing, velocity accents, browser playback and MIDI export.",
     community: t.communityDesc,
     events: "Plan a music event and create a calendar invitation in seconds. Add the date, venue, details and ticket link, then export an ICS file or copy the event summary."
   };
