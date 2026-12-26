@@ -17,7 +17,7 @@
       audioToMidi:"Audio to MIDI",velocityTitle:"Humanize the groove",velocityDesc:"Each step has three states: off, soft and accent. Velocity differences are exported into the MIDI file.",
       exportTitle:"Ready for your DAW",exportDesc:"Export a standard MIDI Type 0 drum pattern on General MIDI percussion notes. Import it into your DAW or sampler.",
       privacyTitle:"Everything stays local",privacyDesc:"Playback is synthesized in your browser. Patterns are stored on this device only; no audio is uploaded.",
-      ariaStep:"{track}, step {step}, {state}"
+      off:"off",ariaStep:"{track}, step {step}, {state}"
     },
     pt: {
       eyebrow:"RITMO / SEQUÊNCIA / EXPORTAÇÃO",workspace:"Constrói o teu groove",workspaceHint:"Toca num passo para alternar entre desligado, suave e acentuado.",
@@ -33,7 +33,7 @@
       audioToMidi:"Áudio para MIDI",velocityTitle:"Dá vida ao groove",velocityDesc:"Cada passo tem três estados: desligado, suave e acentuado. As diferenças de velocidade são exportadas para o MIDI.",
       exportTitle:"Pronto para o teu DAW",exportDesc:"Exporta um padrão de bateria MIDI Tipo 0 com notas de percussão General MIDI. Importa-o no teu DAW ou sampler.",
       privacyTitle:"Tudo permanece local",privacyDesc:"A reprodução é sintetizada no navegador. Os padrões ficam apenas neste dispositivo; nenhum áudio é enviado.",
-      ariaStep:"{track}, passo {step}, {state}"
+      off:"desligado",ariaStep:"{track}, passo {step}, {state}"
     },
     es: {
       eyebrow:"RITMO / SECUENCIA / EXPORTACIÓN",workspace:"Construye tu groove",workspaceHint:"Toca un paso para alternar entre apagado, suave y acentuado.",
@@ -47,7 +47,7 @@
       hitCount:"GOLPES",kick:"Bombo",snare:"Caja",closedHat:"Hi-hat cerrado",openHat:"Hi-hat abierto",clap:"Palmas",lowTom:"Tom grave",highTom:"Tom agudo",rim:"Rim",
       audioToMidi:"Audio a MIDI",velocityTitle:"Humaniza el ritmo",velocityDesc:"Cada paso puede estar apagado, suave o acentuado. La velocidad se conserva al exportar el MIDI.",
       exportTitle:"Listo para tu DAW",exportDesc:"Exporta un patrón MIDI Tipo 0 con notas de percusión General MIDI.",privacyTitle:"Todo permanece local",privacyDesc:"El sonido se sintetiza en el navegador. Los patrones se guardan solo en este dispositivo.",
-      ariaStep:"{track}, paso {step}, {state}"
+      off:"apagado",ariaStep:"{track}, paso {step}, {state}"
     },
     fr: {
       eyebrow:"RYTHME / SÉQUENCE / EXPORT",workspace:"Construis ton groove",workspaceHint:"Touche une étape pour alterner entre arrêt, frappe douce et accent.",
@@ -61,7 +61,7 @@
       hitCount:"FRAPPES",kick:"Grosse caisse",snare:"Caisse claire",closedHat:"Charleston fermé",openHat:"Charleston ouvert",clap:"Clap",lowTom:"Tom grave",highTom:"Tom aigu",rim:"Rim",
       audioToMidi:"Audio vers MIDI",velocityTitle:"Humanise le groove",velocityDesc:"Chaque étape peut être inactive, douce ou accentuée. Les vélocités sont conservées dans le MIDI.",
       exportTitle:"Prêt pour ton DAW",exportDesc:"Exporte un motif de batterie MIDI Type 0 avec les notes de percussion General MIDI.",privacyTitle:"Tout reste local",privacyDesc:"Le son est synthétisé dans le navigateur. Les motifs restent sur cet appareil.",
-      ariaStep:"{track}, étape {step}, {state}"
+      off:"désactivé",ariaStep:"{track}, étape {step}, {state}"
     },
     id: {
       eyebrow:"RITME / URUTAN / EKSPOR",workspace:"Buat groove kamu",workspaceHint:"Ketuk langkah untuk mengganti mati, lembut, dan aksen.",
@@ -75,7 +75,7 @@
       hitCount:"PUKULAN",kick:"Kick",snare:"Snare",closedHat:"Hi-hat tertutup",openHat:"Hi-hat terbuka",clap:"Clap",lowTom:"Tom rendah",highTom:"Tom tinggi",rim:"Rim",
       audioToMidi:"Audio ke MIDI",velocityTitle:"Buat groove lebih hidup",velocityDesc:"Setiap langkah bisa mati, lembut, atau beraksen. Perbedaan velocity ikut diekspor ke MIDI.",
       exportTitle:"Siap untuk DAW",exportDesc:"Ekspor pola drum MIDI Type 0 dengan not perkusi General MIDI.",privacyTitle:"Semua tetap lokal",privacyDesc:"Audio disintesis di browser. Pola disimpan hanya pada perangkat ini.",
-      ariaStep:"{track}, langkah {step}, {state}"
+      off:"mati",ariaStep:"{track}, langkah {step}, {state}"
     }
   };
   const language = document.documentElement.lang || "en";
@@ -132,7 +132,7 @@
   }
   function hitTotal() { return pattern.reduce((sum,row)=>sum+row.filter(Boolean).length,0); }
   function updateHitCount() { $("drum-hit-count").textContent = hitTotal() + " " + message("hitCount"); }
-  function stateName(value) { return value === 2 ? message("accent") : value === 1 ? message("soft") : "off"; }
+  function stateName(value) { return value === 2 ? message("accent") : value === 1 ? message("soft") : message("off"); }
   function renderGrid() {
     const grid = $("drum-grid");
     grid.replaceChildren();
@@ -274,6 +274,7 @@
   function flashStep(step,time) {
     const delay=Math.max(0,(time-audioContext.currentTime)*1000);
     const timer=window.setTimeout(()=>{
+      uiTimers=uiTimers.filter(id=>id!==timer);
       document.querySelectorAll(".drum-step.is-current").forEach(el=>el.classList.remove("is-current"));
       document.querySelectorAll('.drum-step[data-step="'+step+'"]').forEach(el=>el.classList.add("is-current"));
     },delay);
@@ -389,6 +390,7 @@
   $("drum-json-file").addEventListener("change",async event=>{
     const file=event.target.files&&event.target.files[0];if(!file)return;
     try{
+      if(file.size>100000)throw new Error("bad");
       const data=JSON.parse(await file.text());
       if(data.product!=="Nexauren Drum Pattern"||data.version!==1||!Array.isArray(data.tracks)||data.tracks.length!==8||!data.tracks.every(track=>Array.isArray(track.steps)&&track.steps.length===16&&track.steps.every(value=>Number.isInteger(value)&&value>=0&&value<=2)))throw new Error("bad");
       stopPlayback(false);data.tracks.forEach((track,index)=>pattern[index]=track.steps.slice());
