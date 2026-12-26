@@ -5,6 +5,9 @@
   const language = document.documentElement.lang || "en";
   const translations = {
     en: {
+      pitchBendNotes:"Notes with pitch bends",
+      mpeSummary:"Expressive MIDI · per-note pitch movement",
+      mpeNoBends:"No pitch bends were detected in this recording.",
       uploadTitle:"Drop an audio file here", uploadHint:"MP3, WAV, M4A, OGG or FLAC · 25 MB · 5 minutes", browse:"Choose audio", stemTitle:"Better results with separated tracks", stemText:"Choose one clear melody, voice or instrument at a time. Full songs with many layers may need a little editing after conversion.", stemAction:"Open Moises Web App", stemActionAlt:"Try StemConsole", stemPrivacy:"These are external services: your audio is uploaded to their servers for separation. Only upload music you own or have permission to process.", advancedSummary:"Optional settings — most people can leave these as they are", advancedHint:"Only change these if you understand note range, tuning or timing. The default settings are a good starting point.", stemUpload:"Choose separated tracks (up to 4)", stemHint:"Select the exported vocals, bass, guitar, piano or other stems. WAV is recommended.", stemSource:"Track", stemClear:"Clear separated tracks", stemSelected:"{count} separated track(s) selected: {files}", stemUse:"Separated tracks selected. The full-mix file will be ignored during conversion.", stemRemoved:"Separated tracks cleared.", stemMax:"Choose no more than four separated tracks at a time.", stemLimit:"Each stem must be 25 MB or less and the combined selection must be 60 MB or less.", stemNoPitch:"No pitched tracks selected. Choose vocals, bass, guitar, piano or other melodic stems; drums are not converted to pitched notes.", stemAnalysing:"Analysing separated track", stemNoNotes:"No stable notes found in {track}. It will be omitted from the MIDI.",
       localFile:"Your file stays on this device.", selected:"Selected audio", remove:"Remove file",
       settings:"Transcription settings", a4:"Tuning reference", low:"Lowest pitch to detect", high:"Highest pitch to detect",
@@ -24,6 +27,9 @@
       emptyTable:"No notes to show yet.", tuning:"A4 reference pitch", noteCount:"notes", exportOptions:"Make it fit your track", exportTempo:"MIDI tempo", transpose:"Transpose", exportVelocity:"MIDI note strength", exportConfidence:"Ignore weak notes below", exportGrid:"Export timing", exportReady:"{count} notes ready for export.", exportNoNotes:"No notes remain with these export settings."
     },
     pt: {
+      pitchBendNotes:"Notas com variação de afinação",
+      mpeSummary:"MIDI expressivo · variação de afinação por nota",
+      mpeNoBends:"Não foram detetadas variações de afinação nesta gravação.",
       uploadTitle:"Arrasta um áudio para aqui", uploadHint:"MP3, WAV, M4A, OGG ou FLAC · 25 MB · 5 minutos", browse:"Escolher áudio", stemTitle:"Melhores resultados com pistas separadas", stemText:"Para uma música completa, separa primeiro as pistas. O Basic Pitch funciona melhor com um instrumento de cada vez. Usa o Moises Web ou o StemConsole para criar pistas separadas e depois escolhe aqui voz, baixo, guitarra, piano ou outras pistas melódicas. Não incluas a bateria.", stemAction:"Abrir Moises Web App", stemActionAlt:"Experimentar o StemConsole", stemPrivacy:"Estes serviços são externos: o áudio é enviado para os servidores deles para ser separado. Carrega apenas músicas tuas ou que tenhas autorização para utilizar.", advancedSummary:"Definições opcionais — a maioria das pessoas pode deixar como está", advancedHint:"Altera apenas se perceberes o intervalo das notas, a afinação ou o ritmo. As opções iniciais são um bom ponto de partida.", stemUpload:"Escolher pistas separadas (até 4)", stemHint:"Seleciona as pistas exportadas de voz, baixo, guitarra, piano ou outros instrumentos. Recomendamos WAV.", stemSource:"Pista", stemClear:"Limpar pistas separadas", stemSelected:"{count} pista(s) separada(s) selecionada(s): {files}", stemUse:"Pistas separadas selecionadas. O ficheiro da mistura completa será ignorado na conversão.", stemRemoved:"Pistas separadas removidas.", stemMax:"Escolhe no máximo quatro pistas separadas de cada vez.", stemLimit:"Cada pista deve ter até 25 MB e a seleção total não pode ultrapassar 60 MB.", stemNoPitch:"Não selecionaste pistas melódicas. Escolhe voz, baixo, guitarra, piano ou outros instrumentos melódicos; a bateria não é convertida em notas.", stemAnalysing:"A analisar a pista separada", stemNoNotes:"Não foram encontradas notas estáveis em {track}. Esta pista será excluída do MIDI.",
       localFile:"O ficheiro permanece neste dispositivo.", selected:"Áudio selecionado", remove:"Remover ficheiro",
       settings:"Definições da transcrição", a4:"Referência de afinação", low:"Nota mais grave a detetar", high:"Nota mais aguda a detetar",
@@ -43,6 +49,9 @@
       emptyTable:"Ainda não existem notas para mostrar.", tuning:"Afinação de referência A4", noteCount:"notas", exportOptions:"Ajusta o MIDI à tua música", exportTempo:"Tempo do MIDI", transpose:"Transposição", exportVelocity:"Intensidade das notas", exportConfidence:"Ignorar notas fracas abaixo de", exportGrid:"Grelha de exportação", exportReady:"{count} notas prontas para exportar.", exportNoNotes:"Não restaram notas com estas definições de exportação."
     },
     es: {
+      pitchBendNotes:"Notas con variación de afinación",
+      mpeSummary:"MIDI expresivo · variación de afinación por nota",
+      mpeNoBends:"No se detectaron variaciones de afinación en esta grabación.",
       uploadTitle:"Suelta un archivo de audio aquí", uploadHint:"MP3, WAV, M4A, OGG o FLAC · hasta 25 MB", browse:"Elegir audio",
       localFile:"El archivo permanece en este dispositivo.", selected:"Audio seleccionado", remove:"Eliminar archivo",
       settings:"Ajustes de transcripción", a4:"Referencia de frecuencia", low:"Nota más grave", high:"Nota más aguda",
@@ -62,6 +71,9 @@
       noteCount:"notas", emptyTable:"Todavía no hay notas."
     },
     fr: {
+      pitchBendNotes:"Notes avec variation de hauteur",
+      mpeSummary:"MIDI expressif · variation de hauteur par note",
+      mpeNoBends:"Aucune variation de hauteur détectée dans cet enregistrement.",
       uploadTitle:"Dépose un fichier audio ici", uploadHint:"MP3, WAV, M4A, OGG ou FLAC · 25 Mo max.", browse:"Choisir un audio",
       localFile:"Le fichier reste sur cet appareil.", selected:"Audio sélectionné", remove:"Retirer le fichier",
       settings:"Paramètres de transcription", a4:"Référence de fréquence", low:"Note la plus basse", high:"Note la plus haute",
@@ -81,6 +93,9 @@
       noteCount:"notes", emptyTable:"Aucune note à afficher."
     },
     id: {
+      pitchBendNotes:"Nada dengan perubahan nada",
+      mpeSummary:"MIDI ekspresif · perubahan nada per not",
+      mpeNoBends:"Tidak ada perubahan nada yang terdeteksi dalam rekaman ini.",
       uploadTitle:"Letakkan file audio di sini", uploadHint:"MP3, WAV, M4A, OGG atau FLAC · maks. 25 MB", browse:"Pilih audio",
       localFile:"File tetap berada di perangkat ini.", selected:"Audio dipilih", remove:"Hapus file",
       settings:"Pengaturan transkripsi", a4:"Referensi frekuensi", low:"Nada terendah", high:"Nada tertinggi",
@@ -378,7 +393,7 @@
   async function getBasicPitchEngine() {
     if (!basicPitchModulePromise) {
       basicPitchModulePromise = import(BASIC_PITCH_MODULE_URL).then((module) => {
-        if (!module.BasicPitch || !module.outputToNotesPoly || !module.noteFramesToTime) {
+        if (!module.BasicPitch || !module.outputToNotesPoly || !module.noteFramesToTime || !module.addPitchBendsToNoteEvents) {
           throw new Error("basic_pitch_exports_missing");
         }
         return module;
@@ -422,12 +437,14 @@
       const chunkDuration = chunkAudio.length / sampleRate;
       const frames = [];
       const onsets = [];
+      const contours = [];
 
       await engine.evaluateModel(
         chunkAudio,
-        (frameBatch, onsetBatch) => {
+        (frameBatch, onsetBatch, contourBatch) => {
           for (let index = 0; index < frameBatch.length; index++) frames.push(frameBatch[index]);
           for (let index = 0; index < onsetBatch.length; index++) onsets.push(onsetBatch[index]);
+          for (let index = 0; index < (contourBatch || []).length; index++) contours.push(contourBatch[index]);
         },
         (percent) => {
           const chunkProgress = Math.max(0, Math.min(1, Number(percent) || 0));
@@ -447,7 +464,8 @@
         settings.maximumFrequency,
         settings.minimumFrequency
       );
-      const timedNotes = module.noteFramesToTime(noteFrames);
+      const expressiveNoteFrames = module.addPitchBendsToNoteEvents(contours, noteFrames);
+      const timedNotes = module.noteFramesToTime(expressiveNoteFrames);
       const maximumNoteDuration = settings.separatedStems
         ? Math.min(24, Math.max(8, chunkDuration * 0.4))
         : Math.min(8, Math.max(3, chunkDuration * 0.25));
@@ -478,6 +496,7 @@
           duration: end - start,
           frequency,
           amplitude: Number.isFinite(amplitude) ? Math.max(0, Math.min(1, amplitude)) : 0,
+          pitchBends: Array.isArray(note.pitchBends) ? note.pitchBends.slice() : [],
           chunkIndex
         });
       });
@@ -668,71 +687,69 @@
     return bytes;
   }
 
+  function hasPitchBend(note) {
+    return Array.isArray(note.pitchBends) && note.pitchBends.some((value) => Number.isFinite(Number(value)) && Math.abs(Number(value)) >= 1);
+  }
+
+  function pitchBendMessage(value, channel) {
+    // Basic Pitch values are one-third-semitone units; each MPE member uses a +/-12 semitone range.
+    const normalized = Math.max(-1, Math.min(1, Number(value) / 36));
+    const bend14 = normalized < 0 ? Math.round(8192 + normalized * 8192) : Math.round(8192 + normalized * 8191);
+    return [0xE0 | channel, bend14 & 0x7F, (bend14 >> 7) & 0x7F];
+  }
+
   function makeMidi(notes, bpm, quantize) {
-    const ppq = 480;
-    const ticksPerSecond = bpm * ppq / 60;
-    const grid = quantize ? Number(quantize) : 0;
-    const groups = new Map();
-    notes.forEach((note) => {
-      const name = String(note.trackName || "Nexauren Audio").slice(0, 48);
-      if (!groups.has(name)) groups.set(name, []);
-      groups.get(name).push(note);
-    });
-
-    const parts = [];
-    const trackCount = groups.size + 1;
-    parts.push(new Uint8Array([
-      0x4d, 0x54, 0x68, 0x64, 0x00, 0x00, 0x00, 0x06,
-      0x00, 0x01, (trackCount >> 8) & 255, trackCount & 255, 0x01, 0xe0
-    ]));
-
-    function appendTrack(bytes) {
-      const length = bytes.length;
-      parts.push(new Uint8Array([
-        0x4d, 0x54, 0x72, 0x6b,
-        (length >>> 24) & 255, (length >>> 16) & 255,
-        (length >>> 8) & 255, length & 255
-      ]));
-      parts.push(new Uint8Array(bytes));
+    const ppq=480, ticksPerSecond=bpm*ppq/60, grid=quantize?Number(quantize):0;
+    const groups=new Map();
+    notes.forEach((note)=>{const name=String(note.trackName||"Nexauren Audio").slice(0,48);if(!groups.has(name))groups.set(name,[]);groups.get(name).push(note);});
+    const useMpe=notes.some(hasPitchBend), memberChannelByNote=new Map();
+    let mpeOverflow=0;
+    if(useMpe){
+      // Allocate member channels globally across tracks: pitch bend is channel-wide, not note-local.
+      const activeChannels=new Array(15).fill(null);
+      const ordered=notes.map((note)=>({note,startTick:Math.max(0,Math.round(note.start*ticksPerSecond)),endTick:Math.max(1,Math.round(note.end*ticksPerSecond))})).sort((a,b)=>a.startTick-b.startTick||a.endTick-b.endTick);
+      for(const item of ordered){
+        for(let i=0;i<activeChannels.length;i++)if(activeChannels[i]&&activeChannels[i].endTick<item.startTick)activeChannels[i]=null;
+        const available=activeChannels.findIndex((active)=>active===null);
+        if(available>=0){memberChannelByNote.set(item.note,available+1);activeChannels[available]={endTick:item.endTick};}
+        else{memberChannelByNote.set(item.note,0);mpeOverflow++;}
+      }
     }
-
-    const conductor = [];
-    const conductorName = Array.from("Nexauren Artist").map((character) => character.charCodeAt(0));
-    conductor.push(0x00, 0xff, 0x03, ...encodeVariableLength(conductorName.length), ...conductorName);
-    const microseconds = Math.round(60000000 / bpm);
-    conductor.push(0x00, 0xff, 0x51, 0x03, (microseconds >> 16) & 255, (microseconds >> 8) & 255, microseconds & 255);
-    conductor.push(0x00, 0xff, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08, 0x00, 0xff, 0x2f, 0x00);
-    appendTrack(conductor);
-
-    let channel = 0;
-    for (const [name, trackNotes] of groups) {
-      const safeName = Array.from(name.replace(/[^\x20-\x7e]/g, "").slice(0, 80)).map((character) => character.charCodeAt(0));
-      const track = [];
-      track.push(0x00, 0xff, 0x03, ...encodeVariableLength(safeName.length), ...safeName);
-      const events = [];
-      trackNotes.forEach((note) => {
-        let startTick = Math.max(0, Math.round(note.start * ticksPerSecond));
-        let endTick = Math.max(startTick + 1, Math.round(note.end * ticksPerSecond));
-        if (grid) {
-          startTick = Math.round(startTick / grid) * grid;
-          endTick = Math.max(startTick + grid, Math.round(endTick / grid) * grid);
-        }
-        const velocity = Math.max(1, Math.min(127, Math.round((Number(note.amplitude) || 0.75) * 127)));
-        events.push({ tick: startTick, order: 1, data: [0x90 | channel, note.pitch, velocity] });
-        events.push({ tick: endTick, order: 0, data: [0x80 | channel, note.pitch, 0] });
-      });
-      events.sort((a, b) => a.tick - b.tick || a.order - b.order);
-      let previousTick = 0;
-      events.forEach((event) => {
-        const delta = Math.max(0, event.tick - previousTick);
-        track.push(...encodeVariableLength(delta), ...event.data);
-        previousTick = event.tick;
-      });
-      track.push(0x00, 0xff, 0x2f, 0x00);
-      appendTrack(track);
-      channel = (channel + 1) % 16;
+    const parts=[],trackCount=groups.size+1;
+    parts.push(new Uint8Array([0x4d,0x54,0x68,0x64,0,0,0,6,0,1,(trackCount>>8)&255,trackCount&255,1,0xe0]));
+    function appendTrack(bytes){const length=bytes.length;parts.push(new Uint8Array([0x4d,0x54,0x72,0x6b,(length>>>24)&255,(length>>>16)&255,(length>>>8)&255,length&255]));parts.push(new Uint8Array(bytes));}
+    const conductor=[],conductorName=Array.from("Nexauren Artist").map((character)=>character.charCodeAt(0));
+    conductor.push(0,0xff,0x03,...encodeVariableLength(conductorName.length),...conductorName);
+    const microseconds=Math.round(60000000/bpm);
+    conductor.push(0,0xff,0x51,0x03,(microseconds>>16)&255,(microseconds>>8)&255,microseconds&255);
+    conductor.push(0,0xff,0x58,0x04,0x04,0x02,0x18,0x08);
+    if(useMpe){
+      // Lower Zone: manager channel 1 plus 15 member channels (2–16).
+      conductor.push(0,0xB0,101,0,0,0xB0,100,6,0,0xB0,6,15,0,0xB0,101,127,0,0xB0,100,127);
+      // RPN 0 sets +/-12-semitone pitch-bend sensitivity on each member channel.
+      for(let channel=1;channel<16;channel++){const status=0xB0|channel;conductor.push(0,status,101,0,0,status,100,0,0,status,6,12,0,status,38,0,0,status,101,127,0,status,100,127);}
     }
-    return new Blob(parts, { type: "audio/midi" });
+    conductor.push(0,0xff,0x2f,0);appendTrack(conductor);
+    let legacyChannel=0;
+    for(const [name,trackNotes] of groups){
+      const safeName=Array.from(name.replace(/[^\x20-\x7e]/g,"").slice(0,80)).map((character)=>character.charCodeAt(0));
+      const track=[];track.push(0,0xff,0x03,...encodeVariableLength(safeName.length),...safeName);
+      const events=[];
+      trackNotes.forEach((note)=>{
+        let startTick=Math.max(0,Math.round(note.start*ticksPerSecond)),endTick=Math.max(startTick+1,Math.round(note.end*ticksPerSecond));
+        if(grid){startTick=Math.round(startTick/grid)*grid;endTick=Math.max(startTick+grid,Math.round(endTick/grid)*grid);}
+        const channel=useMpe?(memberChannelByNote.get(note)??0):legacyChannel;
+        const velocity=Math.max(1,Math.min(127,Math.round((Number(note.amplitude)||0.75)*127)));
+        if(useMpe&&hasPitchBend(note)){note.pitchBends.forEach((bend,index)=>{const fraction=index/Math.max(1,note.pitchBends.length);const tick=Math.min(endTick-1,startTick+Math.round((endTick-startTick)*fraction));events.push({tick,order:index===0?1:2,data:pitchBendMessage(bend,channel)});});}
+        events.push({tick:startTick,order:3,data:[0x90|channel,note.pitch,velocity]});
+        events.push({tick:endTick,order:0,data:[0x80|channel,note.pitch,0]});
+        if(useMpe&&hasPitchBend(note))events.push({tick:endTick,order:1,data:pitchBendMessage(0,channel)});
+      });
+      events.sort((a,b)=>a.tick-b.tick||a.order-b.order);
+      let previousTick=0;events.forEach((event)=>{track.push(...encodeVariableLength(Math.max(0,event.tick-previousTick)),...event.data);previousTick=event.tick;});
+      track.push(0,0xff,0x2f,0);appendTrack(track);legacyChannel=(legacyChannel+1)%16;
+    }
+    const blob=new Blob(parts,{type:"audio/midi"});blob.mpeOverflow=mpeOverflow;return blob;
   }
 
   function downloadBlob(blob, filename) {
@@ -882,6 +899,11 @@
       if (note.pitch > highestPitch) highestPitch = note.pitch;
     }
     $("midi-pitch-range").textContent = getNoteName(lowestPitch) + " – " + getNoteName(highestPitch);
+    const expressiveCount = notes.filter(hasPitchBend).length;
+    const expressionSummary = $("midi-expression-summary");
+    if (expressionSummary) expressionSummary.textContent = expressiveCount
+      ? message("mpeSummary") + " · " + expressiveCount + " " + message("pitchBendNotes")
+      : message("mpeNoBends");
     const exportBpm = Number($("midi-output-bpm")?.value) || bpm;
     if ($("midi-output-bpm")) $("midi-output-bpm").value = String(Math.max(40, Math.min(240, exportBpm)));
     if ($("midi-export-quantize")) $("midi-export-quantize").value = $("midi-quantize")?.value || "0";
@@ -1064,14 +1086,15 @@
     const bpm = Math.max(40, Math.min(240, Number($("midi-output-bpm")?.value) || 120));
     const midi = makeMidi(exportNotes, bpm, 0);
     downloadBlob(midi, outputBaseName + "-nexauren.mid");
+    if (midi.mpeOverflow) setStatus(message("done") + " · MPE expression was limited on " + midi.mpeOverflow + " overlapping note(s).", "success");
     window.NEXAUREN_ANALYTICS?.track?.("midi_export", { note_count: exportNotes.length });
   });
 
   $("midi-csv").addEventListener("click", () => {
     const exportNotes = getMidiExportNotes();
     if (!exportNotes.length) { setStatus(message("exportNoNotes"), "error"); return; }
-    const rows = [["Track", "Note", "MIDI number", "Start (seconds)", "Duration (seconds)", "Frequency (Hz)", "Velocity"]];
-    exportNotes.forEach(note => rows.push([note.trackName || "Audio", note.name, note.pitch, note.start.toFixed(3), note.duration.toFixed(3), note.frequency.toFixed(2), Math.round(note.amplitude * 127)]));
+    const rows = [["Track", "Note", "MIDI number", "Start (seconds)", "Duration (seconds)", "Frequency (Hz)", "Velocity", "Pitch bend samples (1/3 semitone)"]];
+    exportNotes.forEach(note => rows.push([note.trackName || "Audio", note.name, note.pitch, note.start.toFixed(3), note.duration.toFixed(3), note.frequency.toFixed(2), Math.round(note.amplitude * 127), Array.isArray(note.pitchBends) ? note.pitchBends.join(" ") : ""]));
     const csv = rows.map(row => row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\r\n");
     downloadBlob(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), outputBaseName + "-notes.csv");
   });
