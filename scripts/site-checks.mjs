@@ -69,7 +69,7 @@ assert.match(appJs, /Ferramentas de produção/);
 assert.match(appJs, /制作工具/);
 assert.match(home, /href="\/tools\/producer-toolkit\/"/, "Home page must feature the Producer Toolkit");
 assert.match(home, /Music Producer Toolkit/, "Home page must describe the new producer tools");
-assert.match(home, /href="\\/tools\\/drum-pattern-studio\\/"/, "Home page must feature Drum Pattern Studio");
+assert.ok(home.includes('href="/tools/drum-pattern-studio/"'), "Home page must feature Drum Pattern Studio");
 
 const midiHtml = pageContents.get("/tools/audio-to-midi/");
 const midiJs = read("public/audio-midi.js");
