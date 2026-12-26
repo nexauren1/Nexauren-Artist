@@ -1,11 +1,15 @@
 import { firebaseConfig } from "./firebase-config.js";
-import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import { getAnalytics, isSupported, logEvent } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
 
 let analytics = null;
+let logEvent = () => {};
+const pendingEvents = [];
 
 function track(name, parameters = {}) {
-  if (!analytics || typeof name !== "string" || !name) return;
+  if (typeof name !== "string" || !name) return;
+  if (!analytics) {
+    if (pendingEvents.length < 50) pendingEvents.push([name, parameters]);
+    return;
+  }
   try {
     logEvent(analytics, name, parameters);
   } catch (error) {
@@ -13,13 +17,29 @@ function track(name, parameters = {}) {
   }
 }
 
+// Keep this API available immediately. Early interactions can queue events
+// without importing analytics libraries during the critical page-load path.
+window.NEXAUREN_ANALYTICS = {
+  get enabled() { return Boolean(analytics); },
+  track
+};
+
 async function startAnalytics() {
   if (!firebaseConfig?.measurementId || !firebaseConfig?.apiKey || !firebaseConfig?.appId) return;
   try {
-    if (!(await isSupported())) return;
-    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-    analytics = getAnalytics(app);
-    window.NEXAUREN_ANALYTICS = { get enabled() { return Boolean(analytics); }, track };
+    const [appModule, analyticsModule] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js")
+    ]);
+    if (!(await analyticsModule.isSupported())) return;
+    const app = appModule.getApps().length
+      ? appModule.getApps()[0]
+      : appModule.initializeApp(firebaseConfig);
+    analytics = analyticsModule.getAnalytics(app);
+    logEvent = analyticsModule.logEvent;
+    for (const [name, parameters] of pendingEvents.splice(0)) {
+      track(name, parameters);
+    }
     track("tool_open", { tool_name: document.body?.dataset?.page || "site" });
     window.dispatchEvent(new CustomEvent("nexauren:analytics-ready"));
   } catch (error) {
@@ -27,4 +47,17 @@ async function startAnalytics() {
   }
 }
 
-void startAnalytics();
+function scheduleAnalytics() {
+  const start = () => { void startAnalytics(); };
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(start, { timeout: 4000 });
+  } else {
+    window.setTimeout(start, 1800);
+  }
+}
+
+if (document.readyState === "complete") {
+  scheduleAnalytics();
+} else {
+  window.addEventListener("load", scheduleAnalytics, { once: true });
+}
