@@ -36,7 +36,7 @@
   <script src="/translations.js?v=20261214-5" defer></script>
     <script src="/app.js?v=20261214-5" defer></script>
   
-  <script src="/audio-midi.js?v=20261215-1" defer></script>
+  <script src="/audio-midi.js?v=20261226-mpe-1" defer></script>
   <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://artist.nexaurenstory.com/social-preview.png">
   <script type="module" src="/analytics.js?v=20261216-1"></script>
 </head>
@@ -129,6 +129,7 @@
           <div><span data-midi-copy="duration">Audio duration</span><strong id="midi-audio-duration">0 s</strong></div>
           <div><span data-midi-copy="pitchRange">Pitch range</span><strong id="midi-pitch-range">—</strong></div>
         </div>
+        <p class="midi-export-count" id="midi-expression-summary" aria-live="polite">Spotify Basic Pitch expression is included when detected.</p>
         <div class="midi-roll-heading"><h3>NOTE MAP</h3><span>Pitch × time</span></div>
         <canvas id="midi-roll" aria-label="Detected MIDI notes over time"></canvas>
         <div class="midi-panel-heading midi-table-heading"><div><span class="midi-overline">NOTE DATA</span><h3 data-midi-copy="noteTable">Detected notes</h3></div></div>
